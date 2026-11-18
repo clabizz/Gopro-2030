@@ -1,0 +1,286 @@
+# GoPro 2030 — model functions and assumptions
+
+Draft for joint review, 17 Nov 2026. No code yet.
+Every number here is a **placeholder** until marked otherwise.
+
+**Status codes**
+- **D** = from data (source named)
+- **C** = calibrated on 2023–2024
+- **A** = assumed, fixed
+- **S** = assumed, varied in the sensitivity analysis
+
+**Notation**
+- t = year (2025 = 0, experiments t = 1…5)
+- j = firm (A, B, C)
+- s = segment (EV everyday, AE action enthusiasts, PC pro creators)
+- z = zone (US, RoW)
+- All spending levers are a % of **last year's** revenue, so the budget is known when the agent decides.
+
+---
+
+## 1. Market size
+
+```
+Potential buyers  M[s,z,t] = M0 · share_s · share_z · (1 + g)^t · (1 + ε_g)
+```
+
+| Parameter | Value | Status | Note |
+|---|---|---|---|
+| M0, potential buyers 2025 | camera units 2025 ÷ (1 − smartphone share 2025) | D + A | Units from one source and one perimeter only |
+| share_s (EV / AE / PC) | 50 / 40 / 10 | S | Sensitivity: 50 / 35 / 15 |
+| share_z (US) | 1/3 | S | Sensitivity: 25% / 40% |
+| g, yearly growth | 10% | S | Sensitivity: 0% / 20% |
+| ε_g, growth shock | Normal(0, 5 pts) | A | Seeded |
+| Other brands | 3% of camera units, fixed | A | Removed before the logit |
+
+## 2. Customer choice (one function per segment and zone)
+
+```
+Appeal of camera j:
+V[j,s,z] = ξ_j + βQ_s·Q_j + βN_s·N[j,s,z] + βB_s·B[j,z] + βA_s·ln(Avail_j) − α_s·ln(P[j,s] / Pref_s)
+
+Smartphone:
+V0[s,t] = v0_s + γ_s·t
+
+Nested logit: cameras in one nest with parameter λ, smartphone outside it.
+Share_j = e^(V_j/λ)/D · D^λ / (e^V0 + D^λ),  where D = Σ_k e^(V_k/λ) over firms active in s
+```
+
+| Parameter | EV | AE | PC | Status |
+|---|---|---|---|---|
+| Pref_s, reference price | $234 | $449 | $649 | D (launch price bands) |
+| α_s, price sensitivity | base × 1.5 | base | base × 0.4 | base **C**, multipliers **S** |
+| βQ_s, quality | base × 0.5 | base | base × 2 | A |
+| βN_s, novelty | base | base × 1.5 | base × 0.5 | A |
+| βB_s, brand | base × 1.5 | base | base × 0.5 | A |
+| βA_s, shop presence | base × 1.5 | base | base × 0.3 | A |
+| Smartphone share 2025 (sets v0_s) | 60% | 30% | 10% | A |
+| γ_s, smartphone gain per year | set so its share of buyers rises ~+1 pt/yr | ~+0.5 pt/yr | 0 | A (slow: the camera market still grew 61% in 2025) |
+| λ, nest parameter | 0.6 | 0.6 | 0.6 | A |
+| ξ_j, firm constants | — | — | — | **C** |
+
+- **Active in a segment:** the firm launched there in the last 3 years. Otherwise its product is discontinued: no share, and no segment fixed cost.
+- **US ban:** B's launches after the ban starts don't add novelty in US. Its US range ages.
+
+## 3. Quality (company-wide)
+
+```
+Q[t+1] = Q[t]·(1 − δQ) + η_j · kQ · ln(1 + RD_hw / cQ) · (1 + ε_RD)
+RD_hw = R&D · (1 − software share)
+```
+
+| Parameter | Value | Status |
+|---|---|---|
+| δQ, decay (the frontier moves) | 10%/yr | A |
+| η_j, R&D efficiency | A 1.0, B 1.4, C 1.1 | A (B's shared tech) |
+| kQ, cQ, return curve | to set so that max R&D ≈ +10 pts/yr | A |
+| ε_RD, R&D shock | Normal(0, 25%) | A |
+| Q at start | from qualitative benchmark | A |
+
+## 4. Software index (company-wide)
+
+```
+SW[t+1] = SW[t]·(1 − δSW) + kSW · ln(1 + RD_sw / cSW)
+```
+
+Effects: it slows novelty decay (section 5) and raises the subscription attach rate (section 10).
+
+| Parameter | Value | Status |
+|---|---|---|
+| δSW, decay | 15%/yr | A |
+| SW at start | A mid, B mid, C high | A |
+
+## 5. Range novelty (per firm, segment and zone)
+
+```
+N[t+1] = N[t]·(1 − δN·(1 − σ·SW/100)) + launches_s · kN · LaunchHit
+LaunchHit ~ 0 with prob. 20% (flop), else LogNormal(0, 0.3)
+```
+
+| Parameter | Value | Status |
+|---|---|---|
+| δN, base decay | 50%/yr (a model ages in ~2 years) | A |
+| σ, how much software slows decay | up to −30% | A |
+| Flop probability | 20% | A |
+| Launch cost | fixed $ per launch | A |
+
+## 6. Brand (per firm and zone)
+
+```
+B[z,t+1] = B[z,t]·(1 − δB) + kB · ln(1 + Mkt_z / (cB · M_z))
+Mkt_US = Mkt · US share lever
+```
+
+Marketing is scaled by zone size, so the same dollars count for more in the smaller zone.
+
+| Parameter | Value | Status |
+|---|---|---|
+| δB, decay | 10%/yr (slow) | A |
+| B at start | A high, B high, C mid | A |
+
+## 7. Shop presence and channel
+
+```
+Avail_j = a_min + (1 − a_min) · r_j       r = retail share of sales
+|Δr| ≤ 10 pts per year
+```
+
+| Parameter | Value | Status |
+|---|---|---|
+| a_min, presence when 100% direct | 0.3 | A |
+| r at start | A high, B mid, C mid | A |
+
+## 8. Price
+
+```
+P[j,s,t] = P[j,s,t−1] · (1 + Δp_s),   Δp_s ∈ [−20%, +20%]
+```
+
+Starting prices: each firm's 2025 price in the segment's band. **Status:** D.
+
+## 9. Unit cost and the scale programme
+
+```
+c[j,s,z,t] = c_base_s · K_j[t] · (1 + mem[t]·m_s) · (1 + tariff[j,z,t])
+K[t+1] = max(K_min, K[t] · (1 − kK · ln(1 + Scale$/cK) · (units_j / units_ref)^θ))
+```
+
+| Parameter | Value | Status |
+|---|---|---|
+| c_base_s, base cost | EV / AE / PC, from margins | S (±20%) |
+| m_s, memory share of cost | 15% | A |
+| mem[t], memory premium | from the scenario | scenario |
+| tariff[j,US] | per firm, by where it manufactures | A — **decide** |
+| K at start | A 1.0, B 0.85, C 0.95 | A |
+| θ, scale exponent | 0.5 (bigger volume, bigger return) | A |
+| K_min, floor | 0.75 | A |
+
+## 10. Revenue per unit, channel cost and subscriptions
+
+```
+Net price per unit = P · (r·(1 − m_retail) + (1 − r)) − (1 − r)·c_direct
+Subs[t+1] = ρ·Subs[t] + Σ_s attach_s·units[j,s]·(1 + κ·SW/100)
+SubRevenue = Subs · price_sub · (1 − service_cost)
+```
+
+| Parameter | Value | Status |
+|---|---|---|
+| m_retail, retailer margin | 30% | A — **decide**: one rate, or per firm |
+| c_direct, cost per direct sale | 8% of price | A |
+| ρ, renewal | 67% | D — to verify (10-K) |
+| price_sub | $45/yr | D — to verify (10-K) |
+| attach_s (EV / AE / PC) | 10% / 25% / 40% | A |
+| κ, software effect on attach | up to +30% | A |
+| service_cost | 25% of sub revenue | A |
+| Subs at start | A from 10-K; B ~0; C small | D / A |
+
+## 11. Footage archive and data licensing
+
+```
+New hours each year  = h · Subs · consent
+Unsold[t+1]          = Unsold[t] − Sold[t] + new hours
+Sold[t]              = Unsold[t] · (1 − e^(−Data$ / cD))     saturating
+DataRevenue          = Sold · 60 · price_per_min[t] · 50%
+```
+
+The back catalogue can be sold once (exclusive licence). New uploads refill it.
+
+| Parameter | Value | Status |
+|---|---|---|
+| h, hours uploaded per subscriber per year | to set | A |
+| consent, share of users who opt in | 20% | A |
+| Unsold at start | A large; B, C ~0 | A |
+| Revenue share to firm | 50% | D — to verify |
+| price_per_min path | **conflict, see decisions** | scenario |
+
+## 12. Government segment (recapitalised version only)
+
+One tender, one draw (simplified 18 Nov).
+
+```
+At the start of 2027 GoPro bids once:
+p_win = clamp(0.5 + slope · (Q_A[2027] − Q_ref), 0.1, 0.9)
+Won:  GovRevenue = G · gov margin, every year 2027–2030
+Lost: nothing
+```
+
+| Parameter | Value | Status |
+|---|---|---|
+| G, segment revenue per year | $ | S |
+| Gov margin | 30% | A |
+| Q_ref, reference quality | A's 2026 starting quality, so doing nothing = 50% | A |
+| slope, win chance per quality point | +2 pts | A |
+| Extra cash after recapitalisation | $ | S |
+
+Agent A is told: the segment exists, its size, the tender is in 2027, better technology raises the odds. Not the formula.
+Reporting: split games into won / lost after the run; forced runs (always wins / always loses) give the bounds.
+
+## 13. Profit, cash and survival
+
+```
+Revenue = Σ units·net price + SubRevenue + DataRevenue + GovRevenue
+Costs   = Σ units·c + R&D + Mkt + Scale$ + Data$ + launches·launch cost
+          + F_j + Σ_active F_s + interest
+Cash[t+1] = Cash[t] + Revenue − Costs − debt due[t]
+A fails if Cash < C_min.
+```
+
+| Parameter | Value | Status |
+|---|---|---|
+| F_j, firm fixed cost | from 10-K for A | D / A |
+| F_s, fixed cost per active segment | $ | A |
+| Debt and maturities (A alone) | from 10-K | D |
+| Interest rate | from 10-K | D |
+| Taxes | none (loss carry-forwards) | A |
+| C_min, failure threshold | $ | S (×0.5, ×1.5) |
+| B, C negative cash | allowed (credit line) | A |
+
+## 14. Scenario paths (2026 identical everywhere)
+
+| Variable | 2026 | Favourable to A, 2027→2030 | Unfavourable, 2027→2030 |
+|---|---|---|---|
+| US ban on B | active | stays | lifted 2027 |
+| Memory premium | high | normal from 2027 | high to 2030 |
+| AI price per minute | **? (decide)** | rises to $3 | falls to $0.20 |
+| Tariffs | current | same in all | same in all |
+
+## 15. Shocks (seeded; game k uses seed k in every cell)
+
+| Shock | Distribution |
+|---|---|
+| Market growth | Normal(0, 5 pts) |
+| Launch result | 20% flop, else LogNormal(0, 0.3) |
+| R&D result | Normal(0, 25%) |
+| Memory and AI prices | Normal(0, 10%) around the scenario path |
+| Government tender | one draw in 2027 (section 12) |
+
+## 16. What each agent sees
+
+| Information | A (GoPro) | B (DJI) | C (Insta360) |
+|---|---|---|---|
+| Its own full state and history | ✓ | ✓ | ✓ |
+| Rivals' prices, launches, shares (last year) | ✓ | ✓ | ✓ |
+| A's finances (listed, US) | own | ✓ last annual report | ✓ last annual report |
+| C's finances (listed, China) | ✓ last annual report | ✓ last annual report | own |
+| B's finances (private) | ✗ | own | ✗ |
+
+"Finances" = revenue, profit, cash, R&D and marketing spend, as of last year.
+
+**Money is disguised.** Every amount in a prompt is multiplied by one hidden constant **k = 0.62** and shown in "credits (Cr)". Same k for every firm and every amount, so all ratios stay true. Percent levers need no conversion back; the engine keeps real dollars. Examples: a $399 camera shows as 247 Cr, $800M revenue as 496M Cr. Before choosing, the recognition test runs with k = 0.62 and k = 1.37; keep the one that is recognised less (if both pass, 0.62). Unit volumes and shares are not scaled.
+
+## 17. Build note: switching AI model
+
+One call point: `ask(model, system, user) → text`. Two adapters, picked by the model name: the Anthropic SDK for `claude-*`, an OpenAI-compatible client for everything else (local Qwen through Ollama, Gemini). The model ID and effort live in one config line; every logged decision and every cached answer carries the model ID, so switching never reuses another model's answers. Answers are plain JSON in text, checked by our own validator, so no provider-specific feature is needed. Batch mode is per adapter; local Qwen runs one call at a time.
+
+---
+
+## Decisions needed before building
+
+1. **AI price in 2026.** The spec gives favourable $2→3 and unfavourable $1→0.20, but 2026 must be the same in all scenarios. Proposal: $1.50 in 2026, then each path diverges from 2027.
+2. **Tariffs per firm or one rate?** It depends on where each one manufactures for the US.
+3. **Retailer margin: one rate, or higher for A?** One rate is simpler; A's exposure then comes from its high retail share.
+4. **Data licensing exclusive (sold once) or non-exclusive (resold)?** Non-exclusive grows revenue much faster.
+5. **Failure rule:** one year below the threshold, or two in a row?
+6. **Can B and C run negative cash?** Proposal: yes; they can't fail.
+7. **How the debt works if A can't pay at maturity:** fail, or refinance at a higher rate?
+8. **Which multipliers go into the sensitivity analysis.** Proposal: α (price sensitivity) for PC and the PC segment size, plus the four from the spec.

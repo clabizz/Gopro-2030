@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Survive 2030: strategy game view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7CCBFF}a:hover{color:#B5E2FF}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #7CCBFF;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 44px 64px 36px; background: #0A0E13; color: #F4F6F8; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 22px">
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 15px; letter-spacing: 0.22em; color: #6FC8FF">— 03 · STRATEGY SIMULATION</p>
+      <h1 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 116px; line-height: 0.9; letter-spacing: 0.01em">SURVIVE 2030</h1>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 14px">
+      <p style="margin: 0; font-size: 22px; color: #C9D1DA; text-align: right">Pick a world. Four strategies, 30 games each.</p>
+      <div style="display: flex; gap: 6px; padding: 4px; border: 1px solid #2A333E; border-radius: 999px" role="group" aria-label="GoPro version">
+        <button style="{{vAloneStyle}}" aria-pressed="{{vAlone}}" onClick="{{pickAlone}}">GOPRO ALONE</button>
+        <button style="{{vStarStyle}}" aria-pressed="{{vStar}}" onClick="{{pickStar}}">WITH STARMAN</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 28px; padding: 14px 0; border-top: 1px solid #1E262F; border-bottom: 1px solid #1E262F">
+    <div style="display: flex; align-items: center; gap: 10px" role="group" aria-label="US ban on the leader">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.16em; color: #9AA6B4">US BAN</span>
+      <button style="{{banOnStyle}}" aria-pressed="{{banOn}}" onClick="{{banStays}}">STAYS</button>
+      <button style="{{banOffStyle}}" aria-pressed="{{banOff}}" onClick="{{banLifted}}">LIFTED 2027</button>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px" role="group" aria-label="Memory price">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.16em; color: #9AA6B4">MEMORY</span>
+      <button style="{{memOnStyle}}" aria-pressed="{{memOn}}" onClick="{{memNormal}}">NORMAL</button>
+      <button style="{{memOffStyle}}" aria-pressed="{{memOff}}" onClick="{{memHigh}}">STAYS HIGH</button>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px" role="group" aria-label="AI video demand">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.16em; color: #9AA6B4">AI DEMAND</span>
+      <button style="{{aiOnStyle}}" aria-pressed="{{aiOn}}" onClick="{{aiRising}}">RISING</button>
+      <button style="{{aiOffStyle}}" aria-pressed="{{aiOff}}" onClick="{{aiCollapsing}}">COLLAPSING</button>
+    </div>
+    <div style="margin-left: auto; display: flex; align-items: baseline; gap: 12px">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.16em; color: #9AA6B4">DIFFICULTY</span>
+      <span style="{{diffStyle}}">{{difficulty}}</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; flex-grow: 1">
+
+    <button style="{{c0.cardStyle}}" aria-pressed="{{c0.selected}}" onClick="{{c0.pick}}">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.18em; color: #9AA6B4">RANK {{c0.rank}}</span>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6FC8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><circle cx="12" cy="13.5" r="3.5"></circle><path d="M8 7l1.5-3h5L16 7"></path></svg>
+      </div>
+      <span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1">STATUS QUO</span>
+      <span style="font-size: 17px; color: #B4BEC9">Cameras for everyone</span>
+      <span style="{{c0.numStyle}}">{{c0.sv}}<span style="font-size: 48px">%</span></span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #9AA6B4">SURVIVAL ±{{c0.moe}} PTS</span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DA">SHARE {{c0.sh}} · CASH {{c0.ca}} · DJI {{c0.dji}}</span>
+      <div style="display: grid; grid-template-columns: repeat(10, 18px); gap: 6px; margin-top: 4px" aria-hidden="true">
+        <sc-for list="{{c0.lives}}" as="life" hint-placeholder-count="30"><span style="{{life.style}}"></span></sc-for>
+      </div>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #C9D1DA">{{c0.alive}} / 30 LIVES</span>
+    </button>
+
+    <button style="{{c1.cardStyle}}" aria-pressed="{{c1.selected}}" onClick="{{c1.pick}}">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.18em; color: #9AA6B4">RANK {{c1.rank}}</span>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6FC8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9h8v8l-9 9z"></path><circle cx="16" cy="8" r="1.5"></circle></svg>
+      </div>
+      <span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1">PRICE WAR</span>
+      <span style="font-size: 17px; color: #B4BEC9">Win share back from the leader</span>
+      <span style="{{c1.numStyle}}">{{c1.sv}}<span style="font-size: 48px">%</span></span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #9AA6B4">SURVIVAL ±{{c1.moe}} PTS</span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DA">SHARE {{c1.sh}} · CASH {{c1.ca}} · DJI {{c1.dji}}</span>
+      <div style="display: grid; grid-template-columns: repeat(10, 18px); gap: 6px; margin-top: 4px" aria-hidden="true">
+        <sc-for list="{{c1.lives}}" as="life" hint-placeholder-count="30"><span style="{{life.style}}"></span></sc-for>
+      </div>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #C9D1DA">{{c1.alive}} / 30 LIVES</span>
+    </button>
+
+    <button style="{{c2.cardStyle}}" aria-pressed="{{c2.selected}}" onClick="{{c2.pick}}">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.18em; color: #9AA6B4">RANK {{c2.rank}}</span>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6FC8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"></path></svg>
+      </div>
+      <span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1">MOVE UPMARKET</span>
+      <span style="font-size: 17px; color: #B4BEC9">Fewer, pricier, pro cameras</span>
+      <span style="{{c2.numStyle}}">{{c2.sv}}<span style="font-size: 48px">%</span></span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #9AA6B4">SURVIVAL ±{{c2.moe}} PTS</span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DA">SHARE {{c2.sh}} · CASH {{c2.ca}} · DJI {{c2.dji}}</span>
+      <div style="display: grid; grid-template-columns: repeat(10, 18px); gap: 6px; margin-top: 4px" aria-hidden="true">
+        <sc-for list="{{c2.lives}}" as="life" hint-placeholder-count="30"><span style="{{life.style}}"></span></sc-for>
+      </div>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #C9D1DA">{{c2.alive}} / 30 LIVES</span>
+    </button>
+
+    <button style="{{c3.cardStyle}}" aria-pressed="{{c3.selected}}" onClick="{{c3.pick}}">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.18em; color: #9AA6B4">RANK {{c3.rank}}</span>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6FC8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"></ellipse><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13"></path><path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"></path></svg>
+      </div>
+      <span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1">DATA FIRST</span>
+      <span style="font-size: 17px; color: #B4BEC9">The archive is the business</span>
+      <span style="{{c3.numStyle}}">{{c3.sv}}<span style="font-size: 48px">%</span></span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #9AA6B4">SURVIVAL ±{{c3.moe}} PTS</span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9D1DA">SHARE {{c3.sh}} · CASH {{c3.ca}} · DJI {{c3.dji}}</span>
+      <div style="display: grid; grid-template-columns: repeat(10, 18px); gap: 6px; margin-top: 4px" aria-hidden="true">
+        <sc-for list="{{c3.lives}}" as="life" hint-placeholder-count="30"><span style="{{life.style}}"></span></sc-for>
+      </div>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #C9D1DA">{{c3.alive}} / 30 LIVES</span>
+    </button>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px">
+    <p style="margin: 0; font-size: 18px; color: #DCE2E8"><span style="font-family: Anton, Impact, sans-serif; font-size: 22px; letter-spacing: 0.02em">{{selName}}</span> survives {{selAlive}} of 30 games in this world. {{selFail}}</p>
+    <div style="display: flex; align-items: center; gap: 18px; flex-shrink: 0">
+      <span style="display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #C9D1DA"><span style="width: 14px; height: 14px; border-radius: 3px; background: #1EA7FF"></span>SURVIVED<span style="width: 14px; height: 14px; border-radius: 3px; box-sizing: border-box; border: 2px solid #FF8A3D; margin-left: 10px"></span>FAILED</span>
+      <span style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: #161C23; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #E6EBF0"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5A4E"></span>MOCK DATA · NOT RESULTS</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// MOCK data from mock/make_mock.py: [version][world 0-7][strategy 0-3]; l = 30 games, "1" survived, else last digit of the fail year.
+const D = {"Alone":[[{"sv":83,"moe":13,"sh":16.2,"ca":120,"dji":66,"l":"191118711111111110111111111911"},{"sv":63,"moe":17,"sh":27.2,"ca":119,"dji":54,"l":"119911711188017111119111810116"},{"sv":93,"moe":9,"sh":9.7,"ca":165,"dji":70,"l":"111911111117111111111111111111"},{"sv":100,"moe":0,"sh":14.0,"ca":246,"dji":66,"l":"111111111111111111111111111111"}],[{"sv":67,"moe":17,"sh":16.0,"ca":160,"dji":65,"l":"111111171810111111181708971101"},{"sv":67,"moe":17,"sh":25.9,"ca":126,"dji":57,"l":"111101011681171107111188171111"},{"sv":90,"moe":11,"sh":10.5,"ca":143,"dji":71,"l":"111111111111111111111181118011"},{"sv":37,"moe":17,"sh":14.0,"ca":90,"dji":81,"l":"919771817161171776017611070017"}],[{"sv":73,"moe":16,"sh":15.4,"ca":98,"dji":66,"l":"119176111811191111111119191101"},{"sv":47,"moe":18,"sh":28.9,"ca":109,"dji":78,"l":"101881011191191799707101911718"},{"sv":67,"moe":17,"sh":10.8,"ca":140,"dji":72,"l":"811171171919181117911111111718"},{"sv":100,"moe":0,"sh":13.4,"ca":221,"dji":68,"l":"111111111111111111111111111111"}],[{"sv":47,"moe":18,"sh":15.2,"ca":122,"dji":79,"l":"711111189701818180171071189701"},{"sv":17,"moe":13,"sh":30.2,"ca":128,"dji":81,"l":"789898901078881878681799877171"},{"sv":67,"moe":17,"sh":11.6,"ca":114,"dji":72,"l":"011811101181111198111119111708"},{"sv":30,"moe":16,"sh":13.6,"ca":83,"dji":81,"l":"066118917101991068880811168868"}],[{"sv":43,"moe":18,"sh":7.7,"ca":112,"dji":79,"l":"987787877811176111179111617811"},{"sv":30,"moe":16,"sh":21.9,"ca":72,"dji":80,"l":"761191107106010198001986799791"},{"sv":77,"moe":15,"sh":3.9,"ca":137,"dji":77,"l":"811111118701111111111111191189"},{"sv":100,"moe":0,"sh":5.6,"ca":210,"dji":74,"l":"111111111111111111111111111111"}],[{"sv":53,"moe":18,"sh":7.5,"ca":112,"dji":79,"l":"111811111710991987100111891178"},{"sv":27,"moe":16,"sh":20.7,"ca":60,"dji":81,"l":"898907817817711918079709171818"},{"sv":67,"moe":17,"sh":3.3,"ca":118,"dji":78,"l":"811111718181191111711191119891"},{"sv":10,"moe":11,"sh":5.7,"ca":66,"dji":82,"l":"788087188107761788970677779778"}],[{"sv":17,"moe":13,"sh":9.2,"ca":68,"dji":82,"l":"178688798797718197198876178779"},{"sv":3,"moe":6,"sh":20.8,"ca":45,"dji":82,"l":"697817666987679770879876669876"},{"sv":67,"moe":17,"sh":1.1,"ca":142,"dji":80,"l":"197119171811111811169181181111"},{"sv":93,"moe":9,"sh":6.5,"ca":215,"dji":73,"l":"111111111111811111111111111811"}],[{"sv":17,"moe":13,"sh":8.8,"ca":95,"dji":81,"l":"887807610098198610718777917878"},{"sv":3,"moe":6,"sh":20.5,"ca":79,"dji":82,"l":"168706876787778678798876680676"},{"sv":63,"moe":17,"sh":3.4,"ca":117,"dji":80,"l":"161111116891791111111107197711"},{"sv":3,"moe":6,"sh":7.5,"ca":64,"dji":82,"l":"717798777899679776788789806799"}]],"Recapitalised":[[{"sv":93,"moe":9,"sh":15.3,"ca":223,"dji":66,"l":"110111111111111111118111111111"},{"sv":93,"moe":9,"sh":27.4,"ca":202,"dji":54,"l":"111111111111010111111111111111"},{"sv":100,"moe":0,"sh":11.2,"ca":236,"dji":69,"l":"111111111111111111111111111111"},{"sv":100,"moe":0,"sh":12.0,"ca":346,"dji":68,"l":"111111111111111111111111111111"}],[{"sv":100,"moe":0,"sh":14.8,"ca":202,"dji":65,"l":"111111111111111111111111111111"},{"sv":93,"moe":9,"sh":27.9,"ca":220,"dji":54,"l":"111111111111110011111111111111"},{"sv":97,"moe":6,"sh":10.3,"ca":200,"dji":69,"l":"111111111111101111111111111111"},{"sv":67,"moe":17,"sh":13.1,"ca":131,"dji":71,"l":"111101101999111111110181110919"}],[{"sv":93,"moe":9,"sh":15.1,"ca":164,"dji":65,"l":"111101111111111111111111911111"},{"sv":73,"moe":16,"sh":28.2,"ca":137,"dji":55,"l":"111110111010900911111191111111"},{"sv":97,"moe":6,"sh":10.1,"ca":175,"dji":70,"l":"111111111111111911111111111111"},{"sv":100,"moe":0,"sh":13.1,"ca":304,"dji":67,"l":"111111111111111111111111111111"}],[{"sv":83,"moe":13,"sh":14.9,"ca":174,"dji":66,"l":"191111710101111111111111111171"},{"sv":70,"moe":16,"sh":27.9,"ca":131,"dji":54,"l":"111011101711181918111100111191"},{"sv":97,"moe":6,"sh":11.4,"ca":193,"dji":68,"l":"111111111111191111111111111111"},{"sv":87,"moe":12,"sh":11.9,"ca":90,"dji":69,"l":"111191811719111111111111111111"}],[{"sv":93,"moe":9,"sh":8.6,"ca":146,"dji":71,"l":"181111911111111111111111111111"},{"sv":57,"moe":18,"sh":19.2,"ca":116,"dji":63,"l":"117171117918911111091119198091"},{"sv":93,"moe":9,"sh":2.7,"ca":207,"dji":77,"l":"111101181111111111111111111111"},{"sv":100,"moe":0,"sh":3.5,"ca":328,"dji":76,"l":"111111111111111111111111111111"}],[{"sv":87,"moe":12,"sh":7.3,"ca":130,"dji":73,"l":"101111117111111118110111111111"},{"sv":60,"moe":18,"sh":19.9,"ca":131,"dji":64,"l":"190811011011198901111191119911"},{"sv":97,"moe":6,"sh":2.6,"ca":184,"dji":77,"l":"111119111111111111111111111111"},{"sv":73,"moe":16,"sh":3.1,"ca":120,"dji":77,"l":"010111711118171110111191911111"}],[{"sv":60,"moe":18,"sh":8.0,"ca":134,"dji":77,"l":"110119911011981111119817110187"},{"sv":37,"moe":17,"sh":20.7,"ca":101,"dji":79,"l":"190011881911197198970798119981"},{"sv":87,"moe":12,"sh":3.6,"ca":187,"dji":77,"l":"101911101111111111111111111911"},{"sv":100,"moe":0,"sh":5.7,"ca":286,"dji":73,"l":"111111111111111111111111111111"}],[{"sv":70,"moe":16,"sh":8.7,"ca":141,"dji":74,"l":"111111111111111081810801719110"},{"sv":30,"moe":16,"sh":20.9,"ca":70,"dji":80,"l":"888717097190011791981180180918"},{"sv":87,"moe":12,"sh":2.4,"ca":167,"dji":78,"l":"111111111191191111919111111111"},{"sv":63,"moe":17,"sh":6.3,"ca":110,"dji":76,"l":"981011111111111090101891110811"}]]};
+const NAMES = ['STATUS QUO', 'PRICE WAR', 'MOVE UPMARKET', 'DATA FIRST'];
+const PILL = 'padding: 10px 16px; border-radius: 999px; font-family: \'JetBrains Mono\', monospace; font-size: 13px; letter-spacing: 0.14em; min-height: 44px; ';
+const pill = (on) => PILL + (on ? 'background: #1EA7FF; color: #04121D; border: 1px solid #1EA7FF' : 'background: transparent; color: #C9D1DA; border: 1px solid #2A333E');
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {v: 'Alone', ban: true, mem: true, ai: true, sel: 2};
+  }
+  renderVals() {
+    const s = this.state;
+    const world = (s.ban ? 0 : 4) + (s.mem ? 0 : 2) + (s.ai ? 0 : 1);
+    const row = D[s.v][world];
+    const svs = row.map((c) => c.sv);
+    const max = Math.max.apply(null, svs);
+    const order = svs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+    const mean = svs.reduce((a, b) => a + b, 0) / svs.length;
+    const difficulty = mean >= 75 ? 'EASY' : mean >= 55 ? 'NORMAL' : mean >= 35 ? 'HARD' : 'NIGHTMARE';
+    const diffColor = {EASY: '#1EA7FF', NORMAL: '#F4F6F8', HARD: '#FFB070', NIGHTMARE: '#FF8A3D'}[difficulty];
+    const card = (i) => {
+      const c = row[i], sel = s.sel === i;
+      const chars = c.l.split('');
+      return {
+        sv: c.sv, moe: c.moe, dji: c.dji + '%',
+        sh: c.sh == null ? '—' : c.sh + '%', ca: c.ca == null ? '—' : '$' + c.ca + 'M',
+        rank: '#' + (order.indexOf(i) + 1), selected: sel,
+        alive: chars.filter((ch) => ch === '1').length,
+        lives: chars.map((ch) => ({style: 'width: 18px; height: 18px; border-radius: 4px; box-sizing: border-box; '
+          + (ch === '1' ? 'background: #1EA7FF' : 'border: 2px solid #FF8A3D')})),
+        cardStyle: 'display: flex; flex-direction: column; align-items: flex-start; gap: 10px; text-align: left; padding: 22px 22px 20px; border-radius: 14px; '
+          + (sel ? 'background: #121A23; border: 2px solid #1EA7FF' : 'background: #0F141A; border: 2px solid #1E262F'),
+        numStyle: 'font-family: Anton, Impact, sans-serif; font-size: 104px; line-height: 0.95; margin-top: 6px; color: ' + (c.sv === max ? '#1EA7FF' : '#F4F6F8'),
+        pick: () => this.setState({sel: i}),
+      };
+    };
+    const selCell = row[s.sel];
+    const fails = selCell.l.split('').filter((ch) => ch !== '1').map((ch) => 2020 + (ch === '0' ? 10 : +ch));
+    const counts = {};
+    fails.forEach((y) => { counts[y] = (counts[y] || 0) + 1; });
+    const worst = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+    const set = (patch) => () => this.setState(patch);
+    return {
+      c0: card(0), c1: card(1), c2: card(2), c3: card(3),
+      difficulty, diffStyle: 'font-family: Anton, Impact, sans-serif; font-size: 34px; letter-spacing: 0.04em; color: ' + diffColor,
+      selName: NAMES[s.sel], selAlive: selCell.l.split('').filter((ch) => ch === '1').length,
+      selFail: fails.length ? 'When it fails, it most often fails in ' + worst + '.' : 'It never fails in this world.',
+      vAlone: s.v === 'Alone', vStar: s.v !== 'Alone', vAloneStyle: pill(s.v === 'Alone'), vStarStyle: pill(s.v !== 'Alone'),
+      pickAlone: set({v: 'Alone'}), pickStar: set({v: 'Recapitalised'}),
+      banOn: s.ban, banOff: !s.ban, banOnStyle: pill(s.ban), banOffStyle: pill(!s.ban), banStays: set({ban: true}), banLifted: set({ban: false}),
+      memOn: s.mem, memOff: !s.mem, memOnStyle: pill(s.mem), memOffStyle: pill(!s.mem), memNormal: set({mem: true}), memHigh: set({mem: false}),
+      aiOn: s.ai, aiOff: !s.ai, aiOnStyle: pill(s.ai), aiOffStyle: pill(!s.ai), aiRising: set({ai: true}), aiCollapsing: set({ai: false}),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# API keys
+.env
+# Run outputs and cached model answers (large, regenerable)
+results/
+# Local test pages built by mock/build_harness.py
+mock/_test_*.html
+__pycache__/
+.DS_Store

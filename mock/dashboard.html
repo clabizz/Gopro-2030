@@ -1,0 +1,397 @@
+<meta name="dash-one-writer">
+<style>
+.gp{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
+.gp-mock{border:1px solid var(--color-warn);background:color-mix(in srgb,var(--color-warn) 12%,transparent);border-radius:var(--cds-radius);padding:var(--cds-pad-md);margin:0;font-size:var(--cds-font-size-body)}
+.gp-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-sm)}
+.gp-lede{font-size:var(--cds-font-size-heading);margin:0;line-height:1.4}
+.gp-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:end}
+.gp-controls label{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.gp-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.gp-card h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.gp-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0;line-height:1.45}
+.gp-scroll{overflow-x:auto}
+.gp-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.gp-main{min-width:820px}
+.gp-table th,.gp-table td{padding:var(--cds-pad-sm);text-align:left;vertical-align:top;border-bottom:1px solid var(--color-border-line)}
+.gp-table thead th{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);line-height:1.35}
+.gp-table tbody th{font-weight:var(--cds-font-weight-medium);white-space:nowrap}
+.gp-big{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-heading)}
+.gp-moe{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-left:4px}
+.gp-sub{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);white-space:nowrap}
+.gp-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-lg)}
+.gp-chart{position:relative;min-height:300px}
+.gp-short{min-height:200px}
+.gp-chart .tick text,.gp-chart .gp-lab{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.gp-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);color:var(--color-fg);white-space:nowrap;opacity:0}
+.gp-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0;padding:0;list-style:none}
+.gp-legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px;forced-color-adjust:none}
+.gp details{font-size:var(--cds-font-size-body);color:var(--color-fg-muted)}
+.gp details li{margin-bottom:4px}
+</style>
+
+<div class="gp">
+  <p class="gp-mock" id="mock-banner"><strong>Mock data.</strong> Every number on this page was invented by a toy random script to preview how the results will look. It is not output from the simulation and says nothing about GoPro's real prospects.</p>
+
+  <header id="head">
+    <h1 class="gp-title">GoPro 2030: which strategy survives, and where it breaks</h1>
+    <p class="gp-lede"><span data-draw="ver">—</span>, <b data-draw="best">—</b> survives most often (<span data-draw="bestPct">—</span> of games across the 8 worlds) and <b data-draw="worst">—</b> least often (<span data-draw="worstPct">—</span>).</p>
+  </header>
+
+  <div class="gp-controls" id="controls">
+    <label>GoPro version
+      <select class="dash-select" id="ctl-version" aria-label="GoPro version">
+        <option value="Alone">GoPro alone</option>
+        <option value="Recapitalised">Recapitalised (Starman)</option>
+      </select></label>
+    <label>World shown in the charts
+      <select class="dash-select" id="ctl-scenario" aria-label="World shown in the charts">
+        <option value="1">Best: ban stays · memory normal · AI rising</option>
+        <option value="2">Ban stays · memory normal · AI collapsing</option>
+        <option value="3">Ban stays · memory high · AI rising</option>
+        <option value="4">Ban stays · memory high · AI collapsing</option>
+        <option value="5">Ban lifted · memory normal · AI rising</option>
+        <option value="6">Ban lifted · memory normal · AI collapsing</option>
+        <option value="7">Ban lifted · memory high · AI rising</option>
+        <option value="8">Worst: ban lifted · memory high · AI collapsing</option>
+      </select></label>
+    <label>Strategy shown in the cash paths
+      <select class="dash-select" id="ctl-strategy" aria-label="Strategy shown in the cash paths">
+        <option>Status quo</option>
+        <option>Price war</option>
+        <option>Move upmarket</option>
+        <option>Data first</option>
+      </select></label>
+  </div>
+
+  <section class="gp-card" id="main-table">
+    <h2>Survival by strategy and world</h2>
+    <p class="gp-note">Each cell: % of 30 games in which GoPro is still alive in 2030, ± margin of error. Below: median GoPro market share and median cash in 2030, among the games where GoPro survives. Differences under about 20 points are within noise.</p>
+    <div class="gp-scroll">
+      <table class="gp-table gp-main" aria-label="Survival by strategy and world">
+        <thead><tr>
+          <th>Strategy</th>
+          <th>Ban stays<br>Memory normal<br>AI rising</th>
+          <th>Ban stays<br>Memory normal<br>AI collapsing</th>
+          <th>Ban stays<br>Memory high<br>AI rising</th>
+          <th>Ban stays<br>Memory high<br>AI collapsing</th>
+          <th>Ban lifted<br>Memory normal<br>AI rising</th>
+          <th>Ban lifted<br>Memory normal<br>AI collapsing</th>
+          <th>Ban lifted<br>Memory high<br>AI rising</th>
+          <th>Ban lifted<br>Memory high<br>AI collapsing</th>
+        </tr></thead>
+        <tbody data-draw="table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="gp-grid2">
+    <section class="gp-card" id="share-chart">
+      <h2>GoPro market share, median of 30 games</h2>
+      <p class="gp-note">In the world and version picked above. A failed game counts as 0 share from the year it fails.</p>
+      <div class="gp-chart" data-draw="lines" data-source="shareLines">—</div>
+    </section>
+    <section class="gp-card" id="paths-chart">
+      <h2>30 games, one line each: GoPro cash ($M)</h2>
+      <p class="gp-note">Red lines cross the failure threshold (dashed) and the game ends there.</p>
+      <div class="gp-chart" data-draw="paths" data-source="paths">—</div>
+    </section>
+  </div>
+
+  <div class="gp-grid2">
+    <section class="gp-card" id="recap-chart">
+      <h2>What recapitalisation adds, by strategy</h2>
+      <p class="gp-note">Survival recapitalised minus survival alone, across all 8 worlds, in percentage points.</p>
+      <div class="gp-chart gp-short" data-draw="recap" data-source="recap">—</div>
+    </section>
+    <section class="gp-card" id="effects">
+      <h2>Which uncertainty moves survival most</h2>
+      <p class="gp-note">Survival when the outcome favours GoPro minus when it doesn't, in percentage points, averaged over the other two uncertainties. Version picked above.</p>
+      <div class="gp-scroll">
+        <table class="gp-table" data-source="effects" data-row-key="key" aria-label="Effect of each uncertainty on survival">
+          <thead><tr>
+            <th data-field="strategy">Strategy</th>
+            <th data-field="ban">US ban stays</th>
+            <th data-field="memory">Memory price normal</th>
+            <th data-field="ai">AI demand rising</th>
+          </tr></thead>
+          <tbody data-draw="effects"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <details id="how-to-read">
+    <summary>How to read this page</summary>
+    <ul>
+      <li>Each strategy is played 30 times in each of 8 worlds, alone and recapitalised: 1,920 games to 2030.</li>
+      <li>A world is one combination of three outside uncertainties: the US ban on the market leader, the memory price, and AI-video demand.</li>
+      <li>Margin of error: with 30 games, a 50% survival rate is uncertain by about ±18 points, so only differences above about 20 points mean something.</li>
+      <li>This is a map of where strategies break, not a forecast. In this preview every number is invented.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.GP = {version: 'Alone', scenario: '1', strategy: 'Status quo'};
+window.GP_STRATS = ['Status quo', 'Price war', 'Move upmarket', 'Data first'];
+const gpRedraw = () => ['ver', 'best', 'bestPct', 'worst', 'worstPct', 'table', 'lines', 'paths', 'effects'].forEach((n) => dash.draw(n));
+document.querySelectorAll('#ctl-version').forEach((s) => s.addEventListener('change', () => { GP.version = s.value; gpRedraw(); }));
+document.querySelectorAll('#ctl-scenario').forEach((s) => s.addEventListener('change', () => { GP.scenario = s.value; gpRedraw(); }));
+document.querySelectorAll('#ctl-strategy').forEach((s) => s.addEventListener('change', () => { GP.strategy = s.value; gpRedraw(); }));
+</script>
+
+<script>
+dash.calc('cells', {
+  inputs: ['games'],
+  title: 'Survival, share and cash per strategy, version and world',
+  description: 'For each group of 30 games: % surviving to 2030, margin of error (1.96 × standard error), median 2030 share and cash among the survivors.',
+  fn: (games) => {
+    const out = [];
+    for (const [strategy, byV] of d3.group(games, (r) => r.strategy, (r) => r.version, (r) => r.scenario_id)) {
+      for (const [version, byS] of byV) for (const [sid, rows] of byS) {
+        const n = rows.length, p = d3.mean(rows, (r) => +r.survived);
+        const alive = rows.filter((r) => +r.survived === 1);
+        out.push({
+          key: strategy + '|' + version + '|' + sid, strategy, version, scenario_id: +sid, games: n,
+          survival: Math.round(100 * p),
+          moe: Math.round(196 * Math.sqrt(p * (1 - p) / n)),
+          share: alive.length ? Math.round(10 * d3.median(alive, (r) => +r.share_2030)) / 10 : null,
+          cash: alive.length ? Math.round(d3.median(alive, (r) => +r.cash_2030)) : null,
+        });
+      }
+    }
+    return out;
+  },
+});
+
+dash.calc('summary', {
+  inputs: ['games'],
+  title: 'Most and least robust strategy per version',
+  description: 'Share of all 240 games (8 worlds × 30) in which GoPro survives, per strategy; the highest and lowest are kept.',
+  fn: (games) => {
+    const out = [];
+    for (const [version, rows] of d3.group(games, (r) => r.version)) {
+      const by = d3.rollups(rows, (v) => Math.round(100 * d3.mean(v, (r) => +r.survived)), (r) => r.strategy).sort((a, b) => b[1] - a[1]);
+      out.push({version, best: by[0][0], best_pct: by[0][1], worst: by[by.length - 1][0], worst_pct: by[by.length - 1][1]});
+    }
+    return out;
+  },
+});
+
+dash.calc('recap', {
+  inputs: ['games'],
+  title: 'Survival gain from recapitalisation',
+  description: 'Per strategy: % surviving recapitalised minus % surviving alone, over all 8 worlds.',
+  fn: (games) => {
+    return d3.rollups(games, (v) => {
+      const alone = Math.round(100 * d3.mean(v.filter((r) => r.version === 'Alone'), (r) => +r.survived));
+      const recap = Math.round(100 * d3.mean(v.filter((r) => r.version === 'Recapitalised'), (r) => +r.survived));
+      return {alone, recap, gain: recap - alone};
+    }, (r) => r.strategy).map(([strategy, o]) => ({strategy, ...o}));
+  },
+});
+
+dash.calc('effects', {
+  inputs: ['games'],
+  title: 'Effect of each uncertainty on survival',
+  description: 'Per strategy and version: % surviving when the outcome favours GoPro minus when it does not, in points.',
+  fn: (games) => {
+    const fav = {ban: 'stays', memory: 'normal from 2027', ai: 'rising'};
+    const out = [];
+    for (const [strategy, byV] of d3.group(games, (r) => r.strategy, (r) => r.version)) {
+      for (const [version, rows] of byV) {
+        const row = {key: strategy + '|' + version, strategy, version};
+        for (const k of Object.keys(fav)) {
+          const yes = d3.mean(rows.filter((r) => r[k] === fav[k]), (r) => +r.survived);
+          const no = d3.mean(rows.filter((r) => r[k] !== fav[k]), (r) => +r.survived);
+          row[k] = Math.round(100 * (yes - no));
+        }
+        out.push(row);
+      }
+    }
+    return out;
+  },
+});
+
+dash.calc('shareLines', {
+  inputs: ['paths'],
+  title: 'Median GoPro share per year',
+  description: 'Median GoPro share of the 30 games, per strategy, version, world and year; a failed game counts as 0.',
+  fn: (paths) => {
+    const g = d3.rollup(paths, (v) => d3.median(v, (r) => (r.gopro_share == null || r.gopro_share === '') ? 0 : +r.gopro_share),
+      (r) => r.strategy, (r) => r.version, (r) => r.scenario_id, (r) => r.year);
+    const out = [];
+    for (const [strategy, a] of g) for (const [version, b] of a) for (const [sid, c] of b) for (const [year, med] of c) {
+      out.push({strategy, version, scenario_id: +sid, year: +year, share: Math.round(10 * med) / 10});
+    }
+    return out;
+  },
+});
+</script>
+
+<script>
+const gpMark = (tag, text, src, field, where) => {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  e.dataset.source = src; e.dataset.field = field; e.dataset.where = where;
+  return e;
+};
+const gpSummary = () => {
+  const d = dash.data('summary');
+  return d.status === 'ok' ? d.data.find((r) => r.version === GP.version) : null;
+};
+const gpEnc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+
+dash.draw('ver', (el) => { el.textContent = GP.version === 'Alone' ? 'With GoPro alone' : 'With GoPro recapitalised'; });
+dash.draw('best', (el) => { const s = gpSummary(); el.replaceChildren(s ? gpMark('span', s.best, 'summary', 'best', 'version=' + s.version) : '—'); });
+dash.draw('worst', (el) => { const s = gpSummary(); el.replaceChildren(s ? gpMark('span', s.worst, 'summary', 'worst', 'version=' + s.version) : '—'); });
+dash.draw('bestPct', (el) => { const s = gpSummary(); el.replaceChildren(...(s ? [gpMark('span', s.best_pct, 'summary', 'best_pct', 'version=' + s.version), '%'] : ['—'])); });
+dash.draw('worstPct', (el) => { const s = gpSummary(); el.replaceChildren(...(s ? [gpMark('span', s.worst_pct, 'summary', 'worst_pct', 'version=' + s.version), '%'] : ['—'])); });
+
+dash.draw('table', (tb) => {
+  const d = dash.data('cells');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  for (const s of GP_STRATS) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th'); th.scope = 'row'; th.textContent = s; tr.append(th);
+    for (let sid = 1; sid <= 8; sid++) {
+      const c = d.data.find((r) => r.strategy === s && r.version === GP.version && r.scenario_id === sid);
+      const td = document.createElement('td');
+      if (c) {
+        const w = 'key=' + gpEnc(c.key);
+        const tone = c.survival >= 70 ? '--color-ok' : c.survival >= 40 ? '--color-warn' : '--color-bad';
+        td.style.background = 'color-mix(in srgb, var(' + tone + ') 16%, transparent)';
+        const big = gpMark('span', c.survival, 'cells', 'survival', w); big.className = 'gp-big';
+        const moe = document.createElement('span'); moe.className = 'gp-moe';
+        moe.append('±', gpMark('span', c.moe, 'cells', 'moe', w));
+        const sub = document.createElement('span'); sub.className = 'gp-sub';
+        if (c.share == null) sub.append('share —'); else sub.append('share ', gpMark('span', c.share, 'cells', 'share', w), '%');
+        const sub2 = document.createElement('span'); sub2.className = 'gp-sub';
+        if (c.cash == null) sub2.append('cash —'); else sub2.append('cash $', gpMark('span', c.cash, 'cells', 'cash', w), 'M');
+        td.append(big, '%', moe, sub, sub2);
+      } else td.textContent = '—';
+      tr.append(td);
+    }
+    tb.append(tr);
+  }
+});
+
+dash.draw('effects', (tb) => {
+  const d = dash.data('effects');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  const sign = (v) => (v > 0 ? '+' : '') + v;
+  for (const s of GP_STRATS) {
+    const r = d.data.find((x) => x.strategy === s && x.version === GP.version);
+    if (!r) continue;
+    const tr = document.createElement('tr'); tr.dataset.key = gpEnc(r.key);
+    const th = document.createElement('th'); th.scope = 'row'; th.textContent = s; tr.append(th);
+    for (const k of ['ban', 'memory', 'ai']) { const td = document.createElement('td'); td.textContent = sign(r[k]); tr.append(td); }
+    tb.append(tr);
+  }
+});
+
+const gpAxes = (svg, x, y, W, H, m, yFmt) => {
+  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')')
+    .call(d3.axisBottom(x).ticks(6).tickFormat(d3.format('d')))
+    .call((g) => g.selectAll('.domain, line').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').attr('transform', 'translate(' + m.l + ',0)')
+    .call(d3.axisLeft(y).ticks(5).tickFormat(yFmt).tickSize(-(W - m.l - m.r)))
+    .call((g) => g.select('.domain').remove())
+    .call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+};
+const gpTip = (el) => d3.select(el).append('div').attr('class', 'gp-tip');
+const gpShow = (tip, el, ev, text) => {
+  const b = el.getBoundingClientRect();
+  const x = Math.min(ev.clientX - b.left + 10, el.clientWidth - 180);
+  tip.style('opacity', 1).style('left', Math.max(0, x) + 'px').style('top', (ev.clientY - b.top - 34) + 'px').text(text);
+};
+
+dash.draw('lines', (el) => {
+  const d = dash.data('shareLines');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  const rows = d.data.filter((r) => r.version === GP.version && String(r.scenario_id) === GP.scenario);
+  const W = Math.max(320, el.clientWidth), H = 300, m = {t: 12, r: 132, b: 28, l: 40};
+  const x = d3.scaleLinear([2025, 2030], [m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, Math.max(25, d3.max(rows, (r) => r.share) || 0)]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', '0 0 ' + W + ' ' + H)
+    .attr('role', 'img').attr('aria-label', 'Median GoPro market share by strategy, 2025 to 2030');
+  gpAxes(svg, x, y, W, H, m, (v) => v + '%');
+  const tip = gpTip(el);
+  const labs = [];
+  GP_STRATS.forEach((s, i) => {
+    const pts = rows.filter((r) => r.strategy === s).sort((a, b) => a.year - b.year);
+    if (!pts.length) return;
+    const col = dash.colors[i % dash.colors.length];
+    svg.append('path').datum(pts).attr('fill', 'none').style('stroke', col).attr('stroke-width', 2)
+      .attr('d', d3.line((r) => x(r.year), (r) => y(r.share)));
+    svg.append('g').selectAll('circle').data(pts).join('circle')
+      .attr('cx', (r) => x(r.year)).attr('cy', (r) => y(r.share)).attr('r', 4).style('fill', col)
+      .on('pointerenter', (ev, r) => gpShow(tip, el, ev, s + ' · ' + r.year + ': ' + r.share + '%'))
+      .on('pointerleave', () => tip.style('opacity', 0));
+    const last = pts[pts.length - 1];
+    labs.push({s, col, v: last.share, y: y(last.share)});
+  });
+  labs.sort((a, b) => a.y - b.y);
+  for (let k = 1; k < labs.length; k++) if (labs[k].y - labs[k - 1].y < 15) labs[k].y = labs[k - 1].y + 15;
+  for (const l of labs) svg.append('text').attr('x', x(2030) + 8).attr('y', l.y).attr('dy', '0.35em')
+    .style('fill', l.col).style('font-size', 'var(--cds-font-size-caption)').text(l.s + ' ' + l.v + '%');
+});
+
+dash.draw('paths', (el) => {
+  const THRESHOLD = 40; // mock failure threshold, $M
+  const d = dash.data('paths');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  const rows = d.data.filter((r) => r.version === GP.version && String(r.scenario_id) === GP.scenario && r.strategy === GP.strategy
+    && r.gopro_cash != null && r.gopro_cash !== '');
+  const games = d3.groups(rows, (r) => r.game).map(([g, v]) => {
+    const pts = v.map((r) => ({year: +r.year, cash: +r.gopro_cash})).sort((a, b) => a.year - b.year);
+    const last = pts[pts.length - 1];
+    return {g, pts, failed: last.cash < THRESHOLD, last};
+  });
+  const W = Math.max(320, el.clientWidth), H = 300, m = {t: 12, r: 16, b: 28, l: 44};
+  const x = d3.scaleLinear([2025, 2030], [m.l, W - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent([0, ...rows.map((r) => +r.gopro_cash)])).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', '0 0 ' + W + ' ' + H)
+    .attr('role', 'img').attr('aria-label', 'GoPro cash in each of the 30 games, 2025 to 2030, failed games in red');
+  gpAxes(svg, x, y, W, H, m, (v) => '$' + v);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(THRESHOLD)).attr('y2', y(THRESHOLD))
+    .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+  svg.append('text').attr('class', 'gp-lab').attr('x', W - m.r).attr('y', y(THRESHOLD) - 6).attr('text-anchor', 'end').text('failure threshold $' + THRESHOLD + 'M');
+  const tip = gpTip(el);
+  const line = d3.line((p) => x(p.year), (p) => y(p.cash));
+  for (const gm of games.sort((a, b) => a.failed - b.failed)) {
+    svg.append('path').datum(gm.pts).attr('fill', 'none').attr('stroke-width', 1.5)
+      .style('stroke', gm.failed ? 'var(--cds-chart-status-critical)' : dash.colors[0]).style('opacity', gm.failed ? 0.9 : 0.45)
+      .attr('d', line)
+      .on('pointerenter', (ev) => gpShow(tip, el, ev, 'Game ' + gm.g + (gm.failed ? ' · fails in ' + gm.last.year : ' · alive in 2030, cash $' + gm.last.cash + 'M')))
+      .on('pointerleave', () => tip.style('opacity', 0));
+  }
+});
+
+dash.draw('recap', (el) => {
+  const d = dash.data('recap');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  const rows = [...d.data].sort((a, b) => b.gain - a.gain);
+  const W = Math.max(320, el.clientWidth), m = {t: 4, r: 48, b: 4, l: 118}, bh = 40, H = m.t + m.b + bh * rows.length;
+  const x = d3.scaleLinear([Math.min(0, d3.min(rows, (r) => r.gain)), Math.max(1, d3.max(rows, (r) => r.gain))], [m.l, W - m.r]);
+  const y = d3.scaleBand(rows.map((r) => r.strategy), [m.t, H - m.b]).padding(0.3);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', '0 0 ' + W + ' ' + H)
+    .attr('role', 'img').attr('aria-label', 'Survival gain from recapitalisation by strategy, in points');
+  const tip = gpTip(el);
+  for (const r of rows) {
+    svg.append('text').attr('class', 'gp-lab').attr('x', m.l - 8).attr('y', y(r.strategy) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(r.strategy);
+    svg.append('rect').attr('x', x(Math.min(0, r.gain))).attr('y', y(r.strategy)).attr('height', y.bandwidth())
+      .attr('width', Math.abs(x(r.gain) - x(0))).attr('rx', 3).style('fill', dash.colors[0])
+      .on('pointerenter', (ev) => gpShow(tip, el, ev, r.strategy + ': ' + r.alone + '% alone → ' + r.recap + '% recapitalised'))
+      .on('pointerleave', () => tip.style('opacity', 0));
+    const t = svg.append('text').attr('class', 'gp-lab').attr('x', x(Math.max(0, r.gain)) + 6).attr('y', y(r.strategy) + y.bandwidth() / 2).attr('dy', '0.35em')
+      .attr('data-source', 'recap').attr('data-field', 'gain').attr('data-where', 'strategy=' + gpEnc(r.strategy));
+    t.text((r.gain > 0 ? '+' : '') + r.gain);
+  }
+});
+</script>
