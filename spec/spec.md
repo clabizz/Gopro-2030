@@ -37,7 +37,7 @@ Tre agenti AI senza nome. Lo smartphone non è un agente: è un'alternativa semp
 
 **Riceve:**
 - la propria situazione completa in numeri (cassa, debito, ricavi, costi, abbonati, qualità, novità, marchio rispetto ai rivali);
-- tutta la propria storia nella partita: mosse, risultati e motivazioni degli anni precedenti;
+- un riassunto di 2–3 righe dei propri anni precedenti (mosse e risultati), non tutta la storia: tiene corti i prompt (§13);
 - come funziona il mercato, solo in direzione e ordine di grandezza (il prezzo abbassa l'attrattività; qualità, novità e marchio la alzano; i modelli invecchiano in circa due anni), non la formula;
 - le condizioni esterne di quest'anno (dazi, prezzo della memoria, blocco, prezzo dei video per l'AI);
 - la soglia di cassa sotto cui A fallisce;
@@ -54,13 +54,13 @@ Tre agenti AI senza nome. Lo smartphone non è un agente: è un'alternativa semp
 
 **Importi mascherati.** Ogni importo nel prompt è moltiplicato per una costante nascosta k = 0,62 e indicato in "crediti". Stessa costante per tutti e per tutto, così i rapporti restano veri; il programma lavora in dollari veri. Il test di riconoscimento sceglie tra k = 0,62 e k = 1,37.
 
-**Un solo modello di prompt** per i tre agenti, stessa struttura e lunghezza (circa 1.000–1.500 token), con numeri e obiettivo diversi.
+**Un solo modello di prompt** per i tre agenti, stessa struttura, con numeri e obiettivo diversi. Prima la parte fissa (regole, leve, formato, descrizione dell'agente, mandato: circa 1.000–1.500 token), poi la parte variabile (lo stato dell'anno). In tutto sotto i 4.000 token (§13).
 
 **Test di riconoscimento a gradini.** Prima di ogni fase si chiede al modello, in una conversazione separata, a quali aziende reali somiglino A, B e C. Gradini: (1) categoria reale, niente nomi; (2) anche senza anni e paesi; (3) categoria più vaga. Si tiene il primo gradino che passa. Se nessuno passa, si prosegue e lo si dichiara come limite. Il test si ripete per ogni modello usato.
 
 ## 4. Le decisioni degli agenti
 
-Ogni anno ogni agente sceglie un valore per ogni leva, scrive una motivazione di una o due frasi e una nota libera "cos'altro faresti", che viene registrata ma non eseguita.
+Ogni anno ogni agente sceglie un valore per ogni leva e risponde solo in JSON. In 1 partita su 10, scelte a caso con seme registrato, aggiunge anche una motivazione di una o due frasi e una nota libera "cos'altro faresti", registrata ma non eseguita. Bastano per le citazioni in aula e tengono basso il costo (§13).
 
 | Leva | Valori ammessi |
 |---|---|
@@ -154,14 +154,14 @@ Ognuna si gioca **da sola** (cassa e debito di fine 2025: il controfattuale) e *
 | # | Fase | Cosa si fa | Modello |
 |---|---|---|---|
 | 0 | Dati | bilanci, quote, prezzi; costruzione della vista filtrata di ogni agente | — |
-| 1 | Prova del programma | il programma gira da capo a fondo, risposte lette e registrate | Qwen in locale (gratis, riproducibile) |
-| 2 | Riconoscimento | scala a gradini × modelli candidati × k | candidati |
-| 3 | Sonde di comportamento | una chiamata ciascuna: cassa vicina alla soglia, blocco tolto, formato | candidati |
+| 1 | Prova del programma | `--dry-run`: agenti finti a regole fisse, zero chiamate; tutto il motore, i batch simulati, `--resume` | nessuno (Qwen in locale facoltativo) |
+| 2 | Riconoscimento | scala a gradini × k (0,62 / 1,37) | Haiku 5.5 |
+| 3 | Sonde e `run.py test` | una chiamata per sonda; poi una partita con API normale: token e costo reali, stima del run completo | Haiku 5.5 |
 | 4 | Taratura | pesi tarati sulle mosse vere 2023–2024 | — |
-| 5 | Validazione | il programma deve prevedere il 2025; poi gli agenti rigiocano 2023–2025 | modello principale |
-| 6 | Casella pilota | 30 partite: token e costi reali | modello principale |
-| 7 | Esperimenti | 1.920 partite, 2026–2030 | modello principale |
-| 8 | Sensibilità e stabilità | vedi §11 | principale + secondo |
+| 5 | Validazione | il programma deve prevedere il 2025; poi gli agenti rigiocano 2023–2025 | Haiku 5.5, batch |
+| 6 | Casella pilota | 30 partite: token, cache e costi reali | Haiku 5.5, batch |
+| 7 | Esperimenti | 1.920 partite, 2026–2030 | Haiku 5.5, batch |
+| 8 | Sensibilità e stabilità | vedi §11 | Haiku 5.5 + secondo modello (`--model`) |
 | 9 | Grafici | Dashboard, Motion, vista di gioco | — |
 
 Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il programma o il prompt, si ripete e si annota ogni tentativo.
@@ -183,29 +183,62 @@ Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il pro
 - gara governativa sempre vinta / sempre persa;
 - leve forzate per A: programma di scala al massimo, quota software al massimo, entrambe a zero. Misura se conviene a GoPro entrare nei punti di forza dei rivali; i rivali restano liberi di reagire.
 
-**Stabilità del modello:** "status quo" negli scenari estremi rigiocato con un secondo modello, scelto più avanti. Il programma ha un solo punto di chiamata all'AI, quindi cambiare modello è una riga di configurazione.
+**Stabilità del modello:** "status quo" negli scenari estremi rigiocato con un secondo modello, scelto più avanti, con il flag `--model`. Il programma ha un solo punto di chiamata all'AI, quindi cambiare modello non tocca il motore.
 
 ## 12. Costi
 
-Circa 51.000 chiamate in tutto (28.800 esperimenti, circa 18.000 sensibilità, il resto test). Costo stimato con l'API Batch (−50%): circa 25 $ con Haiku 5.5, 530 $ con Sonnet 5.5, 1.070 $ con Opus 5.5 (listino del 3 novembre 2026). Il Batch funziona perché il programma gioca anno per anno su tutte le partite insieme: 5 lotti di circa 5.800 richieste. La casella pilota sostituisce queste stime con numeri misurati. Si paga con l'API (non con l'abbonamento).
+Circa 51.000 chiamate in tutto (28.800 esperimenti, circa 18.000 sensibilità, il resto test), tutte con Haiku 5.5 (0,10 $ / 0,50 $ per milione di token in entrata / uscita, listino del 3 novembre 2026; dimezzato in batch). Con prompt sotto i 4.000 token (circa 2.500 in media), risposte di circa 130 token in media e la parte fissa in cache, l'intero studio costa circa **5–8 $**. Il limite predefinito di 10 $ (§13) basta, ma la stima va rifatta con i numeri misurati da `run.py test` e dalla casella pilota. Si paga con l'API, non con l'abbonamento.
 
-## 13. Struttura del progetto
+## 13. Regole per le chiamate API (obiettivo: spendere il meno possibile)
+
+1. **Modello:** `claude-haiku-5-5` per tutte le chiamate. Nessun altro modello salvo flag esplicito `--model`.
+2. **Batch API (Message Batches)** per tutte le chiamate tranne il comando di test.
+   - Una partita è sequenziale (l'anno t dipende dall'anno t−1): mai una partita intera in un batch.
+   - Tutte le partite avanzano in parallelo: per ogni anno simulato, un solo batch con le richieste di tutti gli agenti di tutte le partite; poi i risultati si calcolano in locale e si passa all'anno successivo.
+   - Ogni richiesta ha un `custom_id` che codifica partita, anno e agente. I risultati arrivano in ordine qualsiasi: si abbinano per `custom_id`, mai per posizione.
+   - Polling dello stato del batch (ogni 60 s); risultati scaricati solo a batch concluso.
+   - I risultati di ogni batch si salvano su disco appena arrivano: con `--resume` il programma riparte dall'ultimo anno completato, senza rimandare richieste già pagate.
+   - Richieste fallite, scadute o rifiutate (`stop_reason: "refusal"`; Haiku 5.5 non ha un modello di riserva): rimandate una volta in un piccolo batch di recupero, poi decisione di fallback (la mossa dell'anno prima), registrata.
+3. **Prompt caching.**
+   - Prima la parte identica per tutti (regole, leve, formato di risposta, descrizione dell'agente, mandato), marcata con `cache_control`; dopo la parte variabile (stato dell'anno).
+   - La parte fissa è identica byte per byte tra le richieste: niente date, id o numeri variabili.
+   - Lunghezza minima memorizzabile per Haiku 5.5: **512 token** (documentazione, da riconfermare). La parte fissa (circa 1.000–1.500 token) la supera, quindi il caching si attiva; se scendesse sotto, il programma lo segnala.
+   - Nei batch il caching non è garantito: si misura da `cache_read_input_tokens` e si stampa.
+4. **Prompt corti.**
+   - Ogni richiesta sotto i 4.000 token in entrata; mai sopra i 100.000 (oltre, Haiku 5.5 costa 5 volte tanto). Il tokenizer di Haiku 5.5 conta circa il 30% di token in più dei modelli vecchi: si misura con il conteggio token, non a occhio.
+   - Agli agenti solo lo stato attuale e un riassunto di 2–3 righe degli anni precedenti.
+5. **Risposte corte.**
+   - Solo JSON, senza testo prima o dopo, imposto con gli structured outputs (`output_config.format` con lo schema delle leve).
+   - `max_tokens` = 150 senza motivazione, 300 con motivazione.
+   - **Thinking spento** (`thinking: {type: "disabled"}`, ammesso su Haiku 5.5 con effort `high` o inferiore): altrimenti il ragionamento consuma i 150 token e il JSON resta tagliato.
+   - Motivazione (e nota libera) solo in 1 partita su 10, scelte a caso, seme registrato.
+   - Nessun parametro `temperature` / `top_p` / `top_k`: l'API li rifiuta.
+6. **Limite di spesa.**
+   - `BUDGET_USD` dall'ambiente (predefinito 10).
+   - Prima di ogni batch si stima il costo con i prezzi in `config.py` (prezzi batch di Haiku 5.5) e ci si ferma se si supera il budget.
+   - Dopo ogni batch si stampano token reali in entrata, in uscita, letti dalla cache, e il costo cumulato; tutto salvato in `metadata.json`.
+7. **Prima di spendere.**
+   - `--dry-run`: agenti finti a regole fisse, zero chiamate API, per testare tutto il motore.
+   - `run.py test`: una sola partita con API normale (non batch), che stampa token e costo reali e stima il costo del run completo.
+8. **Chiave API** solo da `ANTHROPIC_API_KEY` (variabile d'ambiente). Mai nel codice, nei log o nel repository; `.env` in `.gitignore`.
+
+## 14. Struttura del progetto
 
 ```
 spec/        spec.md (questo), assumptions.md (formule e ipotesi)
-config/      params, segmenti, scenari, strategie, modello in uso
-prompts/     un solo modello di prompt; domanda del test di riconoscimento
+config.py    modello predefinito, prezzi batch di Haiku 5.5, budget; parametri, segmenti, scenari, strategie
+prompts/     un solo modello di prompt (parte fissa + parte variabile); domanda del test di riconoscimento
 data/        fonti grezze con nota; stato iniziale filtrato e mascherato
-sim/         engine.py (regole), demand.py (3 segmenti), agents.py (unico punto di chiamata all'AI), run.py (fasi)
+sim/         engine.py (regole), demand.py (3 segmenti), agents.py (unico punto di chiamata all'AI, batch, agenti finti per --dry-run), run.py (fasi, test, --resume)
 analysis/    tabelle, margini di errore, CSV per i grafici
 tests/       quote che sommano a 1, determinismo, limiti, conti di cassa
-results/     una cartella per corsa (fuori da git): decisioni, anni, partite, meta.json
+results/     una cartella per corsa (fuori da git): risultati di ogni batch, decisioni, anni, partite, metadata.json
 mock/        dati finti e prototipi dei grafici
 ```
 
-Ogni risposta del modello si salva su disco con l'impronta della richiesta esatta: un crash o una nuova analisi non pagano due volte. `meta.json` registra modello, livello di effort, commit, impronta dei prompt e semi. Le chiavi API stanno in un file `.env` fuori da git.
+I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resume` o una nuova analisi non pagano due volte. `metadata.json` registra modello, impostazioni, commit, impronta dei prompt, semi, token (entrata, uscita, cache) e costo cumulato. La chiave API arriva solo da `ANTHROPIC_API_KEY`.
 
-## 14. Cosa registrare e come presentarlo
+## 15. Cosa registrare e come presentarlo
 
 **Registrare:** ogni decisione (partita, anno, agente, leve, motivazione, nota libera, correzioni); ogni anno di ogni partita (stato, quote per segmento e zona, unità, ricavi, costi, profitto, cassa); ogni partita (strategia, versione, scenario, esito, anno del fallimento, esito della gara); l'intero studio (modello, impostazioni, prompt completi, risposte al test di riconoscimento). I CSV finali hanno le stesse colonne di `mock/mock_games.csv` e `mock/mock_paths.csv`, così i grafici funzionano senza modifiche.
 
@@ -228,7 +261,7 @@ Ogni risposta del modello si salva su disco con l'impronta della richiesta esatt
 
 **Limiti da dichiarare:** ipotesi, non prove; le motivazioni non spiegano davvero le decisioni; gli agenti sono più razionali dei manager reali; il programma semplifica (tre aziende, due zone, tre segmenti); i consumatori non sono agenti.
 
-## 15. Decisioni ancora aperte
+## 16. Decisioni ancora aperte
 
 1. Prezzo dei video AI nel 2026 (proposta 1,50 $).
 2. Dazi: un'aliquota sola o una per azienda.
@@ -237,7 +270,7 @@ Ogni risposta del modello si salva su disco con l'impronta della richiesta esatt
 5. Fallimento: un anno sotto la soglia o due di fila.
 6. B e C possono andare in cassa negativa (proposta: sì).
 7. Debito di A alla scadenza: fallimento o rifinanziamento a tasso più alto.
-8. Modello principale e secondo modello, dopo le sonde.
+8. Secondo modello per la stabilità (il principale è Haiku 5.5).
 9. Dati da trovare: quote 2023 e 2024 dalla stessa fonte; bilanci di GoPro e Insta360; abbonati, prezzo e rinnovo dell'abbonamento GoPro.
 
 ## Fonti

@@ -270,7 +270,7 @@ A fails if Cash < C_min.
 
 ## 17. Build note: switching AI model
 
-One call point: `ask(model, system, user) → text`. Two adapters, picked by the model name: the Anthropic SDK for `claude-*`, an OpenAI-compatible client for everything else (local Qwen through Ollama, Gemini). The model ID and effort live in one config line; every logged decision and every cached answer carries the model ID, so switching never reuses another model's answers. Answers are plain JSON in text, checked by our own validator, so no provider-specific feature is needed. Batch mode is per adapter; local Qwen runs one call at a time.
+Default model `claude-haiku-5-5` for every call; another only with `--model` (API rules: spec.md §13). One call point: `ask(model, system, user) → JSON`. Two adapters, picked by the model name: the Anthropic SDK for `claude-*` (Message Batches, prompt caching, structured outputs, thinking disabled), an OpenAI-compatible client for anything else (local Qwen through Ollama, Gemini). Every logged decision and every saved answer carries the model ID, so switching never reuses another model's answers. Our own validator checks every answer whatever the provider. Batch mode is per adapter; local Qwen runs one call at a time.
 
 ---
 
