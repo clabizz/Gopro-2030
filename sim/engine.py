@@ -1,0 +1,249 @@
+"""The market rules: one game's state and one simulated year (spec §5, assumptions.md §1–15).
+Same moves + same seed = same result. The engine works in real dollars; prompts disguise them later (step 4)."""
+import copy
+import itertools
+import math
+import random
+
+import config as C
+from sim import demand
+
+SCENARIOS = [
+    {"id": i + 1, "ban": b, "memory": m, "ai": a}
+    for i, (b, m, a) in enumerate(itertools.product(("stays", "lifted 2027"), ("normal from 2027", "stays high"), ("rising", "collapsing")))
+]
+
+
+def new_firm(j):
+    s = copy.deepcopy(C.START[j])
+    s["novelty"] = {seg: {z: s["novelty"] for z in C.ZONES} for seg in C.SEGMENTS}
+    s["last_launch"] = {seg: 2025 for seg in C.SEGMENTS}   # PH: every firm active everywhere at the start
+    s["units"] = C.TARGET_SHARES_2025[j] * C.CAMERA_UNITS_2025
+    return s
+
+
+XI, PHONE_V0, PHONE_GAIN = demand.calibrate({j: new_firm(j) for j in C.FIRMS})
+
+
+def draw_shocks(k):
+    """Every random number of game k, drawn up front in a fixed order, so game k meets the same luck in every cell."""
+    r = random.Random(C.SEED * 1000 + k)
+    ys = list(C.YEARS)
+    return {
+        "growth": {y: r.gauss(0, C.GROWTH_SHOCK_SD) for y in ys},
+        "rd": {(j, y): r.gauss(0, C.RD_SHOCK_SD) for j in C.FIRMS for y in ys},
+        "launch": {(j, s, y): [(r.random(), r.gauss(0, 1)) for _ in range(C.LEVERS["launches"][1])]
+                   for j in C.FIRMS for s in C.SEGMENTS for y in ys},
+        "memory": {y: r.gauss(0, C.PRICE_NOISE_SD) for y in ys},
+        "ai": {y: r.gauss(0, C.PRICE_NOISE_SD) for y in ys},
+        "gov": r.random(),
+    }
+
+
+def clamp(levers):
+    """Pull every lever into its range (spec §4). Returns (clean levers, list of corrections)."""
+    out, fixes = {}, []
+
+    def fit(name, v, lo, hi):
+        w = min(hi, max(lo, v))
+        if w != v:
+            fixes.append(f"{name} {v}->{w}")
+        return w
+
+    lo, hi = C.LEVERS["price_change"]
+    out["price_change"] = {s: fit(f"price_change.{s}", float(levers["price_change"][s]), lo, hi) for s in C.SEGMENTS}
+    launches = {s: max(0, int(levers["launches"][s])) for s in C.SEGMENTS}
+    while sum(launches.values()) > C.LEVERS["launches"][1]:           # too many: drop from the largest
+        big = max(launches, key=launches.get)
+        launches[big] -= 1
+        fixes.append(f"launches.{big} -1")
+    out["launches"] = launches
+    for name in ("rd", "rd_software", "marketing", "marketing_us", "scale", "data", "direct_change"):
+        out[name] = fit(name, float(levers[name]), *C.LEVERS[name])
+    return out, fixes
+
+
+class Game:
+    def __init__(self, k, strategy, version, scenario, refinance=False):
+        self.k, self.strategy, self.version, self.scenario, self.refinance = k, strategy, version, scenario, refinance
+        self.shocks = draw_shocks(k)
+        self.firms = {j: new_firm(j) for j in C.FIRMS}
+        self.debt = [list(d) for d in C.DEBT_A_2025]     # [amount, due year], firm A only
+        self.credit_cap = self.credit_used = 0.0
+        self.below = 0
+        self.alive, self.fail_year, self.fail_reason, self.gov_won = True, None, None, None
+        self.market = 1.0                                  # market size index, 2025 = 1
+        self.year = 2025
+        self.paths = [self._path_row({j: 100 * C.TARGET_SHARES_2025[j] for j in C.FIRMS})]
+        self.log = []                                      # one row per firm per year
+
+    # ---- the world -----------------------------------------------------------
+    def ban(self, year):
+        return self.scenario["ban"] == "stays" or year < C.BAN_LIFTED_YEAR
+
+    def memory_premium(self, year):
+        level = "high" if year < 2027 or self.scenario["memory"] == "stays high" else "normal"
+        return C.MEMORY_PREMIUM[level] * (1 + self.shocks["memory"][year])
+
+    def ai_price(self, year):
+        end = C.AI_PRICE_2030[self.scenario["ai"]]
+        path = C.AI_PRICE_2026 + (end - C.AI_PRICE_2026) * (year - 2026) / 4
+        return max(0.0, path * (1 + self.shocks["ai"][year]))
+
+    def cash_available(self):
+        f = self.firms["A"]
+        return f["cash"] + (self.credit_cap - self.credit_used)
+
+    # ---- one year --------------------------------------------------------------
+    def step(self, year, decisions):
+        """decisions: {firm: clean levers}. Moves the game from year-1 to year."""
+        assert self.alive and year == self.year + 1
+        self.year = year
+        self.market *= 1 + C.GROWTH + self.shocks["growth"][year]
+        mem, ai = self.memory_premium(year), self.ai_price(year)
+        applied = {j: self._apply(j, decisions[j], year) for j in C.FIRMS}   # (total spend, money per lever, note)
+        units = self._demand(year)
+        for j in C.FIRMS:
+            self._accounts(j, year, *applied[j], units[j], mem, ai)
+        total = sum(sum(u.values()) for u in units.values()) / (1 - C.OTHER_BRANDS_SHARE)
+        shares = {j: 100 * sum(units[j].values()) / total for j in C.FIRMS}
+        self._finance_A(year)
+        self.paths.append(self._path_row(shares))
+
+    def _apply(self, j, lv, year):
+        """Levers -> money spent and the firm's new quality, software, novelty, brand, channel, cost (assumptions §3–9)."""
+        f, sh = self.firms[j], self.shocks
+        rev = f["revenue"]
+        money = {k: lv[k] * rev for k in ("rd", "marketing", "scale", "data")}
+        launch_cost = C.LAUNCH_COST * sum(lv["launches"].values())
+        cap = max(0.0, (self.cash_available() if j == "A" else f["cash"]) + rev)   # spec §4: cash + expected revenue
+        total, note = sum(money.values()) + launch_cost, ""
+        if total > cap:                                  # cut every line in proportion
+            cut = cap / total
+            money = {k: v * cut for k, v in money.items()}
+            launch_cost *= cut
+            note = f"budget cut x{cut:.2f}"
+        for s in C.SEGMENTS:
+            f["price"][s] *= 1 + lv["price_change"][s]
+        rd_hw, rd_sw = money["rd"] * (1 - lv["rd_software"]), money["rd"] * lv["rd_software"]
+        f["q"] = f["q"] * (1 - C.Q_DECAY) + C.RD_EFFICIENCY[j] * C.Q_GAIN * math.log1p(rd_hw / C.Q_SCALE) * (1 + sh["rd"][j, year])
+        f["sw"] = f["sw"] * (1 - C.SW_DECAY) + C.SW_GAIN * math.log1p(rd_sw / C.SW_SCALE)
+        decay = C.NOVELTY_DECAY * (1 - C.SW_SLOWS_DECAY * min(f["sw"], 100) / 100)
+        for s in C.SEGMENTS:
+            hits = [0.0 if u < C.FLOP_PROB else math.exp(C.LAUNCH_SD * z - C.LAUNCH_SD ** 2 / 2)
+                    for u, z in sh["launch"][j, s, year][:lv["launches"][s]]]
+            gain = C.NOVELTY_PER_LAUNCH * sum(hits)
+            if lv["launches"][s]:
+                f["last_launch"][s] = year
+            for z in C.ZONES:
+                blocked = j == "B" and z == "US" and self.ban(year)   # spec §5: new models can't enter the US
+                f["novelty"][s][z] = f["novelty"][s][z] * (1 - decay) + (0 if blocked else gain)
+        zone_buyers = {z: C.CAMERA_UNITS_2025 * self.market * (C.US_SHARE if z == "US" else 1 - C.US_SHARE) for z in C.ZONES}
+        mkt = {"US": money["marketing"] * lv["marketing_us"], "ROW": money["marketing"] * (1 - lv["marketing_us"])}
+        for z in C.ZONES:
+            f["brand"][z] = f["brand"][z] * (1 - C.BRAND_DECAY) + C.BRAND_GAIN * math.log1p(mkt[z] / (C.BRAND_SCALE * zone_buyers[z]))
+        f["retail"] = min(1.0, max(0.0, f["retail"] - lv["direct_change"]))
+        drop = C.SCALE_GAIN * math.log1p(money["scale"] / C.SCALE_SCALE) * (f["units"] / C.UNITS_REF) ** C.SCALE_EXP
+        f["cost"] = max(C.COST_FLOOR, f["cost"] * (1 - drop))
+        return sum(money.values()) + launch_cost, money, note
+
+    def active(self, j, s, year):
+        return year - self.firms[j]["last_launch"][s] < C.ACTIVE_YEARS
+
+    def _demand(self, year):
+        """Units sold, {firm: {(segment, zone): million units}} (assumptions §1–2)."""
+        units = {j: {} for j in C.FIRMS}
+        for s in C.SEGMENTS:
+            for z in C.ZONES:
+                zone_share = C.US_SHARE if z == "US" else 1 - C.US_SHARE
+                buyers = (C.CAMERA_UNITS_2025 * (1 - C.OTHER_BRANDS_SHARE) * C.SEGMENT_SHARE[s] * zone_share
+                          / (1 - C.PHONE_SHARE_2025[s]) * self.market)
+                v = {j: demand.appeal(self.firms[j], s, z, XI[j]) for j in C.FIRMS if self.active(j, s, year)}
+                phone = PHONE_V0[s, z] + PHONE_GAIN[s, z] * (year - 2025)
+                share, _ = demand.shares(v, phone)
+                for j in C.FIRMS:
+                    units[j][s, z] = buyers * share.get(j, 0.0)
+        return units
+
+    def _accounts(self, j, year, spend, money, note, units, mem, ai):
+        """Revenue, costs, profit and cash for one firm (assumptions §9–13)."""
+        f = self.firms[j]
+        r = f["retail"]
+        hw = cogs = 0.0
+        for (s, z), u in units.items():
+            p = f["price"][s]
+            hw += u * p * (r * (1 - C.RETAIL_MARGIN) + (1 - r) * (1 - C.DIRECT_COST))
+            tariff = C.TARIFF_US[j] if z == "US" else 0.0
+            cogs += u * C.BASE_COST[s] * f["cost"] * (1 + mem * C.MEMORY_SHARE_OF_COST) * (1 + tariff)
+        new_subs = sum(C.SUB_ATTACH[s] * u for (s, _z), u in units.items()) * (1 + C.SUB_SW_BOOST * min(f["sw"], 100) / 100)
+        f["subs"] = C.SUB_RENEWAL * f["subs"] + new_subs
+        subs = f["subs"] * C.SUB_PRICE * (1 - C.SUB_SERVICE_COST)
+        sold = f["archive"] * (1 - math.exp(-money["data"] / C.DATA_SPEND_SCALE))
+        f["archive"] += C.HOURS_PER_SUB * f["subs"] * C.CONSENT - (sold if C.LICENCE_EXCLUSIVE else 0.0)
+        data = sold * 60 * ai * C.LICENCE_SHARE
+        gov = gov_cost = 0.0
+        if j == "A" and self.version == "With Starman" and year >= C.GOV_YEAR:
+            if self.gov_won is None:                       # one tender, one draw (spec §5)
+                p = C.GOV_BASE_P + C.GOV_SLOPE * (f["q"] - C.START["A"]["q"])
+                self.gov_won = self.shocks["gov"] < min(C.GOV_P_MAX, max(C.GOV_P_MIN, p))
+            if self.gov_won:
+                gov, gov_cost = C.GOV_REVENUE, C.GOV_REVENUE * (1 - C.GOV_MARGIN)
+        active = sum(self.active(j, s, year) for s in C.SEGMENTS)
+        interest = C.INTEREST_RATE * sum(a for a, _ in self.debt) if j == "A" else 0.0
+        revenue = hw + subs + data + gov
+        profit = revenue - cogs - gov_cost - spend - C.FIXED_COST[j] - C.SEGMENT_FIXED_COST * active - interest
+        f["cash"] += profit
+        f["revenue"], f["units"] = revenue, sum(units.values())
+        self.log.append({"year": year, "firm": j, "revenue": round(revenue, 1), "hardware": round(hw, 1), "subscriptions": round(subs, 1),
+                         "data": round(data, 1), "government": round(gov, 1), "cogs": round(cogs, 1), "spend": round(spend, 1),
+                         "profit": round(profit, 1), "cash": round(f["cash"], 1), "units": round(f["units"], 3),
+                         "q": round(f["q"], 1), "sw": round(f["sw"], 1), "cost_index": round(f["cost"], 3), "subs": round(f["subs"], 3),
+                         "note": note})
+
+    def _finance_A(self, year):
+        """Debt due, the Starman close, the parent credit line and the survival rule for A (spec §5, §9)."""
+        f = self.firms["A"]
+        for d in sorted(self.debt, key=lambda d: d[1]):
+            if d[1] != year:
+                continue
+            if self.cash_available() >= d[0]:
+                f["cash"] -= d[0]
+                self.debt.remove(d)
+            elif self.refinance:                           # sensitivity run: roll over one year at a punishing rate
+                d[0] *= 1 + C.REFINANCE_RATE
+                d[1] += 1
+            else:
+                return self._fail(year, "debt")
+        if self.version == "With Starman" and year == C.STARMAN_CLOSE_YEAR:
+            self.debt = []                                 # repaid by the buyer at closing
+            f["cash"] = C.STARMAN_CASH_AFTER_CLOSE
+            self.credit_cap = C.STARMAN_CREDIT_LINE
+        if f["cash"] < 0 and self.credit_used < self.credit_cap:
+            draw = min(-f["cash"], self.credit_cap - self.credit_used)   # shortcut: no interest on parent credit
+            f["cash"] += draw
+            self.credit_used += draw
+        self.below = self.below + 1 if self.cash_available() < C.CASH_THRESHOLD else 0
+        if self.below >= C.YEARS_BELOW_TO_FAIL:
+            self._fail(year, "cash")
+
+    def _fail(self, year, reason):
+        self.alive, self.fail_year, self.fail_reason = False, year, reason
+
+    # ---- records ---------------------------------------------------------------
+    def _path_row(self, shares):
+        failed_now = not self.alive
+        return {"strategy": self.strategy, "version": self.version, "scenario_id": self.scenario["id"], "game": self.k + 1,
+                "year": self.year, "gopro_share": "" if failed_now else round(shares["A"], 1),
+                "dji_share": round(shares["B"], 1), "insta_share": round(shares["C"], 1),
+                "gopro_cash": round(self.firms["A"]["cash"], 1)}
+
+    def summary(self):
+        sc = self.scenario
+        label = f"Ban {sc['ban']} · Memory {sc['memory']} · AI {sc['ai']}"
+        last = self.paths[-1]
+        return {"strategy": self.strategy, "version": self.version, "scenario_id": sc["id"], "scenario": label,
+                "ban": sc["ban"], "memory": sc["memory"], "ai": sc["ai"], "game": self.k + 1,
+                "survived": int(self.alive), "fail_year": self.fail_year or "", "fail_reason": self.fail_reason or "",
+                "share_2030": last["gopro_share"] if self.alive else 0,
+                "cash_2030": round(self.firms["A"]["cash"], 1) if self.alive else "",
+                "gov_won": "" if self.gov_won is None else int(self.gov_won)}
