@@ -5,7 +5,7 @@ Every number here is a **placeholder** until marked otherwise.
 
 **Status codes**
 - **D** = from data (source named)
-- **C** = calibrated on 2023–2024
+- **C** = calibrated on company-reported revenue 2023–2025 and Jiqian shares 2022 and 2025 (plan B, data-check.md)
 - **A** = assumed, fixed
 - **S** = assumed, varied in the sensitivity analysis
 
@@ -167,8 +167,8 @@ SubRevenue = Subs · price_sub · (1 − service_cost)
 |---|---|---|
 | m_retail, retailer margin | 30% | A — **decide**: one rate, or per firm |
 | c_direct, cost per direct sale | 8% of price | A |
-| ρ, renewal | 67% | D — to verify (10-K) |
-| price_sub | $45/yr | D — to verify (10-K) |
+| ρ, renewal | 68% (Q4 2025) | D — 10-K FY2025 |
+| price_sub | ≈ $47/yr (subscription revenue ÷ subscribers) | D — 10-Q Q3 2026 |
 | attach_s (EV / AE / PC) | 10% / 25% / 40% | A |
 | κ, software effect on attach | up to +30% | A |
 | service_cost | 25% of sub revenue | A |
@@ -193,7 +193,7 @@ The back catalogue can be sold once (exclusive licence). New uploads refill it.
 | Revenue share to firm | 50% | D — to verify |
 | price_per_min path | **conflict, see decisions** | scenario |
 
-## 12. Government segment (recapitalised version only)
+## 12. Government segment ("with Starman" version only)
 
 One tender, one draw (simplified 18 Nov).
 
@@ -210,7 +210,8 @@ Lost: nothing
 | Gov margin | 30% | A |
 | Q_ref, reference quality | A's 2026 starting quality, so doing nothing = 50% | A |
 | slope, win chance per quality point | +2 pts | A |
-| Extra cash after recapitalisation | $ | S |
+| Starting cash with Starman | ≈ 0 (buyer's money pays shareholders and lenders, not operations) | D — 10-Q Q3 2026 |
+| Starman credit line, cap on losses it covers | $50M base (provisional) | S ($0 / $150M) |
 
 Agent A is told: the segment exists, its size, the tender is in 2027, better technology raises the odds. Not the formula.
 Reporting: split games into won / lost after the run; forced runs (always wins / always loses) give the bounds.
@@ -222,7 +223,9 @@ Revenue = Σ units·net price + SubRevenue + DataRevenue + GovRevenue
 Costs   = Σ units·c + R&D + Mkt + Scale$ + Data$ + launches·launch cost
           + F_j + Σ_active F_s + interest
 Cash[t+1] = Cash[t] + Revenue − Costs − debt due[t]
-A fails if Cash < C_min.
+A fails if Cash < C_min at the end of two consecutive years (one year below is a warning the agent sees),
+or immediately if a debt payment falls due and Cash < the amount due (no refinancing).
+With Starman: available cash = Cash + unused parent credit line, up to its cap.
 ```
 
 | Parameter | Value | Status |
@@ -232,7 +235,8 @@ A fails if Cash < C_min.
 | Debt and maturities (A alone) | from 10-K | D |
 | Interest rate | from 10-K | D |
 | Taxes | none (loss carry-forwards) | A |
-| C_min, failure threshold | $ | S (×0.5, ×1.5) |
+| C_min, failure threshold | $25M (≈ one month of operating costs) | S ($12.5M / $37.5M) |
+| Refinancing (alone only) | none: unpaid debt = failure | S: rolled over 1 year at 15% (4 strategies × best and worst world × 30 games) |
 | B, C negative cash | allowed (credit line) | A |
 
 ## 14. Scenario paths (2026 identical everywhere)
@@ -280,7 +284,7 @@ Default model `claude-haiku-5-5` for every call; another only with `--model` (AP
 2. **Tariffs per firm or one rate?** It depends on where each one manufactures for the US.
 3. **Retailer margin: one rate, or higher for A?** One rate is simpler; A's exposure then comes from its high retail share.
 4. **Data licensing exclusive (sold once) or non-exclusive (resold)?** Non-exclusive grows revenue much faster.
-5. **Failure rule:** one year below the threshold, or two in a row?
+5. **Failure rule: DECIDED 19 Nov.** Two consecutive years below C_min. C_min = $25M (decided 19 Nov).
 6. **Can B and C run negative cash?** Proposal: yes; they can't fail.
-7. **How the debt works if A can't pay at maturity:** fail, or refinance at a higher rate?
+7. **Debt at maturity: DECIDED 19 Nov.** If A can't pay a debt when due, it fails at once; no refinancing.
 8. **Which multipliers go into the sensitivity analysis.** Proposal: α (price sensitivity) for PC and the PC segment size, plus the four from the spec.

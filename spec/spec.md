@@ -3,7 +3,7 @@ Specifica della simulazione con agenti AI
 
 Versione del 18 novembre 2026 (aggiorna quella del 16 novembre). Metodo: Tranchero et al. (2026), "Simulating strategic interactions with AI agents", Strategic Management Journal.
 
-Tre agenti AI, che rappresentano GoPro, DJI e Insta360 senza nome, giocano il mercato delle action camera dentro un programma che calcola le regole del mercato. Confrontiamo 4 strategie di GoPro, ciascuna con e senza la ricapitalizzazione Starman, in 8 scenari, con 30 ripetizioni ciascuna: 1.920 partite fino al 2030.
+Tre agenti AI, che rappresentano GoPro, DJI e Insta360 senza nome, giocano il mercato delle action camera dentro un programma che calcola le regole del mercato. Confrontiamo 4 strategie di GoPro, ciascuna da sola e con Starman, in 8 scenari, con 30 ripetizioni ciascuna: 1.920 partite fino al 2030.
 
 Le formule e tutti i numeri ipotizzati sono in [assumptions.md](assumptions.md). Questo documento dice cosa si fa e perché; quello dice come si calcola.
 
@@ -13,7 +13,7 @@ Le formule e tutti i numeri ipotizzati sono in [assumptions.md](assumptions.md).
 
 **Domanda.** Quale strategia porta GoPro al 2030 in buona salute, e in quali condizioni del mondo smette di funzionare?
 
-**Risultato principale.** Una tabella con le strategie sulle righe e gli scenari sulle colonne. In ogni casella: la percentuale di partite in cui GoPro sopravvive (con il margine di errore), la quota di mercato mediana e la cassa mediana nel 2030 tra le partite in cui sopravvive. Due versioni: GoPro da sola e GoPro ricapitalizzata.
+**Risultato principale.** Una tabella con le strategie sulle righe e gli scenari sulle colonne. In ogni casella: la percentuale di partite in cui GoPro sopravvive (con il margine di errore), la quota di mercato mediana e la cassa mediana nel 2030 tra le partite in cui sopravvive. Due versioni: GoPro da sola e GoPro con Starman.
 
 **Risultati secondari.** L'andamento delle quote anno per anno, le motivazioni scritte dagli agenti e le loro note libere ("cos'altro faresti").
 
@@ -50,7 +50,7 @@ Tre agenti AI senza nome. Lo smartphone non è un agente: è un'alternativa semp
 - la storia 84% → 18% di A: solo le quote degli ultimi 2–3 anni, come numeri;
 - l'anno di fine partita: l'azienda continua dopo l'anno 5, così nessuno taglia gli investimenti all'ultimo turno;
 - nulla di ciò che lo scenario farà accadere negli anni successivi;
-- la narrativa Starman: nella versione ricapitalizzata A riceve solo i fatti (debito zero, cassa, accesso al segmento governativo).
+- la narrativa Starman: nella versione con Starman A riceve solo i fatti (debito zero, cassa, linea di credito della capogruppo, accesso al segmento governativo).
 
 **Importi mascherati.** Ogni importo nel prompt è moltiplicato per una costante nascosta k = 0,62 e indicato in "crediti". Stessa costante per tutti e per tutto, così i rapporti restano veri; il programma lavora in dollari veri. Il test di riconoscimento sceglie tra k = 0,62 e k = 1,37.
 
@@ -98,9 +98,14 @@ Analisi di sensibilità della ripartizione: 50 / 35 / 15.
 
 **Abbonamenti e archivio, per tutti.** Ogni azienda può avere abbonati (circa 45 $ l'anno, rinnovo 67%, da verificare); A parte con molti, B quasi zero, C pochi. Gli abbonati riempiono l'archivio, che il programma dati vende alle aziende AI (il 50% del prezzo all'azienda).
 
-**Segmento governativo (solo versione ricapitalizzata): una gara sola.** All'inizio del 2027 GoPro partecipa a una gara. La probabilità di vincere parte dal 50% e sale o scende con la qualità tecnologica. Se vince, incassa un ricavo fisso ogni anno fino al 2030; se perde, niente.
+**Segmento governativo (solo versione con Starman): una gara sola.** All'inizio del 2027 GoPro partecipa a una gara. La probabilità di vincere parte dal 50% e sale o scende con la qualità tecnologica. Se vince, incassa un ricavo fisso ogni anno fino al 2030; se perde, niente.
 
-**Sopravvivenza.** Se la cassa di GoPro scende sotto una soglia, GoPro fallisce e la partita finisce. DJI e Insta360 non possono fallire.
+**Sopravvivenza (decisa il 19 novembre).** GoPro fallisce, e la partita finisce, in due casi:
+
+1. **due anni di fila con la cassa sotto la soglia di 25 M$** (circa un mese di costi operativi; un anno solo sotto è un avvertimento, che l'agente vede);
+2. **un debito in scadenza che non riesce a pagare**: fallimento immediato, senza rifinanziamento.
+
+Nella versione con Starman la linea di credito della capogruppo copre le perdite fino al tetto: la cassa disponibile è cassa più credito non usato. DJI e Insta360 non possono fallire.
 
 ## 6. Quanto è casuale il mercato
 
@@ -147,7 +152,12 @@ Tra una strategia e l'altra cambia solo l'obiettivo dato ad A.
 - **Salire di fascia:** professionisti e cinema, meno camere, più care.
 - **Prima i dati:** l'archivio è il business, le camere servono a riempirlo.
 
-Ognuna si gioca **da sola** (cassa e debito di fine 2025: il controfattuale) e **ricapitalizzata** (debito zero, più cassa, accesso al segmento governativo: lo scenario di riferimento se la fusione Starman si chiude). Starman non è una quinta strategia: cambia la cassa e il mercato accessibile, non solo l'obiettivo.
+Ognuna si gioca in due versioni, identiche nel 2026 e separate dal 2027 (la fusione chiude a fine 2026):
+
+- **Da sola** (il controfattuale): cassa e debito reali. Fine 2025: 49,7 M$ di cassa, 92,2 M$ di debito tutto a breve; a settembre 2026 la cassa è 33,5 M$ e la società dichiara un dubbio sostanziale sulla continuità aziendale. GoPro parte quasi senza cassa.
+- **Con Starman** (lo scenario di riferimento se la fusione si chiude): debito zero, perché Starman lo rimborsa alla chiusura; **cassa vicina a zero**, perché i 395 M$ dell'acquirente pagano azionisti e creditori e "non sono disponibili per finanziare l'operatività" (10-Q, Q3 2026); accesso al segmento governativo; una **linea di credito della capogruppo** che copre le perdite fino a un tetto. Il tetto è l'ipotesi chiave: 50 M$ di base (provvisorio), 0 e 150 M$ nell'analisi di sensibilità.
+
+Starman non è una quinta strategia: cambia la cassa e il mercato accessibile, non solo l'obiettivo. Fonti: [data-check.md](data-check.md).
 
 ## 10. Fasi
 
@@ -157,7 +167,7 @@ Ognuna si gioca **da sola** (cassa e debito di fine 2025: il controfattuale) e *
 | 1 | Prova del programma | `--dry-run`: agenti finti a regole fisse, zero chiamate; tutto il motore, i batch simulati, `--resume` | nessuno (Qwen in locale facoltativo) |
 | 2 | Riconoscimento | scala a gradini × k (0,62 / 1,37) | Haiku 5.5 |
 | 3 | Sonde e `run.py test` | una chiamata per sonda; poi una partita con API normale: token e costo reali, stima del run completo | Haiku 5.5 |
-| 4 | Taratura | pesi tarati sulle mosse vere 2023–2024 | — |
+| 4 | Taratura | pesi tarati sui ricavi dichiarati da GoPro e Insta360 2023–2025 e sulle quote Jiqian 2022 e 2025 (piano B: non esistono quote 2023–2024 dalla stessa fonte) | — |
 | 5 | Validazione | il programma deve prevedere il 2025; poi gli agenti rigiocano 2023–2025 | Haiku 5.5, batch |
 | 6 | Casella pilota | 30 partite: token, cache e costi reali | Haiku 5.5, batch |
 | 7 | Esperimenti | 1.920 partite, 2026–2030 | Haiku 5.5, batch |
@@ -166,7 +176,7 @@ Ognuna si gioca **da sola** (cassa e debito di fine 2025: il controfattuale) e *
 
 Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il programma o il prompt, si ripete e si annota ogni tentativo.
 
-**Test del programma:** con i pesi tarati sul 2023–2024 e le mosse vere del 2025, le quote simulate di fine 2025 devono stare entro 5 punti da quelle reali (18% GoPro, 66% DJI, 13% Insta360).
+**Test del programma:** con i pesi fissati e le mosse vere del 2026, il programma deve riprodurre i primi nove mesi del 2026 già pubblicati da GoPro (ricavi −33%, hardware −41%), un periodo mai usato per tarare. Le quote di fine 2025 (18% GoPro, 66% DJI, 13% Insta360) entrano nella taratura come punto d'arrivo.
 **Test degli agenti:** liberi da fine 2022, 30 volte: GoPro perde la leadership entro il 2025 in più di metà delle partite, e DJI e Insta360 lanciano almeno un modello l'anno a prezzi più bassi di GoPro.
 
 ## 11. Ripetizioni, sensibilità e stabilità
@@ -181,6 +191,8 @@ Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il pro
 - ripartizione dei segmenti 50/35/15;
 - sensibilità al prezzo dei professionisti;
 - gara governativa sempre vinta / sempre persa;
+- linea di credito di Starman 0 e 150 M$ (base 50 M$);
+- **GoPro da sola con rifinanziamento permesso**: un debito che non riesce a pagare viene rinnovato per un anno al 15% di interesse invece di farla fallire. Tutte e 4 le strategie, scenario migliore e peggiore, 30 partite: 240 partite, circa 3.600 chiamate (meno di 1 $). Se GoPro da sola fallisce lo stesso nella maggior parte delle partite, il risultato non dipende dalla regola "niente rifinanziamento";
 - leve forzate per A: programma di scala al massimo, quota software al massimo, entrambe a zero. Misura se conviene a GoPro entrare nei punti di forza dei rivali; i rivali restano liberi di reagire.
 
 **Stabilità del modello:** "status quo" negli scenari estremi rigiocato con un secondo modello, scelto più avanti, con il flag `--model`. Il programma ha un solo punto di chiamata all'AI, quindi cambiare modello non tocca il motore.
@@ -250,7 +262,7 @@ I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resu
 **Cosa si potrà dire:**
 1. quale strategia è robusta, cioè sopravvive nella maggior parte dei mondi;
 2. quale è fragile, e a quale incertezza;
-3. quanto vale Starman per ciascuna strategia;
+3. **quanto conta l'accordo con Starman:** in quante partite GoPro da sola fallisce, e in che anno, contro la versione con Starman. Con cassa e debiti reali è probabile che da sola fallisca quasi sempre: è il risultato da mettere in primo piano. Va presentato onestamente: deriva soprattutto dal bilancio di partenza e dalla regola "niente rifinanziamento", non dalle scelte degli agenti; per questo nella versione da sola le strategie si confrontano per anno di fallimento, e la classifica delle strategie si fa sulla versione con Starman;
 4. quale segnale del mondo reale tenere d'occhio;
 5. se GoPro può tenere ciascun segmento;
 6. come reagiscono i rivali a ogni strategia;
@@ -263,15 +275,20 @@ I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resu
 
 ## 16. Decisioni ancora aperte
 
-1. Prezzo dei video AI nel 2026 (proposta 1,50 $).
-2. Dazi: un'aliquota sola o una per azienda.
-3. Margine dei rivenditori: uno solo o più alto per A.
-4. Licenze dei video: esclusive (vendute una volta) o rivendibili.
-5. Fallimento: un anno sotto la soglia o due di fila.
-6. B e C possono andare in cassa negativa (proposta: sì).
-7. Debito di A alla scadenza: fallimento o rifinanziamento a tasso più alto.
+**Decise il 19 novembre:** fallimento dopo due anni di fila sotto la soglia; debito non pagato alla scadenza = fallimento (§5).
+
+Soglia di cassa: 25 M$ (decisa il 19 novembre; sensibilità 12,5 e 37,5 M$).
+
+**Le altre:**
+
+3. Prezzo dei video AI nel 2026 (proposta 1,50 $).
+4. Dazi: un'aliquota sola o una per azienda.
+5. Margine dei rivenditori: uno solo o più alto per A.
+6. Licenze dei video: esclusive (vendute una volta) o rivendibili.
+7. B e C possono andare in cassa negativa (proposta: sì).
 8. Secondo modello per la stabilità (il principale è Haiku 5.5).
-9. Dati da trovare: quote 2023 e 2024 dalla stessa fonte; bilanci di GoPro e Insta360; abbonati, prezzo e rinnovo dell'abbonamento GoPro.
+9. Tetto della linea di credito di Starman (base provvisoria 50 M$).
+10. Dati da leggere negli originali: unità vendute e ricavi 2023 di GoPro (10-K), ricavi 2023–2024 di Insta360, quota del 50% sulle licenze dei video.
 
 ## Fonti
 
