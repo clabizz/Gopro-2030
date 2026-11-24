@@ -1,0 +1,47 @@
+# DJI = "Company B" in the simulation. Real names in this file never reach the agents.
+# DRAFT for review, 20 Nov 2026. Sources: data/sources.md.
+# DJI is private: almost everything here is derived from its market share or estimated. Published estimates of
+# its total revenue range from $4.6B to $56B, so none is used.
+# Tags: data · derived · estimate. Money in real $M at the end of 2025.
+
+code = "B"
+listed = false                # data: private, so rivals never see its figures
+
+[finances]
+cash = 2000.0                 # estimate: large and liquid (spec); no figure is public
+revenue = 2200.0              # derived: 66% of 10.1M cameras × ≈ $330 net price
+profit = 300.0                # estimate
+rd_spend = 330.0              # estimate: 15% of revenue allocated to cameras
+marketing_spend = 220.0       # estimate: 10% of revenue
+fixed_cost = 191.0            # estimate: same overhead ratio as Company A (8.7% of revenue)
+interest_rate = 0.0
+debt = []
+
+[products]
+price = { everyday = 299, action = 369, pro = 549 }   # data: US prices (Osmo Nano, Osmo Action 6 launch, Osmo 360)
+last_launch = { everyday = 2025, action = 2025, pro = 2025 }   # data: Nano Sep 2025, Action 6 18 Nov 2025, Osmo 360 Jul 2025
+novelty = { everyday = 81, action = 92, pro = 75 }    # derived: 100 × 0.5^(years since launch at end 2025)
+cost_index = 0.88             # derived: assumes a 45% gross margin, like Company C (estimate)
+sold_through_shops = 0.55     # estimate
+units_last_year = 6.67        # derived: 66% of 10.1M
+
+[position]
+quality = 161                 # derived: model steady state for $330M R&D at 1.4× efficiency (shared technology)
+software = 108                # derived: same rule, 30% software
+rd_efficiency = 1.4           # spec: shares technology with its other product lines
+brand = { zone1 = 44, zone2 = 56 }   # estimate: about a quarter of sales in Zone 1
+tariff_zone1 = 0.075          # data, approx.: IEEPA tariffs struck down Feb 2026; Section 301 duty on Chinese cameras remains
+
+[customers]
+subscribers = 0.0             # data: no subscription business in this market
+archive_hours = 0.0
+
+[history]
+years = [2023, 2024, 2025]
+revenue_share = [0.08, 0.44, nan]      # data: Jiqian revenue share in this market (2025 not given)
+notes = [
+  "Two years ago you were a small player in this market; within two years you became its leader.",   # data: Jiqian
+  "Your camera technology is shared with your other, larger product lines, so your R&D goes further.",   # spec
+  "Since the end of last year a government restriction stops you selling newly launched models in Zone 1.",   # data: US covered-list decision, Dec 2025
+  "You have far more cash than either rival and no debt.",                       # estimate
+]

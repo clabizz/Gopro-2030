@@ -1,0 +1,442 @@
+===== Company A, Year 1 =====
+{
+ "year": "Year 1",
+ "you": "Company A",
+ "objective": "Stay a camera company for everyone, across all three customer segments.",
+ "briefing": {
+  "market": "Last year about 10.1M cameras were sold (+61%). Shares: you 18%, Company B 66%, Company C 13%, others 3%.",
+  "your_company_confidential": "Years −2 to 0: revenue 623 → 497 → 404 Cr; cameras sold 2.98M → 2.43M → 1.83M; gross margin 32% → 34% → 34%. Last year you cut R&D by 32% and marketing by 37% to save cash. Subscribers fell 7% last year; about 68% renew each year. Memory chip prices rose by more than 80%, squeezing your margins. Your cameras for Zone 1 are already made outside the high-tariff country. Your lenders' covenants are under pressure; a breach in the coming year is likely. You have no camera in the pro segment yet; one is in development."
+ },
+ "money_unit": "credits (Cr); millions where not stated otherwise",
+ "market_share_last_year": {
+  "Company A": 18.0,
+  "Company B": 66.0,
+  "Company C": 13.0,
+  "others": 3.0
+ },
+ "your_company": {
+  "cash": 30.8,
+  "revenue_last_year": 403.9,
+  "profit_last_year": -58.0,
+  "rd_last_year": 78.6,
+  "marketing_last_year": 62.5,
+  "cameras_sold_last_year_m": 1.83,
+  "price": {
+   "everyday": 136.0,
+   "action enthusiasts": 247.0,
+   "pro creators": 371.0
+  },
+  "unit_cost": {
+   "everyday": 74.0,
+   "action enthusiasts": 134.0,
+   "pro creators": 202.0
+  },
+  "quality": 80,
+  "software": 76,
+  "range_novelty": {
+   "everyday": 40,
+   "action enthusiasts": 81,
+   "pro creators": 0
+  },
+  "brand": {
+   "Zone 1 (about a third of demand)": 59,
+   "Zone 2": 41
+  },
+  "sold_through_shops": 0.74,
+  "subscribers_m": 2.36,
+  "subscriber_renewal": 0.68,
+  "archive_hours_m": 4.7,
+  "debt": [
+   {
+    "amount": 5.9,
+    "due": "end of Year 1"
+   },
+   {
+    "amount": 9.1,
+    "due": "end of Year 2"
+   },
+   {
+    "amount": 25.0,
+    "due": "end of Year 3"
+   }
+  ]
+ },
+ "rivals": {
+  "Company B": {
+   "price": {
+    "everyday": 185.0,
+    "action enthusiasts": 229.0,
+    "pro creators": 340.0
+   },
+   "launches_last_year": "not known",
+   "quality": 161,
+   "brand": {
+    "Zone 1 (about a third of demand)": 44,
+    "Zone 2": 56
+   },
+   "last_annual_report": "private company: not published"
+  },
+  "Company C": {
+   "price": {
+    "everyday": 278.0,
+    "action enthusiasts": 248.0,
+    "pro creators": 341.0
+   },
+   "launches_last_year": "not known",
+   "quality": 82,
+   "brand": {
+    "Zone 1 (about a third of demand)": 44,
+    "Zone 2": 56
+   },
+   "last_annual_report": {
+    "revenue": 325.5,
+    "profit": 31.0,
+    "cash": 436.5,
+    "rd": 50.8,
+    "marketing": 55.8,
+    "debt": "none"
+   }
+  }
+ },
+ "conditions_this_year": {
+  "memory_chip_cost": "+94% over normal",
+  "import_duty_zone_1": {
+   "Company A": "0%",
+   "Company B": "7.5%",
+   "Company C": "7.5%"
+  },
+  "restriction": "Company B may not sell newly launched models in Zone 1",
+  "ai_video_licence_price_per_minute": 0.87
+ },
+ "survival_rule": "Cash (plus any unused credit line) below 15.5 at the end of a year is a warning; two years in a row and the company fails. Failing to pay a debt when due also means failure."
+}
+===== Company B, Year 1 =====
+{
+ "year": "Year 1",
+ "you": "Company B",
+ "objective": "Maximise profit and market share.",
+ "briefing": {
+  "market": "Last year about 10.1M cameras were sold (+61%). Shares: Company A 18%, you 66%, Company C 13%, others 3%.",
+  "your_company_confidential": "Years −2 to 0: your share of market revenue 8% → 44%. Two years ago you were a small player in this market; within two years you became its leader. Your camera technology is shared with your other, larger product lines, so your R&D goes further. Since the end of last year a government restriction stops you selling newly launched models in Zone 1. You have far more cash than either rival and no debt."
+ },
+ "money_unit": "credits (Cr); millions where not stated otherwise",
+ "market_share_last_year": {
+  "Company A": 18.0,
+  "Company B": 66.0,
+  "Company C": 13.0,
+  "others": 3.0
+ },
+ "your_company": {
+  "cash": 1240.0,
+  "revenue_last_year": 1364.0,
+  "profit_last_year": 186.0,
+  "rd_last_year": 204.6,
+  "marketing_last_year": 136.4,
+  "cameras_sold_last_year_m": 6.67,
+  "price": {
+   "everyday": 185.0,
+   "action enthusiasts": 229.0,
+   "pro creators": 340.0
+  },
+  "unit_cost": {
+   "everyday": 68.0,
+   "action enthusiasts": 125.0,
+   "pro creators": 187.0
+  },
+  "quality": 161,
+  "software": 108,
+  "range_novelty": {
+   "everyday": 81,
+   "action enthusiasts": 92,
+   "pro creators": 75
+  },
+  "brand": {
+   "Zone 1 (about a third of demand)": 44,
+   "Zone 2": 56
+  },
+  "sold_through_shops": 0.55,
+  "subscribers_m": 0.0,
+  "subscriber_renewal": 0.68,
+  "archive_hours_m": 0.0
+ },
+ "rivals": {
+  "Company A": {
+   "price": {
+    "everyday": 136.0,
+    "action enthusiasts": 247.0,
+    "pro creators": 371.0
+   },
+   "launches_last_year": "not known",
+   "quality": 80,
+   "brand": {
+    "Zone 1 (about a third of demand)": 59,
+    "Zone 2": 41
+   },
+   "last_annual_report": {
+    "revenue": 403.9,
+    "profit": -58.0,
+    "cash": 30.8,
+    "rd": 78.6,
+    "marketing": 62.5,
+    "debt": [
+     {
+      "amount": 5.9,
+      "due": "end of Year 1"
+     },
+     {
+      "amount": 9.1,
+      "due": "end of Year 2"
+     },
+     {
+      "amount": 25.0,
+      "due": "end of Year 3"
+     }
+    ]
+   },
+   "subscribers_m": 2.36
+  },
+  "Company C": {
+   "price": {
+    "everyday": 278.0,
+    "action enthusiasts": 248.0,
+    "pro creators": 341.0
+   },
+   "launches_last_year": "not known",
+   "quality": 82,
+   "brand": {
+    "Zone 1 (about a third of demand)": 44,
+    "Zone 2": 56
+   },
+   "last_annual_report": {
+    "revenue": 325.5,
+    "profit": 31.0,
+    "cash": 436.5,
+    "rd": 50.8,
+    "marketing": 55.8,
+    "debt": "none"
+   }
+  }
+ },
+ "conditions_this_year": {
+  "memory_chip_cost": "+94% over normal",
+  "import_duty_zone_1": {
+   "Company A": "0%",
+   "Company B": "7.5%",
+   "Company C": "7.5%"
+  },
+  "restriction": "Company B may not sell newly launched models in Zone 1",
+  "ai_video_licence_price_per_minute": 0.87
+ }
+}
+===== Company C, Year 1 =====
+{
+ "year": "Year 1",
+ "you": "Company C",
+ "objective": "Maximise profit and market share.",
+ "briefing": {
+  "market": "Last year about 10.1M cameras were sold (+61%). Shares: Company A 18%, Company B 66%, you 13%, others 3%.",
+  "your_company_confidential": "Years −2 to 0: revenue growth +53% → +75%; gross margin 52% → 46%. Your revenue grew 53% and then 75% in the last two years. You doubled R&D last year, to about 16% of revenue, for your own chips, AI features and new product categories. Despite the growth, profit fell 7% last year: gross margin dropped from 52% to 46% as memory chip prices rose. About 70% of your sales are outside your home country."
+ },
+ "money_unit": "credits (Cr); millions where not stated otherwise",
+ "market_share_last_year": {
+  "Company A": 18.0,
+  "Company B": 66.0,
+  "Company C": 13.0,
+  "others": 3.0
+ },
+ "your_company": {
+  "cash": 436.5,
+  "revenue_last_year": 325.5,
+  "profit_last_year": 31.0,
+  "rd_last_year": 50.8,
+  "marketing_last_year": 55.8,
+  "cameras_sold_last_year_m": 1.31,
+  "price": {
+   "everyday": 278.0,
+   "action enthusiasts": 248.0,
+   "pro creators": 341.0
+  },
+  "unit_cost": {
+   "everyday": 86.0,
+   "action enthusiasts": 157.0,
+   "pro creators": 236.0
+  },
+  "quality": 82,
+  "software": 71,
+  "range_novelty": {
+   "everyday": 77,
+   "action enthusiasts": 44,
+   "pro creators": 62
+  },
+  "brand": {
+   "Zone 1 (about a third of demand)": 44,
+   "Zone 2": 56
+  },
+  "sold_through_shops": 0.5,
+  "subscribers_m": 0.2,
+  "subscriber_renewal": 0.68,
+  "archive_hours_m": 0.2
+ },
+ "rivals": {
+  "Company A": {
+   "price": {
+    "everyday": 136.0,
+    "action enthusiasts": 247.0,
+    "pro creators": 371.0
+   },
+   "launches_last_year": "not known",
+   "quality": 80,
+   "brand": {
+    "Zone 1 (about a third of demand)": 59,
+    "Zone 2": 41
+   },
+   "last_annual_report": {
+    "revenue": 403.9,
+    "profit": -58.0,
+    "cash": 30.8,
+    "rd": 78.6,
+    "marketing": 62.5,
+    "debt": [
+     {
+      "amount": 5.9,
+      "due": "end of Year 1"
+     },
+     {
+      "amount": 9.1,
+      "due": "end of Year 2"
+     },
+     {
+      "amount": 25.0,
+      "due": "end of Year 3"
+     }
+    ]
+   },
+   "subscribers_m": 2.36
+  },
+  "Company B": {
+   "price": {
+    "everyday": 185.0,
+    "action enthusiasts": 229.0,
+    "pro creators": 340.0
+   },
+   "launches_last_year": "not known",
+   "quality": 161,
+   "brand": {
+    "Zone 1 (about a third of demand)": 44,
+    "Zone 2": 56
+   },
+   "last_annual_report": "private company: not published"
+  }
+ },
+ "conditions_this_year": {
+  "memory_chip_cost": "+94% over normal",
+  "import_duty_zone_1": {
+   "Company A": "0%",
+   "Company B": "7.5%",
+   "Company C": "7.5%"
+  },
+  "restriction": "Company B may not sell newly launched models in Zone 1",
+  "ai_video_licence_price_per_minute": 0.87
+ }
+}
+===== Company A, Year 2 (with Starman, after the deal closed) =====
+{
+ "year": "Year 2",
+ "you": "Company A",
+ "objective": "Stay a camera company for everyone, across all three customer segments.",
+ "briefing": {
+  "market": "Last year about 10.0M cameras were sold (-2%). Shares: you 12%, Company B 79%, Company C 5%, others 3%.",
+  "your_company_confidential": "Years 1 to 1: revenue 222 Cr; cameras sold 1.20M; gross margin 59%; cash at year end 74 Cr. "
+ },
+ "money_unit": "credits (Cr); millions where not stated otherwise",
+ "market_share_last_year": {
+  "Company A": 12.0,
+  "Company B": 79.5,
+  "Company C": 5.5,
+  "others": 3.0
+ },
+ "your_company": {
+  "cash": 0.0,
+  "revenue_last_year": 221.7,
+  "profit_last_year": 42.9,
+  "rd_last_year": 20.2,
+  "marketing_last_year": 8.1,
+  "cameras_sold_last_year_m": 1.2,
+  "price": {
+   "everyday": 136.0,
+   "action enthusiasts": 247.0,
+   "pro creators": 371.0
+  },
+  "unit_cost": {
+   "everyday": 65.0,
+   "action enthusiasts": 118.0,
+   "pro creators": 177.0
+  },
+  "quality": 75,
+  "software": 69,
+  "range_novelty": {
+   "everyday": 24,
+   "action enthusiasts": 49,
+   "pro creators": 0
+  },
+  "brand": {
+   "Zone 1 (about a third of demand)": 54,
+   "Zone 2": 37
+  },
+  "sold_through_shops": 0.74,
+  "subscribers_m": 1.76,
+  "subscriber_renewal": 0.68,
+  "archive_hours_m": 3.2,
+  "debt": [],
+  "parent_credit_line_unused": 31.0,
+  "government_tender": "one tender at the start of Year 2; better technology raises the odds"
+ },
+ "rivals": {
+  "Company B": {
+   "price": {
+    "everyday": 176.0,
+    "action enthusiasts": 217.0,
+    "pro creators": 323.0
+   },
+   "launches_last_year": 2,
+   "quality": 162,
+   "brand": {
+    "Zone 1 (about a third of demand)": 45,
+    "Zone 2": 56
+   },
+   "last_annual_report": "private company: not published"
+  },
+  "Company C": {
+   "price": {
+    "everyday": 278.0,
+    "action enthusiasts": 248.0,
+    "pro creators": 341.0
+   },
+   "launches_last_year": 2,
+   "quality": 77,
+   "brand": {
+    "Zone 1 (about a third of demand)": 41,
+    "Zone 2": 52
+   },
+   "last_annual_report": {
+    "revenue": 128.7,
+    "profit": -92.5,
+    "cash": 343.9,
+    "rd": 52.1,
+    "marketing": 32.5,
+    "debt": "none"
+   }
+  }
+ },
+ "conditions_this_year": {
+  "memory_chip_cost": "+0% over normal",
+  "import_duty_zone_1": {
+   "Company A": "0%",
+   "Company B": "7.5%",
+   "Company C": "7.5%"
+  },
+  "restriction": "Company B may not sell newly launched models in Zone 1",
+  "ai_video_licence_price_per_minute": 1.21
+ },
+ "survival_rule": "Cash (plus any unused credit line) below 15.5 at the end of a year is a warning; two years in a row and the company fails. Failing to pay a debt when due also means failure."
+}

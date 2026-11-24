@@ -25,8 +25,9 @@ class Demand(unittest.TestCase):
         for s in C.SEGMENTS:
             for z in C.ZONES:
                 w = C.SEGMENT_SHARE[s] * (C.US_SHARE if z == "US" else 1 - C.US_SHARE)
-                within, _ = demand.shares({j: demand.appeal(firms[j], s, z, engine.XI[j]) for j in C.FIRMS}, -1e9)
-                for j in C.FIRMS:
+                v = {j: demand.appeal(firms[j], s, z, engine.XI[j]) for j in C.FIRMS if firms[j]["last_launch"][s] is not None}
+                within, _ = demand.shares(v, -1e9)
+                for j in within:
                     agg[j] += w * within[j]
         for j in C.FIRMS:
             self.assertAlmostEqual(agg[j], C.TARGET_SHARES_2025[j] / total, places=3)
@@ -129,3 +130,46 @@ class WholeRun(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AgentView(unittest.TestCase):
+    """spec §3, §16: the agent never sees names, real years, countries or real dollar amounts."""
+    def test_nothing_identifying_leaks_and_money_is_disguised(self):
+        import json
+        g = engine.Game(0, "Data first", "With Starman", engine.SCENARIOS[0])
+        for _ in range(2):
+            for j in C.FIRMS:
+                text = json.dumps(agents.view(g, j))
+                for word in ("GoPro", "DJI", "Insta360", "Starman", "US", "ROW", "China", "Thailand", "2025", "2026", "2027", "2030", "$"):
+                    self.assertNotIn(word, text, f"{word} leaks into company {j}'s view")
+                self.assertEqual("survival_rule" in agents.view(g, j), j == "A")
+            g.step(g.year + 1, {j: engine.clamp(agents.rule_agent(g, j))[0] for j in C.FIRMS})
+        v = agents.view(g, "C")
+        self.assertAlmostEqual(v["your_company"]["cash"], round(g.firms["C"]["cash"] * C.MONEY_DISGUISE, 1))
+        self.assertEqual(agents.view(g, "A")["rivals"]["Company B"]["last_annual_report"], "private company: not published")
+
+
+class CompanyFiles(unittest.TestCase):
+    def test_files_load_as_the_three_companies(self):
+        self.assertEqual((C.gopro["code"], C.dji["code"], C.insta360["code"]), ("A", "B", "C"))
+        self.assertEqual(engine.new_firm("A")["cash"], C.gopro["finances"]["cash"])
+
+    def test_gopro_starts_without_a_pro_camera(self):
+        g = engine.Game(0, "Status quo", "Alone", engine.SCENARIOS[0])
+        self.assertFalse(g.active("A", "PC", 2026))
+        self.assertTrue(g.active("B", "PC", 2026))
+
+    def test_what_rivals_see(self):
+        g = engine.Game(0, "Status quo", "Alone", engine.SCENARIOS[0])
+        b_sees_a = agents.view(g, "B")["rivals"]["Company A"]
+        self.assertEqual(len(b_sees_a["last_annual_report"]["debt"]), len(C.gopro["finances"]["debt"]))   # listed: debt public
+        self.assertEqual(b_sees_a["subscribers_m"], C.gopro["customers"]["subscribers"])                  # announced publicly
+        a_sees = agents.view(g, "A")["rivals"]
+        self.assertEqual(a_sees["Company B"]["last_annual_report"], "private company: not published")
+        self.assertNotIn("subscribers_m", a_sees["Company C"])                                             # not published
+        self.assertNotIn(C.gopro["history"]["notes"][0], json_text(agents.view(g, "B")))                   # notes stay private
+
+
+def json_text(v):
+    import json
+    return json.dumps(v, ensure_ascii=False)

@@ -15,11 +15,17 @@ SCENARIOS = [
 
 
 def new_firm(j):
-    s = copy.deepcopy(C.START[j])
-    s["novelty"] = {seg: {z: s["novelty"] for z in C.ZONES} for seg in C.SEGMENTS}
-    s["last_launch"] = {seg: 2025 for seg in C.SEGMENTS}   # PH: every firm active everywhere at the start
-    s["units"] = C.TARGET_SHARES_2025[j] * C.CAMERA_UNITS_2025
-    return s
+    """A firm's state at the end of 2025, read from its company file."""
+    c = copy.deepcopy(C.COMPANIES[j])
+    fin, prod, pos, cust = c["finances"], c["products"], c["position"], c["customers"]
+    seg = lambda d, default=None: {s: d.get(k, default) for s, k in C.SEGMENT_KEYS.items()}
+    return {"cash": fin["cash"], "revenue": fin["revenue"], "profit": fin["profit"],
+            "rd_spend": fin["rd_spend"], "mkt_spend": fin["marketing_spend"],
+            "q": pos["quality"], "sw": pos["software"], "brand": {z: pos["brand"][k] for z, k in C.ZONE_KEYS.items()},
+            "novelty": {s: {z: v for z in C.ZONES} for s, v in seg(prod["novelty"], 0).items()},
+            "last_launch": seg(prod["last_launch"]),            # None: no camera in that segment
+            "price": seg(prod["price"]), "cost": prod["cost_index"], "retail": prod["sold_through_shops"],
+            "units": prod["units_last_year"], "subs": cust["subscribers"], "archive": cust["archive_hours"]}
 
 
 XI, PHONE_V0, PHONE_GAIN = demand.calibrate({j: new_firm(j) for j in C.FIRMS})
@@ -68,13 +74,15 @@ class Game:
         self.k, self.strategy, self.version, self.scenario, self.refinance = k, strategy, version, scenario, refinance
         self.shocks = draw_shocks(k)
         self.firms = {j: new_firm(j) for j in C.FIRMS}
-        self.debt = [list(d) for d in C.DEBT_A_2025]     # [amount, due year], firm A only
+        self.debt = [list(d) for d in C.gopro["finances"]["debt"]]   # [amount, due year], firm A only
         self.credit_cap = self.credit_used = 0.0
         self.below = 0
         self.alive, self.fail_year, self.fail_reason, self.gov_won = True, None, None, None
         self.market = 1.0                                  # market size index, 2025 = 1
         self.year = 2025
-        self.paths = [self._path_row({j: 100 * C.TARGET_SHARES_2025[j] for j in C.FIRMS})]
+        self.shares = {j: 100 * C.TARGET_SHARES_2025[j] for j in C.FIRMS}   # last year's camera shares, %
+        self.launched = {j: None for j in C.FIRMS}                            # last year's launches; unknown before Year 1
+        self.paths = [self._path_row(self.shares)]
         self.log = []                                      # one row per firm per year
 
     # ---- the world -----------------------------------------------------------
@@ -107,6 +115,8 @@ class Game:
             self._accounts(j, year, *applied[j], units[j], mem, ai)
         total = sum(sum(u.values()) for u in units.values()) / (1 - C.OTHER_BRANDS_SHARE)
         shares = {j: 100 * sum(units[j].values()) / total for j in C.FIRMS}
+        self.shares = shares
+        self.launched = {j: sum(decisions[j]["launches"].values()) for j in C.FIRMS}
         self._finance_A(year)
         self.paths.append(self._path_row(shares))
 
@@ -126,7 +136,7 @@ class Game:
         for s in C.SEGMENTS:
             f["price"][s] *= 1 + lv["price_change"][s]
         rd_hw, rd_sw = money["rd"] * (1 - lv["rd_software"]), money["rd"] * lv["rd_software"]
-        f["q"] = f["q"] * (1 - C.Q_DECAY) + C.RD_EFFICIENCY[j] * C.Q_GAIN * math.log1p(rd_hw / C.Q_SCALE) * (1 + sh["rd"][j, year])
+        f["q"] = f["q"] * (1 - C.Q_DECAY) + C.COMPANIES[j]["position"]["rd_efficiency"] * C.Q_GAIN * math.log1p(rd_hw / C.Q_SCALE) * (1 + sh["rd"][j, year])
         f["sw"] = f["sw"] * (1 - C.SW_DECAY) + C.SW_GAIN * math.log1p(rd_sw / C.SW_SCALE)
         decay = C.NOVELTY_DECAY * (1 - C.SW_SLOWS_DECAY * min(f["sw"], 100) / 100)
         for s in C.SEGMENTS:
@@ -148,7 +158,8 @@ class Game:
         return sum(money.values()) + launch_cost, money, note
 
     def active(self, j, s, year):
-        return year - self.firms[j]["last_launch"][s] < C.ACTIVE_YEARS
+        last = self.firms[j]["last_launch"][s]
+        return last is not None and year - last < C.ACTIVE_YEARS
 
     def _demand(self, year):
         """Units sold, {firm: {(segment, zone): million units}} (assumptions §1–2)."""
@@ -173,7 +184,7 @@ class Game:
         for (s, z), u in units.items():
             p = f["price"][s]
             hw += u * p * (r * (1 - C.RETAIL_MARGIN) + (1 - r) * (1 - C.DIRECT_COST))
-            tariff = C.TARIFF_US[j] if z == "US" else 0.0
+            tariff = C.COMPANIES[j]["position"]["tariff_zone1"] if z == "US" else 0.0
             cogs += u * C.BASE_COST[s] * f["cost"] * (1 + mem * C.MEMORY_SHARE_OF_COST) * (1 + tariff)
         new_subs = sum(C.SUB_ATTACH[s] * u for (s, _z), u in units.items()) * (1 + C.SUB_SW_BOOST * min(f["sw"], 100) / 100)
         f["subs"] = C.SUB_RENEWAL * f["subs"] + new_subs
@@ -184,16 +195,17 @@ class Game:
         gov = gov_cost = 0.0
         if j == "A" and self.version == "With Starman" and year >= C.GOV_YEAR:
             if self.gov_won is None:                       # one tender, one draw (spec §5)
-                p = C.GOV_BASE_P + C.GOV_SLOPE * (f["q"] - C.START["A"]["q"])
+                p = C.GOV_BASE_P + C.GOV_SLOPE * (f["q"] - C.gopro["position"]["quality"])
                 self.gov_won = self.shocks["gov"] < min(C.GOV_P_MAX, max(C.GOV_P_MIN, p))
             if self.gov_won:
                 gov, gov_cost = C.GOV_REVENUE, C.GOV_REVENUE * (1 - C.GOV_MARGIN)
         active = sum(self.active(j, s, year) for s in C.SEGMENTS)
-        interest = C.INTEREST_RATE * sum(a for a, _ in self.debt) if j == "A" else 0.0
+        interest = C.gopro["finances"]["interest_rate"] * sum(a for a, _ in self.debt) if j == "A" else 0.0
         revenue = hw + subs + data + gov
-        profit = revenue - cogs - gov_cost - spend - C.FIXED_COST[j] - C.SEGMENT_FIXED_COST * active - interest
+        profit = revenue - cogs - gov_cost - spend - C.COMPANIES[j]["finances"]["fixed_cost"] - C.SEGMENT_FIXED_COST * active - interest
         f["cash"] += profit
-        f["revenue"], f["units"] = revenue, sum(units.values())
+        f["revenue"], f["units"], f["profit"] = revenue, sum(units.values()), profit
+        f["rd_spend"], f["mkt_spend"] = money["rd"], money["marketing"]
         self.log.append({"year": year, "firm": j, "revenue": round(revenue, 1), "hardware": round(hw, 1), "subscriptions": round(subs, 1),
                          "data": round(data, 1), "government": round(gov, 1), "cogs": round(cogs, 1), "spend": round(spend, 1),
                          "profit": round(profit, 1), "cash": round(f["cash"], 1), "units": round(f["units"], 3),

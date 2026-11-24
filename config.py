@@ -1,4 +1,4 @@
-"""Every number the simulation uses. Money in $M, units and subscribers in millions, hours in millions.
+"""Every number the simulation uses, except the companies' own (data/companies/*.toml). Money in $M, units and subscribers in millions, hours in millions.
 
 Tags in comments:
   DATA  from a source (spec/data-check.md)
@@ -7,6 +7,9 @@ Tags in comments:
   SPEC  decided in the spec
 Formulas: spec/assumptions.md (section numbers in brackets).
 """
+
+import tomllib
+from pathlib import Path
 
 FIRMS = ("A", "B", "C")            # A = GoPro, B = DJI, C = Insta360 (never named in prompts)
 SEGMENTS = ("EV", "AE", "PC")      # everyday, action enthusiasts, pro creators
@@ -18,10 +21,11 @@ GAMES_PER_CELL = 30                # SPEC
 SEED = 2030
 
 # ---- 1. Market size --------------------------------------------------------
-CAMERA_UNITS_2025 = 8.0            # PH: IDC says >8M, but a wider perimeter than Jiqian
+CAMERA_UNITS_2025 = 1.826 / 0.18   # DATA derived: GoPro 1.826M units (10-K) ÷ its 18% Jiqian share ≈ 10.1M
 SEGMENT_SHARE = {"EV": 0.50, "AE": 0.40, "PC": 0.10}   # SPEC (sensitivity 50/35/15)
 US_SHARE = 1 / 3                   # SPEC (sensitivity 25% / 40%)
 GROWTH = 0.10                      # SPEC (sensitivity 0% / 20%)
+MARKET_GROWTH_2025 = 0.61          # DATA: IDC, action cameras 2024 -> 2025 (only used in the Year 1 briefing)
 GROWTH_SHOCK_SD = 0.05             # SPEC
 OTHER_BRANDS_SHARE = 0.03          # SPEC: removed before the logit
 TARGET_SHARES_2025 = {"A": 0.18, "B": 0.66, "C": 0.13}  # DATA: Jiqian Q1-Q3 2025, sets the firm constants
@@ -40,7 +44,6 @@ PHONE_GAIN_PER_YEAR = {"EV": 0.010, "AE": 0.005, "PC": 0.0}  # SPEC: share point
 
 # ---- 3-7. How firms change ---------------------------------------------------
 Q_DECAY, Q_GAIN, Q_SCALE = 0.10, 6.0, 40.0     # PH: max R&D ≈ +10 points a year
-RD_EFFICIENCY = {"A": 1.0, "B": 1.4, "C": 1.1} # SPEC
 RD_SHOCK_SD = 0.25                             # SPEC
 SW_DECAY, SW_GAIN, SW_SCALE = 0.15, 8.0, 15.0  # PH
 NOVELTY_DECAY, NOVELTY_PER_LAUNCH = 0.50, 30.0 # SPEC decay; PH gain
@@ -53,15 +56,14 @@ AVAIL_MIN = 0.30                               # SPEC: shop presence when sellin
 CHANNEL_MAX_STEP = 0.10                        # SPEC
 
 # ---- 9-10. Costs, channel, subscriptions ------------------------------------
-BASE_COST = {"EV": 110, "AE": 200, "PC": 300}  # PH: $ per camera
+BASE_COST = {"EV": 110, "AE": 200, "PC": 300}  # DATA derived: ≈ 47% of list price, from GoPro gross margin 33.6% and ASP $357
 MEMORY_SHARE_OF_COST = 0.15                    # SPEC
-TARIFF_US = {"A": 0.10, "B": 0.25, "C": 0.25}  # PROV: open decision 4
 SCALE_GAIN, SCALE_SCALE, SCALE_EXP, COST_FLOOR = 0.03, 20.0, 0.5, 0.75   # SPEC exp/floor; PH gain
 UNITS_REF = 1.5                                # PH: million units, volume at which scale pays at face value
 RETAIL_MARGIN = 0.30                           # PROV: open decision 5, one rate for all
 DIRECT_COST = 0.08                             # SPEC: share of price
 SUB_RENEWAL = 0.68                             # DATA: Q4 2025 retention
-SUB_PRICE = 47.0                               # DATA: ≈ $ per subscriber per year
+SUB_PRICE = 45.0                               # DATA: $106.3M subscription & service ÷ ≈ 2.4M average subscribers, 2025
 SUB_ATTACH = {"EV": 0.10, "AE": 0.25, "PC": 0.40}   # SPEC
 SUB_SW_BOOST = 0.30                            # SPEC
 SUB_SERVICE_COST = 0.25                        # SPEC
@@ -79,10 +81,7 @@ GOV_BASE_P, GOV_SLOPE, GOV_P_MIN, GOV_P_MAX = 0.5, 0.02, 0.1, 0.9   # SPEC
 GOV_YEAR = 2027
 
 # ---- 13. Fixed costs, debt, survival ---------------------------------------
-FIXED_COST = {"A": 70.0, "B": 250.0, "C": 80.0}     # PH: overheads besides levers; A ≈ G&A in the 10-K
 SEGMENT_FIXED_COST = 10.0                          # PH: $M per active segment
-INTEREST_RATE = 0.10                               # PH
-DEBT_A_2025 = [(25.0, 2026), (30.0, 2027)]         # PH: end-2025 debt and due years, from the 10-K in step 3
 CASH_THRESHOLD = 25.0                              # SPEC
 YEARS_BELOW_TO_FAIL = 2                            # SPEC
 REFINANCE_RATE = 0.15                              # SPEC: sensitivity run only
@@ -97,16 +96,26 @@ AI_PRICE_2026 = 1.50                               # PROV: open decision 3
 AI_PRICE_2030 = {"rising": 3.0, "collapsing": 0.20}  # SPEC
 PRICE_NOISE_SD = 0.10                              # SPEC
 
-# ---- Starting state, end of 2025 (all PH unless tagged) ---------------------
-START = {
-    "A": {"cash": 49.7, "q": 60, "sw": 50, "novelty": 40, "brand": {"US": 70, "ROW": 55}, "retail": 0.74,
-          "cost": 1.00, "price": {"EV": 249, "AE": 429, "PC": 649}, "subs": 2.36, "archive": 4.0, "revenue": 651.5},
-    "B": {"cash": 2000.0, "q": 75, "sw": 55, "novelty": 60, "brand": {"US": 50, "ROW": 70}, "retail": 0.60,
-          "cost": 0.85, "price": {"EV": 219, "AE": 399, "PC": 549}, "subs": 0.0, "archive": 0.0, "revenue": 1500.0},   # PH: ≈ 66% of 8M units × net price
-    "C": {"cash": 800.0, "q": 70, "sw": 70, "novelty": 55, "brand": {"US": 40, "ROW": 50}, "retail": 0.55,
-          "cost": 0.95, "price": {"EV": 239, "AE": 419, "PC": 599}, "subs": 0.30, "archive": 0.3, "revenue": 450.0},    # PH: ≈ 13% of 8M units × net price (Insta360 total is wider)
+# ---- The three companies: one editable file each (data/companies/*.toml) ----
+def _load(name):
+    with open(Path(__file__).parent / "data" / "companies" / f"{name}.toml", "rb") as f:
+        return tomllib.load(f)
+
+
+gopro, dji, insta360 = _load("gopro"), _load("dji"), _load("insta360")
+COMPANIES = {c["code"]: c for c in (gopro, dji, insta360)}   # "A", "B", "C": the only names the engine uses
+SEGMENT_KEYS = {"EV": "everyday", "AE": "action", "PC": "pro"}   # engine code -> key in the files
+ZONE_KEYS = {"US": "zone1", "ROW": "zone2"}
+
+# ---- Calibration targets (plan B, data/sources.md) --------------------------
+TARGETS = {
+    "A_units": {2023: 2.984, 2024: 2.431, 2025: 1.826},          # M units, 10-K
+    "A_revenue": {2023: 1005.5, 2024: 801.5, 2025: 651.5},       # $M, 10-K
+    "A_gross_margin": {2023: 0.322, 2024: 0.338, 2025: 0.336},   # 10-K
+    "C_revenue_growth": {2024: 5.57 / 3.64, 2025: 9.74 / 5.57},  # growth only: company perimeter is wider
+    "shares": {2022: {"A": 0.84}, 2025: TARGET_SHARES_2025},     # Jiqian
 }
-# DATA in START: A cash 49.7 and revenue 651.5, A retail 0.74 (26% direct), A subscribers 2.36.
+TEST_2026_9M = {"A_revenue_change": -0.333, "A_hardware_change": -0.414}   # 10-Q Q3 2026: never used to calibrate
 
 # ---- Levers: (min, max), SPEC ----------------------------------------------
 LEVERS = {
@@ -116,6 +125,18 @@ LEVERS = {
     "marketing": (0.02, 0.25), "marketing_us": (0.0, 1.0),
     "scale": (0.0, 0.15), "data": (0.0, 0.15),
     "direct_change": (-CHANNEL_MAX_STEP, CHANNEL_MAX_STEP),
+}
+
+# ---- What agents see (spec §3, §16) -----------------------------------------
+MONEY_DISGUISE = 0.62                 # SPEC: every amount × k, shown in credits (Cr); test vs 1.37 in the recognition test
+ZONE_NAMES = {"US": "Zone 1 (about a third of demand)", "ROW": "Zone 2"}
+SEGMENT_NAMES = {"EV": "everyday", "AE": "action enthusiasts", "PC": "pro creators"}
+OBJECTIVES = {                        # SPEC §9: only A's changes with the strategy
+    "Status quo": "Stay a camera company for everyone, across all three customer segments.",
+    "Price war": "Win back market share from the leader, competing on price.",
+    "Move upmarket": "Serve professionals and filmmakers: fewer cameras, more expensive and more advanced.",
+    "Data first": "The footage archive is the business; cameras exist to fill it.",
+    "rival": "Maximise profit and market share.",
 }
 
 # ---- API (step 4) ----------------------------------------------------------

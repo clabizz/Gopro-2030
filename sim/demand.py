@@ -41,15 +41,15 @@ def calibrate(firms, xi_iters=200):
     for _ in range(xi_iters):                              # BLP-style contraction on within-camera shares
         agg = {j: 0.0 for j in C.FIRMS}
         for (s, z), w in size.items():
-            v = {j: appeal(firms[j], s, z, xi[j]) for j in C.FIRMS}
+            v = {j: appeal(firms[j], s, z, xi[j]) for j in C.FIRMS if firms[j]["last_launch"][s] is not None}
             within, _ = shares(v, -1e9)                    # phone off: shares inside the camera nest
-            for j in C.FIRMS:
+            for j in within:
                 agg[j] += w * within[j]
         for j in C.FIRMS:
             xi[j] += math.log(target[j]) - math.log(agg[j])
     phone_v0, phone_gain = {}, {}
     for (s, z) in size:
-        v = {j: appeal(firms[j], s, z, xi[j]) for j in C.FIRMS}
+        v = {j: appeal(firms[j], s, z, xi[j]) for j in C.FIRMS if firms[j]["last_launch"][s] is not None}
         top = max(v.values()) / C.NEST_LAMBDA
         log_incl = C.NEST_LAMBDA * (math.log(sum(math.exp(x / C.NEST_LAMBDA - top) for x in v.values())) + top)
         s0 = C.PHONE_SHARE_2025[s]

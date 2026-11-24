@@ -1,0 +1,48 @@
+# Insta360 = "Company C" in the simulation. Real names in this file never reach the agents.
+# DRAFT for review, 20 Nov 2026. Sources: data/sources.md.
+# Its reported revenue (¥9.74B ≈ $1.35B) covers more products than this market, so the model's revenue is derived
+# from its 13% share; its own ratios (margin, R&D, sales) are applied to that.
+# Tags: data · derived · estimate. Money in real $M at the end of 2025.
+
+code = "C"
+listed = true                 # data: listed on the STAR market, so rivals see its annual figures
+
+[finances]
+cash = 704.0                  # data, approx.: ¥1.47B cash + ¥3.6B short-term deposits, at ¥7.2 per $
+revenue = 525.0               # derived: 13% of 10.1M cameras × ≈ $400 net price
+profit = 50.0                 # derived: its 9.5% net margin (¥929M on ¥9.74B) × model revenue
+rd_spend = 82.0               # derived: R&D 15.7% of revenue (2025) × model revenue
+marketing_spend = 90.0        # derived: sales expenses 17.2% of revenue (2025) × model revenue
+fixed_cost = 46.0             # estimate: same overhead ratio as Company A (8.7%)
+interest_rate = 0.0
+debt = []
+
+[products]
+price = { everyday = 449, action = 400, pro = 550 }   # data: US prices (GO Ultra, Ace Pro 2, X5)
+last_launch = { everyday = 2025, action = 2024, pro = 2025 }   # data: GO Ultra Aug 2025, Ace Pro 2 22 Oct 2024, X5 Apr 2025
+novelty = { everyday = 77, action = 44, pro = 62 }    # derived: 100 × 0.5^(years since launch at end 2025)
+cost_index = 1.11             # derived: unit cost that reproduces its 45.7% gross margin (2025)
+sold_through_shops = 0.50     # estimate: online and offline channels, split not published
+units_last_year = 1.31        # derived: 13% of 10.1M
+
+[position]
+quality = 82                  # derived: model steady state for its 2024-25 R&D × 88% consumer share (≈ $141M) at 1.1×
+software = 71                 # derived: same rule, 30% software
+rd_efficiency = 1.1           # spec
+brand = { zone1 = 44, zone2 = 56 }   # estimate: ~70% of sales abroad, about a quarter in Zone 1
+tariff_zone1 = 0.075          # data, approx.: as Company B (made in China)
+
+[customers]
+subscribers = 0.2             # estimate: cloud subscription exists, size not published
+archive_hours = 0.24          # estimate: same rule as Company A
+
+[history]
+years = [2023, 2024, 2025]
+revenue_growth = [nan, 0.53, 0.75]     # data: company revenue ¥3.64B → ¥5.57B → ¥9.74B
+gross_margin = [nan, 0.52, 0.457]      # data: annual reports, as reported by 36Kr
+notes = [
+  "Your revenue grew 53% and then 75% in the last two years.",                                  # data
+  "You doubled R&D last year, to about 16% of revenue, for your own chips, AI features and new product categories.",   # data
+  "Despite the growth, profit fell 7% last year: gross margin dropped from 52% to 46% as memory chip prices rose.",    # data
+  "About 70% of your sales are outside your home country.",                                    # data
+]

@@ -1,0 +1,58 @@
+# GoPro = "Company A" in the simulation. Real names in this file never reach the agents.
+# DRAFT for review, 20 Nov 2026. Sources: data/sources.md.
+# Each value is tagged:  data = from a filing · derived = computed from data with the rule given · estimate = no source
+# Money in real $M at the end of 2025 (the engine disguises it as credits before any agent sees it).
+
+code = "A"
+listed = true                 # data: listed in the US, so rivals see its annual figures
+
+[finances]
+cash = 49.7                   # data: 10-K FY2025
+revenue = 651.5               # data: 10-K
+profit = -93.5                # data: 10-K net loss (restated -92.6 in the 10-K/A)
+rd_spend = 126.8              # data: 10-K
+marketing_spend = 100.8       # data: 10-K sales & marketing
+fixed_cost = 56.4             # data: 10-K general & administrative
+interest_rate = 0.105         # data, approx.: term loan SOFR+7.5%, revolver SOFR+3.5%
+debt = [                      # [amount, year due]
+  [9.55, 2026],               # data: term loan, due within 12 months
+  [14.7, 2027],               # data, approx.: revolver; 30 Sep 2026 balance used, must be repaid by Jan 2027
+  [40.25, 2028],              # data: rest of the $49.8M term loan, due 22 Jan 2028
+]
+
+[products]
+price = { everyday = 219, action = 399, pro = 599 }   # data: US list prices (HERO, HERO13 Black, Mission 1)
+last_launch = { everyday = 2024, action = 2025 }      # data: HERO Sep 2024, MAX2 Sep 2025; no pro camera until Mission 1 (May 2026)
+novelty = { everyday = 40, action = 81, pro = 0 }     # derived: 100 × 0.5^(years since launch at end 2025)
+cost_index = 0.95             # derived: unit cost that reproduces the 33.6% gross margin (10-K)
+sold_through_shops = 0.74     # data: retail 74% of revenue (10-K)
+units_last_year = 1.826       # data: cameras shipped 2025 (10-K)
+
+[position]
+quality = 80                  # derived: model steady state for average R&D 2023-25 ($159M, 70% hardware)
+software = 76                 # derived: same rule, 30% software
+rd_efficiency = 1.0           # spec: reference firm
+brand = { zone1 = 59, zone2 = 41 }   # derived: 47.6% of revenue in Zone 1 vs a third of the market (level set by calibration)
+tariff_zone1 = 0.0            # data: Zone 1 cameras made outside China (CFO; Thailand)
+
+[customers]
+subscribers = 2.36            # data: millions, end 2025 (10-K)
+subscribers_public = true     # data: announced publicly, so rivals see it
+archive_hours = 4.7           # estimate: 2.36M subscribers × 2 hours × ~5 years × 20% consent
+
+# ---- What only this company's executives know (the briefing, spec §3) --------------------------
+# Numbers stay numbers so the engine can disguise them; notes hold no amounts and can be edited freely.
+[history]
+years = [2023, 2024, 2025]
+revenue = [1005.5, 801.5, 651.5]       # data: 10-K
+units = [2.984, 2.431, 1.826]          # data: 10-K, millions
+gross_margin = [0.322, 0.338, 0.336]   # data: 10-K
+cash_end = [nan, 102.8, 49.7]          # data: 10-K (2023 not read)
+notes = [
+  "Last year you cut R&D by 32% and marketing by 37% to save cash.",            # data: 10-K
+  "Subscribers fell 7% last year; about 68% renew each year.",                   # data: 10-K
+  "Memory chip prices rose by more than 80%, squeezing your margins.",           # data: 10-K risk factors
+  "Your cameras for Zone 1 are already made outside the high-tariff country.",   # data: CFO statement
+  "Your lenders' covenants are under pressure; a breach in the coming year is likely.",   # data: 10-Q going-concern language
+  "You have no camera in the pro segment yet; one is in development.",           # data: Mission 1 launched May 2026
+]
