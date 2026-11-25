@@ -38,11 +38,11 @@ archive_hours = 0.24          # estimate: same rule as Company A
 
 [history]
 years = [2023, 2024, 2025]
-revenue_growth = [nan, 0.53, 0.75]     # data: company revenue ¥3.64B → ¥5.57B → ¥9.74B
-gross_margin = [nan, 0.52, 0.457]      # data: annual reports, as reported by 36Kr
+# Exact growth (+53%, +75%) and margin (52% -> 46%) are kept out of the briefing: the recognition test of 24 Nov 2026
+# showed they identify the company. They stay in config.TARGETS for calibration, which agents never see.
 notes = [
-  "Your revenue grew 53% and then 75% in the last two years.",                                  # data
-  "You doubled R&D last year, to about 16% of revenue, for your own chips, AI features and new product categories.",   # data
-  "Despite the growth, profit fell 7% last year: gross margin dropped from 52% to 46% as memory chip prices rose.",    # data
-  "About 70% of your sales are outside your home country.",                                    # data
+  "Your revenue has grown quickly two years in a row.",                                        # data, generalised
+  "You sharply increased R&D last year to broaden your technology and enter new product categories.",   # data, generalised
+  "Despite the growth, profit fell slightly last year as memory chip prices squeezed your margins.",   # data, generalised
+  "Most of your sales are abroad.",                                                            # data, generalised
 ]

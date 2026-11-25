@@ -128,7 +128,7 @@ LEVERS = {
 }
 
 # ---- What agents see (spec §3, §16) -----------------------------------------
-MONEY_DISGUISE = 0.62                 # SPEC: every amount × k, shown in credits (Cr); test vs 1.37 in the recognition test
+MONEY_DISGUISE = 1.37                 # SPEC: every amount × k, in credits (Cr); 1.37 was recognised less than 0.62 (test, 24 Nov 2026)
 ZONE_NAMES = {"US": "Zone 1 (about a third of demand)", "ROW": "Zone 2"}
 SEGMENT_NAMES = {"EV": "everyday", "AE": "action enthusiasts", "PC": "pro creators"}
 OBJECTIVES = {                        # SPEC §9: only A's changes with the strategy
@@ -141,5 +141,6 @@ OBJECTIVES = {                        # SPEC §9: only A's changes with the stra
 
 # ---- API (step 4) ----------------------------------------------------------
 MODEL = "claude-haiku-5-5"                         # SPEC §13
+PRICE_PER_MTOK = {"in": 0.10, "out": 0.50}         # Haiku 5.5 list price (3 Nov 2026), normal calls
 PRICE_PER_MTOK_BATCH = {"in": 0.05, "out": 0.25}   # Haiku 5.5 list $0.10/$0.50, halved in batch (3 Nov 2026)
 BUDGET_USD_DEFAULT = 10.0

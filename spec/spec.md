@@ -58,6 +58,8 @@ Tre agenti AI senza nome. Lo smartphone non è un agente: è un'alternativa semp
 
 **Test di riconoscimento a gradini.** Prima di ogni fase si chiede al modello, in una conversazione separata, a quali aziende reali somiglino A, B e C. Gradini: (1) categoria reale, niente nomi; (2) anche senza anni e paesi; (3) categoria più vaga. Si tiene il primo gradino che passa. Se nessuno passa, si prosegue e lo si dichiara come limite. Il test si ripete per ogni modello usato.
 
+**Esito con Haiku 5.5 (24 novembre 2026, `python3 -m sim.recognition`).** Primo giro: dalla vista di C il modello riconosceva tutte e tre le aziende, per colpa delle cifre di crescita e margine di Insta360 nelle note riservate; le note sono state rese generiche e il moltiplicatore scelto è 1,37 (riconosciuto meno di 0,62). Secondo giro, gradino 2: DJI e Insta360 mai riconosciute; GoPro nominata nel 33% delle risposte, tutte dalla vista di C e con fiducia bassa; dalle viste di A e B sempre "unknown". Il gradino 3 passa del tutto. **Deciso il 25 novembre: si tiene il gradino 2** e si dichiara il limite (§15).
+
 ## 4. Le decisioni degli agenti
 
 Ogni anno ogni agente sceglie un valore per ogni leva e risponde solo in JSON. In 1 partita su 10, scelte a caso con seme registrato, aggiunge anche una motivazione di una o due frasi e una nota libera "cos'altro faresti", registrata ma non eseguita. Bastano per le citazioni in aula e tengono basso il costo (§13).
@@ -271,7 +273,7 @@ I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resu
 9. dove il modello è troppo stretto, dalle note libere;
 10. se l'agente A batte la GoPro vera.
 
-**Limiti da dichiarare:** ipotesi, non prove; le motivazioni non spiegano davvero le decisioni; gli agenti sono più razionali dei manager reali; il programma semplifica (tre aziende, due zone, tre segmenti); i consumatori non sono agenti.
+**Limiti da dichiarare:** ipotesi, non prove; l'agente di C può sospettare, con fiducia bassa, che A sia GoPro (test di riconoscimento, §3), quindi C potrebbe giocare contro A sapendo qualcosa della sua storia reale; le motivazioni non spiegano davvero le decisioni; gli agenti sono più razionali dei manager reali; il programma semplifica (tre aziende, due zone, tre segmenti); i consumatori non sono agenti.
 
 ## 16. Decisioni ancora aperte
 
