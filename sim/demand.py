@@ -32,10 +32,10 @@ def shares(appeals, phone_v, lam=C.NEST_LAMBDA):
     return {j: p_nest * e / d for j, e in ex.items()}, 1 - p_nest
 
 
-def calibrate(firms, xi_iters=200):
+def calibrate(firms, xi_iters=200, target_shares=C.TARGET_SHARES_2025):
     """Firm constants ξ so 2025 camera shares match Jiqian; then the phone's level and yearly gain per segment and zone.
     shortcut: one ξ per firm for all segments and zones, fitted on the aggregate; step 3 fits the rest on revenue."""
-    target = {j: C.TARGET_SHARES_2025[j] / sum(C.TARGET_SHARES_2025.values()) for j in C.FIRMS}
+    target = {j: target_shares[j] / sum(target_shares.values()) for j in C.FIRMS}
     size = {(s, z): C.SEGMENT_SHARE[s] * (C.US_SHARE if z == "US" else 1 - C.US_SHARE) for s in C.SEGMENTS for z in C.ZONES}
     xi = {j: 0.0 for j in C.FIRMS}
     for _ in range(xi_iters):                              # BLP-style contraction on within-camera shares
@@ -47,6 +47,9 @@ def calibrate(firms, xi_iters=200):
                 agg[j] += w * within[j]
         for j in C.FIRMS:
             xi[j] += math.log(target[j]) - math.log(agg[j])
+    miss = max(abs(agg[j] - target[j]) for j in C.FIRMS)
+    if miss > 0.005:                                       # e.g. a firm alone in a segment can't be brought down to target
+        raise ValueError(f"starting shares unreachable (off by {miss:.3f}): check which firms are active in each segment")
     phone_v0, phone_gain = {}, {}
     for (s, z) in size:
         v = {j: appeal(firms[j], s, z, xi[j]) for j in C.FIRMS if firms[j]["last_launch"][s] is not None}

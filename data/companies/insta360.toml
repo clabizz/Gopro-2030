@@ -13,6 +13,7 @@ revenue = 525.0               # derived: 13% of 10.1M cameras × ≈ $400 net pr
 profit = 50.0                 # derived: its 9.5% net margin (¥929M on ¥9.74B) × model revenue
 rd_spend = 82.0               # derived: R&D 15.7% of revenue (2025) × model revenue
 marketing_spend = 90.0        # derived: sales expenses 17.2% of revenue (2025) × model revenue
+spending_budget = 1353.0      # data: company revenue 2025 ¥9.74B at ¥7.2 per $; R&D and marketing are company-wide
 fixed_cost = 46.0             # estimate: same overhead ratio as Company A (8.7%)
 interest_rate = 0.0
 debt = []

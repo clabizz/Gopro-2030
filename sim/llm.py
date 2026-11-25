@@ -35,4 +35,55 @@ def ask(system, user, schema, model=C.MODEL, max_tokens=300):
 
 
 def cost(usage, prices=C.PRICE_PER_MTOK):
-    return (usage.input_tokens * prices["in"] + usage.output_tokens * prices["out"]) / 1e6
+    """$ for one answer; cache reads at a tenth of the input price (Haiku 5.5 rate per the docs: about 0.1×)."""
+    u = usage if isinstance(usage, dict) else usage.model_dump()
+    cached = u.get("cache_read_input_tokens") or 0
+    written = u.get("cache_creation_input_tokens") or 0
+    return (u["input_tokens"] * prices["in"] + written * prices["in"] * 1.25 + cached * prices["in"] * 0.1
+            + u["output_tokens"] * prices["out"]) / 1e6
+
+
+# ---- Message Batches (spec §13): one batch per simulated year ----------------------------------
+def params(system, user, schema, max_tokens, model=C.MODEL):
+    return {"model": model, "max_tokens": max_tokens, "system": system, "thinking": {"type": "disabled"},
+            "output_config": {"format": {"type": "json_schema", "schema": schema}},
+            "messages": [{"role": "user", "content": user}]}
+
+
+def submit(requests):
+    """requests: {custom_id: params}. Returns the batch id."""
+    from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+    from anthropic.types.messages.batch_create_params import Request
+    batch = anthropic.Anthropic().messages.batches.create(
+        requests=[Request(custom_id=cid, params=MessageCreateParamsNonStreaming(**p)) for cid, p in requests.items()])
+    return batch.id
+
+
+def wait(batch_id, poll_seconds=60):
+    import time
+    client = anthropic.Anthropic()
+    while (b := client.messages.batches.retrieve(batch_id)).processing_status != "ended":
+        print(f"  batch {batch_id}: {b.request_counts.processing} still processing")
+        time.sleep(poll_seconds)
+
+
+def results(batch_id):
+    """{custom_id: {"answer": dict | None, "usage": dict | None, "error": str | None}}, matched by id, never by position."""
+    import json
+    out = {}
+    for r in anthropic.Anthropic().messages.batches.results(batch_id):
+        res = r.result
+        if res.type != "succeeded":
+            out[r.custom_id] = {"answer": None, "usage": None, "error": res.type}
+            continue
+        msg = res.message
+        usage = msg.usage.model_dump()
+        if msg.stop_reason == "refusal":
+            out[r.custom_id] = {"answer": None, "usage": usage, "error": "refusal"}
+            continue
+        try:
+            text = next(b.text for b in msg.content if b.type == "text")
+            out[r.custom_id] = {"answer": json.loads(text), "usage": usage, "error": None}
+        except (StopIteration, ValueError):
+            out[r.custom_id] = {"answer": None, "usage": usage, "error": f"unreadable ({msg.stop_reason})"}
+    return out

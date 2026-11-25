@@ -1,6 +1,7 @@
 """Engine checks. Run: python3 -m unittest discover tests"""
 import random
 import unittest
+from pathlib import Path
 
 import config as C
 from sim import agents, demand, engine, run
@@ -78,33 +79,33 @@ class Survival(unittest.TestCase):
     def test_one_year_below_is_a_warning_two_is_failure(self):
         g = self.game()
         g.firms["A"]["cash"] = 10.0
-        g._finance_A(2026)
+        g._finance_A(2028)                         # years without new financing: the rule on its own
         self.assertTrue(g.alive)
-        g._finance_A(2027)
+        g._finance_A(2029)
         self.assertFalse(g.alive)
-        self.assertEqual((g.fail_year, g.fail_reason), (2027, "cash"))
+        self.assertEqual((g.fail_year, g.fail_reason), (2029, "cash"))
 
     def test_a_year_back_above_resets_the_count(self):
         g = self.game()
-        for year, cash in ((2026, 10.0), (2027, 100.0), (2028, 10.0)):
+        for year, cash in ((2028, 10.0), (2029, 100.0), (2030, 10.0)):
             g.firms["A"]["cash"] = cash
             g._finance_A(year)
         self.assertTrue(g.alive)
 
     def test_unpaid_debt_fails_at_once(self):
         g = self.game()
-        g.debt = [[80.0, 2026]]
+        g.debt = [[80.0, 2029]]
         g.firms["A"]["cash"] = 60.0
-        g._finance_A(2026)
+        g._finance_A(2029)
         self.assertEqual((g.alive, g.fail_reason), (False, "debt"))
 
     def test_refinance_rolls_debt_over_at_15_percent(self):
         g = self.game(refinance=True)
-        g.debt = [[80.0, 2026]]
+        g.debt = [[80.0, 2029]]
         g.firms["A"]["cash"] = 60.0
-        g._finance_A(2026)
+        g._finance_A(2029)
         self.assertTrue(g.alive)
-        self.assertEqual(g.debt, [[80.0 * 1.15, 2027]])
+        self.assertEqual(g.debt, [[80.0 * 1.15, 2030]])
 
     def test_starman_close_clears_debt_and_opens_credit(self):
         g = self.game("With Starman")
@@ -173,3 +174,107 @@ class CompanyFiles(unittest.TestCase):
 def json_text(v):
     import json
     return json.dumps(v, ensure_ascii=False)
+
+
+class FakeApi:
+    """Stands in for the Batches API: canned answers, chosen failures, no network, no spend."""
+    GOOD = {"price_change": {"everyday": 0.0, "action": -0.05, "pro": 0.0}, "launches": {"everyday": 0, "action": 1, "pro": 0},
+            "rd": 0.15, "rd_software": 0.3, "marketing": 0.1, "marketing_zone1": 0.33, "scale": 0.0, "data": 0.02,
+            "direct_change": 0.0}
+
+    def __init__(self, fail_first=(), fail_always=()):
+        self.batches, self.fail_first, self.fail_always, self.seen = {}, set(fail_first), set(fail_always), set()
+
+    def install(self, budget=10.0):
+        from sim import llm
+        self.saved = (llm.submit, llm.wait, llm.results, llm.load_env)
+        llm.submit, llm.wait, llm.results, llm.load_env = self.submit, (lambda b, poll_seconds=60: None), self.results, (lambda: budget)
+        return self
+
+    def remove(self):
+        from sim import llm
+        llm.submit, llm.wait, llm.results, llm.load_env = self.saved
+
+    def submit(self, requests):
+        bid = f"batch{len(self.batches)}"
+        self.batches[bid] = requests
+        return bid
+
+    def results(self, bid):
+        out = {}
+        for c, p in self.batches[bid].items():
+            first = c not in self.seen
+            self.seen.add(c)
+            if c in self.fail_always or (first and c in self.fail_first):
+                out[c] = {"answer": None, "usage": None, "error": "errored"}
+                continue
+            answer = dict(self.GOOD)
+            if "reason" in p["output_config"]["format"]["schema"]["required"]:
+                answer |= {"reason": "test reason", "other_ideas": "test idea"}
+            out[c] = {"answer": answer, "usage": {"input_tokens": 1000, "output_tokens": 100}, "error": None}
+        return out
+
+
+class AiAgents(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.dir = Path(tempfile.mkdtemp())
+
+    def run_ai(self, api, games=None):
+        games = games or run.build(1)
+        api.install()
+        try:
+            ai = run.AiRun(self.dir, games, C.MODEL)
+            return games, run.play(games, "ai", ai), ai
+        finally:
+            api.remove()
+
+    def test_failed_answers_retry_once_then_fall_back(self):
+        g0 = run.build(1)[0]
+        first, always = run.cid(g0, 2026, "B"), run.cid(g0, 2026, "C")
+        api = FakeApi(fail_first=[first], fail_always=[always])
+        games, decisions, ai = self.run_ai(api)
+        self.assertEqual(sum(first in b for b in api.batches.values()), 2)                     # asked again in a recovery batch
+        row = lambda j: next(r for r in decisions if r["year"] == 2026 and r["firm"] == j and r["game"] == 1
+                             and r["strategy"] == g0.strategy and r["version"] == g0.version and r["scenario_id"] == 1)
+        self.assertNotIn("fallback", row("B")["corrections"])                                # recovered
+        self.assertIn("fallback", row("C")["corrections"])                                   # failed twice
+        self.assertTrue(any(r["reason"] == "test reason" for r in decisions))                # 1 game in 10 explains itself
+
+    def test_resume_never_pays_twice(self):
+        games, decisions, _ = self.run_ai(FakeApi())
+        again = FakeApi()
+        games2, decisions2, ai2 = self.run_ai(again)
+        self.assertEqual(again.batches, {})                                                  # nothing resubmitted
+        self.assertEqual([g.summary() for g in games], [g.summary() for g in games2])
+
+    def test_budget_stops_before_spending(self):
+        api = FakeApi().install(budget=0.0001)
+        try:
+            with self.assertRaises(SystemExit):
+                run.AiRun(self.dir, run.build(1), C.MODEL).year(2026, run.build(1))
+            self.assertEqual(api.batches, {})
+        finally:
+            api.remove()
+
+    def test_cached_part_is_identical_and_prompts_are_short(self):
+        texts = set()
+        for s in C.STRATEGIES:
+            g = engine.Game(3, s, "With Starman", engine.SCENARIOS[5])
+            for j in C.FIRMS:
+                system, user, schema, max_tokens = agents.prompt(g, j, with_reason=(j == "B"))
+                texts.add(system[0]["text"])
+                self.assertEqual(system[0]["cache_control"], {"type": "ephemeral"})
+                self.assertLess(len(system[0]["text"]) + len(user), 4000 * 3)                # well under 4,000 tokens
+        self.assertEqual(len(texts), 1)
+        for word in ("GoPro", "DJI", "Insta360", "2026", "US", "China"):
+            self.assertNotIn(word, agents.RULES)
+
+
+class RealFinancing(unittest.TestCase):
+    def test_2026_loans_bring_cash_and_debt(self):
+        g = engine.Game(0, "Status quo", "Alone", engine.SCENARIOS[0])
+        g.debt, g.firms["A"]["cash"] = [], 100.0
+        g._finance_A(2026)
+        self.assertAlmostEqual(g.firms["A"]["cash"], 140.0)
+        self.assertEqual(sorted(g.debt), [[20.0, 2027], [20.0, 2028]])

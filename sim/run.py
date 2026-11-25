@@ -1,21 +1,27 @@
 """Run the study.
 
-    python -m sim.run --dry-run                  all 1,920 games with rule-based agents, zero API calls
-    python -m sim.run --dry-run --games 5        5 games per cell instead of 30
-    python -m sim.run --dry-run --refinance      sensitivity: GoPro alone may roll over debt at 15%
+    python3 -m sim.run --dry-run              all 1,920 games with rule-based agents, zero API calls
+    python3 -m sim.run test                   ONE game with the AI agents through the normal API: real tokens and cost,
+                                              plus an estimate for the full run
+    python3 -m sim.run                        all games with the AI agents, one Message Batch per simulated year
+    python3 -m sim.run --resume results/ai-…  continue an AI run from its last completed year, without paying twice
+Options: --games N (per cell, default 30), --refinance (GoPro alone may roll over debt at 15%), --model ID.
 
-Writes results/<run>/games.csv and paths.csv (same columns as mock/), decisions.csv, years.csv, metadata.json.
+Writes results/<run>/games.csv and paths.csv (same columns as mock/), decisions.csv, years.csv, metadata.json,
+and for AI runs batches/<year>.json (every answer, saved as it arrives) and prompt_rules.txt.
+Spending stops before any batch that would push the run past BUDGET_USD (environment or .env, default $10).
 """
 import argparse
 import collections
 import csv
 import json
+import random
 import subprocess
 import time
 from pathlib import Path
 
 import config as C
-from sim import agents, engine
+from sim import agents, engine, llm
 
 
 def build(games_per_cell, refinance=False):
@@ -27,21 +33,105 @@ def _ids(g):
     return {"strategy": g.strategy, "version": g.version, "scenario_id": g.scenario["id"], "game": g.k + 1}
 
 
-def play(games, mode):
-    """Year by year: every live game advances one year before any game moves on, as one batch per year will in step 4."""
+def cid(g, year, j):
+    """custom_id: strategy, version, world, game, year and firm, e.g. s0v1w8g29y2027A."""
+    return f"s{C.STRATEGIES.index(g.strategy)}v{C.VERSIONS.index(g.version)}w{g.scenario['id']}g{g.k + 1}y{year}{j}"
+
+
+class AiRun:
+    """The batch side of an AI run: one batch per year, saved on arrival, one recovery batch, the budget (spec §13)."""
+
+    def __init__(self, out, games, model):
+        self.out, self.model, self.budget = out, model, llm.load_env()
+        (out / "batches").mkdir(parents=True, exist_ok=True)
+        rng = random.Random(C.SEED)                         # spec §4: reasons from 1 game in 10, seed recorded
+        self.reasoned = {id(g) for g in rng.sample(games, max(1, len(games) // 10))}
+        self.tokens = collections.Counter()
+        self.spent, self.batch_ids = 0.0, []
+
+    def _count(self, answers):
+        for r in answers.values():
+            if r.get("usage"):
+                u = r["usage"]
+                self.tokens.update(input=u["input_tokens"], output=u["output_tokens"],
+                                   cache_read=u.get("cache_read_input_tokens") or 0)
+                self.spent += llm.cost(u, C.PRICE_PER_MTOK_BATCH)
+
+    def _send(self, requests):
+        est = sum(len(json.dumps(p)) / 3 * C.PRICE_PER_MTOK_BATCH["in"] + p["max_tokens"] * C.PRICE_PER_MTOK_BATCH["out"]
+                  for p in requests.values()) / 1e6
+        if self.spent + est > self.budget:
+            raise SystemExit(f"stopped before a batch: ${self.spent:.2f} spent + ${est:.2f} estimated > budget ${self.budget}")
+        batch = llm.submit(requests)
+        self.batch_ids.append(batch)
+        print(f"  submitted {batch}: {len(requests)} requests, about ${est:.2f}")
+        llm.wait(batch)
+        answers = llm.results(batch)
+        self._count(answers)
+        return answers
+
+    def year(self, year, live):
+        path = self.out / "batches" / f"{year}.json"
+        if path.exists():                                   # --resume: this year is already paid for
+            answers = json.loads(path.read_text())
+            self._count(answers)
+            print(f"  {year}: loaded {len(answers)} saved answers")
+            return answers
+        requests = {}
+        for g in live:
+            for j in C.FIRMS:
+                system, user, schema, max_tokens = agents.prompt(g, j, id(g) in self.reasoned)
+                requests[cid(g, year, j)] = llm.params(system, user, schema, max_tokens, self.model)
+        if not requests:                                    # every game is over: nothing to ask
+            return {}
+        answers = self._send(requests)
+        failed = {c: requests[c] for c, r in answers.items() if not readable(r)} | \
+                 {c: p for c, p in requests.items() if c not in answers}
+        if failed:                                          # one small recovery batch, then the fallback move
+            print(f"  {year}: {len(failed)} failed answers, retrying once")
+            answers.update({c: r for c, r in self._send(failed).items() if readable(r)})
+        path.write_text(json.dumps(answers))
+        print(f"  {year}: {self.tokens['input']} tokens in, {self.tokens['output']} out, "
+              f"{self.tokens['cache_read']} from cache; ${self.spent:.3f} so far")
+        return answers
+
+
+def readable(r):
+    try:
+        agents.from_answer(r["answer"])
+        return True
+    except (TypeError, KeyError, ValueError):
+        return False
+
+
+def play(games, mode, ai=None):
+    """Year by year: every live game advances one year before any game moves on (one batch per year for AI agents)."""
     decisions = []
     for year in C.YEARS:
-        for g in [g for g in games if g.alive]:
+        live = [g for g in games if g.alive]
+        answers = ai.year(year, live) if mode == "ai" else {}
+        for g in live:
             moves = {}
             for j in C.FIRMS:
-                lv, fixes = engine.clamp(agents.decide(g, j, mode))
+                extra, note = {}, ""
+                if mode == "ai":
+                    r = answers.get(cid(g, year, j))
+                    if r and readable(r):
+                        raw, extra = agents.from_answer(r["answer"]), r["answer"]
+                    else:
+                        raw, note = agents.fallback(g, j), f"fallback: {r['error'] if r else 'no answer'}"
+                else:
+                    raw = agents.decide(g, j, mode)
+                lv, fixes = engine.clamp(raw)
                 moves[j] = lv
                 row = {**_ids(g), "year": year, "firm": j}
                 row.update({f"price_{s}": lv["price_change"][s] for s in C.SEGMENTS})
                 row.update({f"launches_{s}": lv["launches"][s] for s in C.SEGMENTS})
                 row.update({k: lv[k] for k in ("rd", "rd_software", "marketing", "marketing_us", "scale", "data", "direct_change")})
-                row["corrections"] = "; ".join(fixes)
+                row["corrections"] = "; ".join(fixes + ([note] if note else []))
+                row["reason"], row["other_ideas"] = extra.get("reason", ""), extra.get("other_ideas", "")
                 decisions.append(row)
+            g.last_moves = moves
             g.step(year, moves)
     return decisions
 
@@ -71,30 +161,83 @@ def report(games):
         print(f"{s:<15}{cells}   {fy[len(fy) // 2] if fy else '-'}")
 
 
+def test_command(model):
+    """spec §13.7: one game through the normal API, printing real tokens and cost, and an estimate for the full run."""
+    llm.load_env()
+    g = engine.Game(0, "Status quo", "With Starman", engine.SCENARIOS[0])
+    total, calls, tokens = 0.0, 0, collections.Counter()
+    for year in C.YEARS:
+        if not g.alive:
+            break
+        moves = {}
+        for j in C.FIRMS:
+            system, user, schema, max_tokens = agents.prompt(g, j, with_reason=(j == "A"))
+            answer, usage = llm.ask(system, user, schema, model=model, max_tokens=max_tokens)
+            u = usage.model_dump()
+            total += llm.cost(u)
+            calls += 1
+            tokens.update(input=u["input_tokens"], output=u["output_tokens"], cache_read=u.get("cache_read_input_tokens") or 0,
+                          cache_write=u.get("cache_creation_input_tokens") or 0)
+            try:
+                lv, fixes = engine.clamp(agents.from_answer(answer))
+            except (TypeError, KeyError, ValueError):
+                lv, fixes = engine.clamp(agents.fallback(g, j))
+                fixes.append("fallback")
+            moves[j] = lv
+            print(f"{year} {j}: in {u['input_tokens']} (cache read {u.get('cache_read_input_tokens') or 0}), out {u['output_tokens']}"
+                  + (f", corrections {fixes}" if fixes else "") + (f"\n   reason: {answer.get('reason')}" if answer and "reason" in answer else ""))
+        g.last_moves = moves
+        g.step(year, moves)
+    per_call_batch = total / calls / 2                          # batch price is half the normal price
+    print(f"\n{calls} calls: {tokens['input']} tokens in, {tokens['output']} out, {tokens['cache_read']} read from cache, "
+          f"{tokens['cache_write']} written; ${total:.4f}")
+    print(f"Estimate at batch price: main study (28,800 calls) ${per_call_batch * 28800:.2f}; "
+          f"with sensitivity and checks (≈51,000 calls) ${per_call_batch * 51000:.2f}")
+    if not tokens["cache_read"]:
+        print("Note: no cache reads in this test; in batches caching is best-effort, so the estimate assumes none.")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("command", nargs="?", choices=["test"])
     ap.add_argument("--dry-run", action="store_true", help="rule-based agents, no API calls")
     ap.add_argument("--games", type=int, default=C.GAMES_PER_CELL)
     ap.add_argument("--refinance", action="store_true")
+    ap.add_argument("--model", default=C.MODEL)
+    ap.add_argument("--resume", type=Path, help="an earlier AI run's folder")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
-    if not a.dry_run:
-        ap.error("AI agents arrive in step 4; use --dry-run")
-    out = a.out or Path("results") / time.strftime("dryrun-%Y%m%d-%H%M%S")
+    if a.command == "test":
+        return test_command(a.model)
+    mode = "rules" if a.dry_run else "ai"
+    if a.resume:
+        meta = json.loads((a.resume / "metadata.json").read_text())
+        a.games, a.refinance, a.model, out = meta["games_per_cell"], meta["refinance"], meta["model"], a.resume
+    else:
+        out = a.out or Path("results") / time.strftime(("dryrun" if a.dry_run else "ai") + "-%Y%m%d-%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     games = build(a.games, a.refinance)
-    decisions = play(games, "rules")
+    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    meta = {"mode": "dry-run" if a.dry_run else "ai", "model": None if a.dry_run else a.model, "games_per_cell": a.games,
+            "games": len(games), "refinance": a.refinance, "seed": C.SEED, "commit": commit,
+            "money_disguise": C.MONEY_DISGUISE, "settings": {"thinking": "disabled", "max_tokens": [150, 300]}}
+    ai = None
+    if mode == "ai":
+        (out / "metadata.json").write_text(json.dumps(meta, indent=1))   # written first, so --resume can read it
+        (out / "prompt_rules.txt").write_text(agents.RULES)
+        ai = AiRun(out, games, a.model)
+    decisions = play(games, mode, ai)
     write_csv(out / "games.csv", [g.summary() for g in games])
     write_csv(out / "paths.csv", [r for g in games for r in g.paths])
     write_csv(out / "decisions.csv", decisions)
     write_csv(out / "years.csv", [{**_ids(g), **r} for g in games for r in g.log])
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    meta = {"mode": "dry-run", "model": None, "games_per_cell": a.games, "games": len(games), "refinance": a.refinance,
-            "seed": C.SEED, "commit": commit, "seconds": round(time.time() - t0, 1), "api_calls": 0, "cost_usd": 0.0}
+    meta |= {"seconds": round(time.time() - t0, 1), "api_requests": len(decisions) if ai else 0,
+             "tokens": dict(ai.tokens) if ai else {}, "cost_usd": round(ai.spent, 4) if ai else 0.0,
+             "batches": ai.batch_ids if ai else [], "reasoned_games": len(ai.reasoned) if ai else 0}
     (out / "metadata.json").write_text(json.dumps(meta, indent=1))
     report(games)
-    print(f"\n{len(games)} games in {meta['seconds']}s -> {out}")
+    print(f"\n{len(games)} games in {meta['seconds']}s -> {out}" + (f"; ${meta['cost_usd']:.3f}" if ai else ""))
 
 
 if __name__ == "__main__":

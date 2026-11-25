@@ -123,7 +123,8 @@ class Game:
     def _apply(self, j, lv, year):
         """Levers -> money spent and the firm's new quality, software, novelty, brand, channel, cost (assumptions §3–9)."""
         f, sh = self.firms[j], self.shocks
-        rev = f["revenue"]
+        # R&D and marketing are funded company-wide: camera revenue, or the larger budget in the company file
+        rev = max(f["revenue"], C.COMPANIES[j]["finances"].get("spending_budget", 0.0))
         money = {k: lv[k] * rev for k in ("rd", "marketing", "scale", "data")}
         launch_cost = C.LAUNCH_COST * sum(lv["launches"].values())
         cap = max(0.0, (self.cash_available() if j == "A" else f["cash"]) + rev)   # spec §4: cash + expected revenue
@@ -215,6 +216,10 @@ class Game:
     def _finance_A(self, year):
         """Debt due, the Starman close, the parent credit line and the survival rule for A (spec §5, §9)."""
         f = self.firms["A"]
+        for amount, received, due in C.gopro["finances"].get("new_financing", []):   # money actually raised that year
+            if received == year:
+                f["cash"] += amount
+                self.debt.append([amount, due])
         for d in sorted(self.debt, key=lambda d: d[1]):
             if d[1] != year:
                 continue

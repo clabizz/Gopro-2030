@@ -156,3 +156,85 @@ if __name__ == "__main__":   # python3 -m sim.agents: print what each company se
         print(f"===== Company {j}, Year 1 =====\n" + json.dumps(view(g, j), indent=1, ensure_ascii=False))
     g.step(2026, {j: engine.clamp(rule_agent(g, j))[0] for j in C.FIRMS})
     print("===== Company A, Year 2 (with Starman, after the deal closed) =====\n" + json.dumps(view(g, "A"), indent=1, ensure_ascii=False))
+
+
+# ---- The AI agents' prompt and answer (spec §3, §4, §13) ---------------------------------------
+# The fixed part is byte-identical in every request (no years, ids or numbers that vary), so it can be cached.
+RULES = """You run one of three companies that make and sell cameras. Each turn is one year. All three companies decide at the same time and cannot talk to each other. After everyone decides, a market simulation works out what happens, and next year you receive your new situation.
+
+THE MARKET
+- Buyers come in three segments: everyday buyers (price-sensitive, care about brand and finding the camera in shops, and a smartphone is a strong alternative for them), action enthusiasts (care most about new models and technology) and pro creators (care most about quality, little about price).
+- There are two zones. Zone 1 is about a third of demand; Zone 2 is the rest. Your brand strength can differ between zones.
+- A camera sells better when its quality, the newness of its range and its brand are higher, and when its price is lower than the alternatives. Nobody takes the whole market; the more attractive camera takes more of it.
+- A new model makes a range feel new, but that newness fades fast: a model looks old after about two years. Some launches flop. You only sell in a segment where you launched a camera in the last three years.
+- R&D raises quality slowly and with diminishing returns; quality slips back a little every year without it. Part of R&D can go to software, which keeps older models attractive for longer and makes buyers more likely to subscribe.
+- Marketing builds your brand in the zone where you spend it; brand fades slowly.
+- Selling direct saves the shop's margin, but cameras that are not in shops are seen by fewer buyers. You can shift at most 10 points of sales between channels per year.
+- A scale programme lowers the cost of every camera you make over the following years; it pays more the more cameras you sell.
+- Subscribers pay every year and many renew. Their uploaded footage can be licensed to companies that train AI models; a data programme sells more of that archive. What a minute of footage is worth changes over time.
+- The market may grow or shrink, memory chips and import duties change your costs, and governments can restrict who sells where.
+
+YOUR DECISIONS (all spending as a share of last year's revenue)
+- price_change: change to your price in each segment, from -0.20 to +0.20 (0.05 = +5%).
+- launches: new models in each segment this year, whole numbers, at most 3 in total.
+- rd: R&D, from 0.05 to 0.35.
+- rd_software: share of R&D that goes to software, from 0.0 to 1.0.
+- marketing: from 0.02 to 0.25.
+- marketing_zone1: share of marketing spent in Zone 1, from 0.0 to 1.0.
+- scale: scale programme, from 0.0 to 0.15.
+- data: data programme, from 0.0 to 0.15.
+- direct_change: change in the share of sales made direct rather than through shops, from -0.10 to +0.10.
+Values outside these ranges are cut back to the nearest limit. If you plan to spend more than your cash plus expected revenue, every spending line is cut in proportion.
+
+MONEY AND TIME
+Money is in credits (Cr), in millions unless stated otherwise. Years are counted from Year 1. Your company continues after the last year you play; you are judged on your position at the end of the game, including cash and market share.
+
+HOW TO ANSWER
+Reply with the JSON object only, no text before or after it. Decide as the company's leadership would, using your objective, your situation, your rivals' public information and this year's conditions."""
+
+_LEVERS = {"type": "object", "additionalProperties": False}
+_NUM, _INT = {"type": "number"}, {"type": "integer"}
+_SEGS = {k: None for k in C.SEGMENT_KEYS.values()}   # everyday, action, pro
+SCHEMA = {
+    **_LEVERS,
+    "required": ["price_change", "launches", "rd", "rd_software", "marketing", "marketing_zone1", "scale", "data", "direct_change"],
+    "properties": {
+        "price_change": {**_LEVERS, "required": list(_SEGS), "properties": {k: _NUM for k in _SEGS}},
+        "launches": {**_LEVERS, "required": list(_SEGS), "properties": {k: _INT for k in _SEGS}},
+        **{k: _NUM for k in ("rd", "rd_software", "marketing", "marketing_zone1", "scale", "data", "direct_change")},
+    },
+}
+SCHEMA_WITH_REASON = {**SCHEMA, "required": SCHEMA["required"] + ["reason", "other_ideas"],
+                      "properties": {**SCHEMA["properties"], "reason": {"type": "string"}, "other_ideas": {"type": "string"}}}
+REASON_ASK = ("\n\nAlso give `reason`: one or two sentences on why you chose these moves; and `other_ideas`: one sentence on "
+              "anything else you would do if you could, beyond these levers.")
+
+
+def prompt(game, j, with_reason=False):
+    """(system blocks, user text, schema, max_tokens) for firm j's decision this year."""
+    import json
+    system = [{"type": "text", "text": RULES, "cache_control": {"type": "ephemeral"}}]
+    user = json.dumps(view(game, j), ensure_ascii=False, separators=(",", ":"))
+    if with_reason:
+        return system, user + REASON_ASK, SCHEMA_WITH_REASON, 300
+    return system, user, SCHEMA, 150
+
+
+def from_answer(answer):
+    """The agent's JSON -> engine levers (not yet clamped). Raises KeyError/TypeError if malformed."""
+    seg = {v: k for k, v in C.SEGMENT_KEYS.items()}
+    return {"price_change": {seg[k]: float(v) for k, v in answer["price_change"].items()},
+            "launches": {seg[k]: int(v) for k, v in answer["launches"].items()},
+            "rd": float(answer["rd"]), "rd_software": float(answer["rd_software"]),
+            "marketing": float(answer["marketing"]), "marketing_us": float(answer["marketing_zone1"]),
+            "scale": float(answer["scale"]), "data": float(answer["data"]), "direct_change": float(answer["direct_change"])}
+
+
+def fallback(game, j):
+    """spec §4: a failed answer repeats last year's move; in Year 1, last year's spending ratios with no launches or price change."""
+    last = getattr(game, "last_moves", {}).get(j)
+    if last:
+        return last
+    f = game.firms[j]
+    return {**_base(), "rd": f["rd_spend"] / f["revenue"], "marketing": f["mkt_spend"] / f["revenue"],
+            "scale": 0.0, "data": 0.0}

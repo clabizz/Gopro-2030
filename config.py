@@ -32,7 +32,8 @@ TARGET_SHARES_2025 = {"A": 0.18, "B": 0.66, "C": 0.13}  # DATA: Jiqian Q1-Q3 202
 
 # ---- 2. Customer choice ----------------------------------------------------
 REF_PRICE = {"EV": 234, "AE": 449, "PC": 649}           # DATA: launch price bands
-BASE = {"alpha": 2.0, "q": 0.03, "n": 0.02, "b": 0.02, "avail": 1.0}   # PH: calibrated in step 3
+BASE = {"alpha": 2.0, "q": 0.0745, "n": 0.0414, "b": 0.0466, "avail": 1.0}   # C: q, n, b fitted 25 Nov 2026 (sim/calibrate.py);
+                                                                       # alpha fixed at 2.0 (history cannot identify it); avail not fitted
 MULT = {                                                 # SPEC multipliers of BASE
     "EV": {"alpha": 1.5, "q": 0.5, "n": 1.0, "b": 1.5, "avail": 1.5},
     "AE": {"alpha": 1.0, "q": 1.0, "n": 1.5, "b": 1.0, "avail": 1.0},

@@ -156,7 +156,7 @@ Tra una strategia e l'altra cambia solo l'obiettivo dato ad A.
 
 Ognuna si gioca in due versioni, identiche nel 2026 e separate dal 2027 (la fusione chiude a fine 2026):
 
-- **Da sola** (il controfattuale): cassa e debito reali. Fine 2025: 49,7 M$ di cassa, 92,2 M$ di debito tutto a breve; a settembre 2026 la cassa è 33,5 M$ e la società dichiara un dubbio sostanziale sulla continuità aziendale. GoPro parte quasi senza cassa.
+- **Da sola** (il controfattuale): cassa e debito reali. Fine 2025: 49,7 M$ di cassa, 92,2 M$ di debito tutto a breve; a settembre 2026 la cassa è 33,5 M$ e la società dichiara un dubbio sostanziale sulla continuità aziendale. GoPro parte quasi senza cassa. Nel 2026 entrano anche i prestiti reali con cui GoPro è arrivata alla fusione: 20 M$ di note del fondatore (luglio, scadenza 2028) e 20 M$ di obbligazioni convertibili (settembre, scadenza 2027); senza, il motore la fa fallire già nel 2026 in ogni partita, prima che l'accordo possa chiudersi.
 - **Con Starman** (lo scenario di riferimento se la fusione si chiude): debito zero, perché Starman lo rimborsa alla chiusura; **cassa vicina a zero**, perché i 395 M$ dell'acquirente pagano azionisti e creditori e "non sono disponibili per finanziare l'operatività" (10-Q, Q3 2026); accesso al segmento governativo; una **linea di credito della capogruppo** che copre le perdite fino a un tetto. Il tetto è l'ipotesi chiave: 50 M$ di base (provvisorio), 0 e 150 M$ nell'analisi di sensibilità.
 
 Starman non è una quinta strategia: cambia la cassa e il mercato accessibile, non solo l'obiettivo. Fonti: [data-check.md](data-check.md).
@@ -179,6 +179,8 @@ Starman non è una quinta strategia: cambia la cassa e il mercato accessibile, n
 Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il programma o il prompt, si ripete e si annota ogni tentativo.
 
 **Test del programma:** con i pesi fissati e le mosse vere del 2026, il programma deve riprodurre i primi nove mesi del 2026 già pubblicati da GoPro (ricavi −33%, hardware −41%), un periodo mai usato per tarare. Le quote di fine 2025 (18% GoPro, 66% DJI, 13% Insta360) entrano nella taratura come punto d'arrivo.
+**Esito della taratura (25 novembre 2026, `python3 -m sim.calibrate`).** Il primo tentativo non riproduceva la storia per tre motivi di struttura, corretti: (1) DJI e Insta360 finanziano R&S e marketing con un budget aziendale (`spending_budget`), non con i soli ricavi delle camere; (2) nel 2022 l'unico modello di punta di GoPro e DJI conta in tutti e tre i segmenti; (3) nella taratura la dimensione del mercato viene dai dati. Pesi stimati: qualità 0,0745, novità 0,0414, marchio 0,0466; sensibilità al prezzo fissata a 2,0 (tre anni di storia non bastano a stimarla: il fit la portava a zero). Il replay 2023–2025 dà quote 2025 di 21/62/14 contro 18/66/13 e la crescita di Insta360 di ×1,47 e ×1,54 contro ×1,53 e ×1,75. Test 2026 con la crescita del mercato del +10% della specifica, fissata prima di guardare: ricavi GoPro −24% contro −33% (superato), hardware −22% contro −41% (non superato). Il risultato dipende molto dalla crescita 2026, che nessuno pubblica per questo perimetro (+57% IDC: ricavi +5%; 0%: −31%). Il motore è più benevolo con l'hardware di GoPro della realtà: è un limite (§15).
+
 **Test degli agenti:** liberi da fine 2022, 30 volte: GoPro perde la leadership entro il 2025 in più di metà delle partite, e DJI e Insta360 lanciano almeno un modello l'anno a prezzi più bassi di GoPro.
 
 ## 11. Ripetizioni, sensibilità e stabilità
@@ -273,7 +275,7 @@ I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resu
 9. dove il modello è troppo stretto, dalle note libere;
 10. se l'agente A batte la GoPro vera.
 
-**Limiti da dichiarare:** ipotesi, non prove; l'agente di C può sospettare, con fiducia bassa, che A sia GoPro (test di riconoscimento, §3), quindi C potrebbe giocare contro A sapendo qualcosa della sua storia reale; le motivazioni non spiegano davvero le decisioni; gli agenti sono più razionali dei manager reali; il programma semplifica (tre aziende, due zone, tre segmenti); i consumatori non sono agenti.
+**Limiti da dichiarare:** ipotesi, non prove; il motore, tarato sul 2023–2025, sottostima il crollo dell'hardware GoPro nel 2026 (−22% contro −41%), quindi tende a sovrastimare la sopravvivenza di GoPro; l'agente di C può sospettare, con fiducia bassa, che A sia GoPro (test di riconoscimento, §3), quindi C potrebbe giocare contro A sapendo qualcosa della sua storia reale; le motivazioni non spiegano davvero le decisioni; gli agenti sono più razionali dei manager reali; il programma semplifica (tre aziende, due zone, tre segmenti); i consumatori non sono agenti.
 
 ## 16. Decisioni ancora aperte
 

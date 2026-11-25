@@ -13,12 +13,13 @@ revenue = 2200.0              # derived: 66% of 10.1M cameras × ≈ $330 net pr
 profit = 300.0                # estimate
 rd_spend = 330.0              # estimate: 15% of revenue allocated to cameras
 marketing_spend = 220.0       # estimate: 10% of revenue
+spending_budget = 2200.0      # estimate: camera R&D and marketing are funded by the whole group (drones, gimbals)
 fixed_cost = 191.0            # estimate: same overhead ratio as Company A (8.7% of revenue)
 interest_rate = 0.0
 debt = []
 
 [products]
-price = { everyday = 299, action = 369, pro = 549 }   # data: US prices (Osmo Nano, Osmo Action 6 launch, Osmo 360)
+price = { everyday = 299, action = 379, pro = 549 }   # data: US prices (Osmo Nano, Osmo Action 6 launch $379 per DJI, Osmo 360)
 last_launch = { everyday = 2025, action = 2025, pro = 2025 }   # data: Nano Sep 2025, Action 6 18 Nov 2025, Osmo 360 Jul 2025
 novelty = { everyday = 81, action = 92, pro = 75 }    # derived: 100 × 0.5^(years since launch at end 2025)
 cost_index = 0.88             # derived: assumes a 45% gross margin, like Company C (estimate)

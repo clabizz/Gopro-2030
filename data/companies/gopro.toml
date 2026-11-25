@@ -19,6 +19,10 @@ debt = [                      # [amount, year due]
   [14.7, 2027],               # data, approx.: revolver; 30 Sep 2026 balance used, must be repaid by Jan 2027
   [40.25, 2028],              # data: rest of the $49.8M term loan, due 22 Jan 2028
 ]
+new_financing = [             # [amount, year received, year due]: money actually raised during the game
+  [20.0, 2026, 2028],         # data: 2026 Notes from the founder, 9 Jul 2026, due Jul 2028 (10-Q Q3 2026)
+  [20.0, 2026, 2027],         # data: convertible debentures, 8 Sep 2026, due Aug 2027 (10-Q Q3 2026)
+]                             # both repaid by the buyer if the Starman deal closes (merger agreement)
 
 [products]
 price = { everyday = 219, action = 399, pro = 599 }   # data: US list prices (HERO, HERO13 Black, Mission 1)
