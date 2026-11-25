@@ -18,7 +18,7 @@ dash.calc('recap', {inputs: ['games'], title: 'Survival alone and recapitalised'
   description: 'Per strategy: % of the 240 mock games (8 worlds × 30) in which GoPro survives, alone and recapitalised.',
   fn: (games) => d3.rollups(games, (v) => ({
     alone: Math.round(100 * d3.mean(v.filter((r) => r.version === 'Alone'), (r) => +r.survived)),
-    recap: Math.round(100 * d3.mean(v.filter((r) => r.version === 'Recapitalised'), (r) => +r.survived)),
+    recap: Math.round(100 * d3.mean(v.filter((r) => r.version === 'With Starman'), (r) => +r.survived)),
   }), (r) => r.strategy).map(([strategy, o]) => ({strategy, ...o}))});
 
 dash.calc('effects', {inputs: ['games'], title: 'Effect of each uncertainty on survival, GoPro alone',

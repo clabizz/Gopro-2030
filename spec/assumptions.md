@@ -1,7 +1,7 @@
 # GoPro 2030 — model functions and assumptions
 
-Draft for joint review, 17 Nov 2026. No code yet.
-Every number here is a **placeholder** until marked otherwise.
+Draft of 17 Nov 2026, kept for the formulas. **The numbers now live elsewhere** and win over this file:
+company numbers in `data/companies/*.toml`, everything else in `config.py` (calibrated weights since 25 Nov 2026).
 
 **Status codes**
 - **D** = from data (source named)

@@ -1,12 +1,13 @@
 """Local test: wrap a dashboard page in a stand-in `dash` runtime with the CSVs inlined.
-Usage: python3 build_harness.py <page.html> <out.html> <mock_dir>; serve mock/ and open out.html."""
+Usage: python3 visuals/build_harness.py <page.html> <out.html> <csv_dir>; serve visuals/ and open out.html.
+<csv_dir> holds games.csv-style mock_games.csv and mock_paths.csv (visuals/mock_data, or a renamed copy of a run's output)."""
 import json, sys
 from pathlib import Path
 
 page, out = Path(sys.argv[1]), Path(sys.argv[2])
 mock = Path(sys.argv[3])
 csvs = {"games": (mock / "mock_games.csv").read_text(), "paths": (mock / "mock_paths.csv").read_text(),
-        "market": (mock.parent / "data" / "market_shares_jiqian.csv").read_text()}
+        "market": (Path(__file__).resolve().parent.parent / "data" / "market_shares_jiqian.csv").read_text()}
 text = page.read_text()
 for name in ["vs.css", "vs.js"]:  # inline the page's own files, as the dashboard loads them
     f = page.parent / name

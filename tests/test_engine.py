@@ -278,3 +278,23 @@ class RealFinancing(unittest.TestCase):
         g._finance_A(2026)
         self.assertAlmostEqual(g.firms["A"]["cash"], 140.0)
         self.assertEqual(sorted(g.debt), [[20.0, 2027], [20.0, 2028]])
+
+
+class Report(unittest.TestCase):
+    def test_report_from_a_small_run(self):
+        import tempfile
+        from sim import report
+        tmp = Path(tempfile.mkdtemp())
+        run_dir = tmp / "dryrun-test"
+        run_dir.mkdir()
+        games = run.build(2, strategies=("Status quo", "Data first"), worlds={1, 8})
+        decisions = run.play(games, "rules")
+        run.write_csv(run_dir / "games.csv", [g.summary() for g in games])
+        run.write_csv(run_dir / "paths.csv", [r for g in games for r in g.paths])
+        run.write_csv(run_dir / "decisions.csv", decisions)
+        (run_dir / "metadata.json").write_text('{"mode": "dry-run", "games": 16, "games_per_cell": 2}')
+        out = report.main(run_dir, tmp / "reports")
+        text = (out / "report.md").read_text()
+        self.assertIn("## Survival to 2030: GoPro alone", text)
+        self.assertEqual(len(report.read(out / "table_alone.csv")), 2)          # one row per strategy played
+        self.assertTrue((out / "paths.csv").exists())                           # dashboard input copied

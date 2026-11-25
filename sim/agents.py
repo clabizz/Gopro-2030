@@ -206,8 +206,8 @@ SCHEMA = {
 }
 SCHEMA_WITH_REASON = {**SCHEMA, "required": SCHEMA["required"] + ["reason", "other_ideas"],
                       "properties": {**SCHEMA["properties"], "reason": {"type": "string"}, "other_ideas": {"type": "string"}}}
-REASON_ASK = ("\n\nAlso give `reason`: one or two sentences on why you chose these moves; and `other_ideas`: one sentence on "
-              "anything else you would do if you could, beyond these levers.")
+REASON_ASK = ("\n\nAlso give `reason`: why you chose these moves, in at most 30 words; and `other_ideas`: anything else you "
+              "would do if you could, beyond these levers, in at most 15 words.")   # spec §13: the answer must fit 300 tokens
 
 
 def prompt(game, j, with_reason=False):

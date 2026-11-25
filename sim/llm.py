@@ -28,10 +28,12 @@ def ask(system, user, schema, model=C.MODEL, max_tokens=300):
         output_config={"format": {"type": "json_schema", "schema": schema}},
         messages=[{"role": "user", "content": user}],
     )
-    if response.stop_reason == "refusal":                     # Haiku 5.5 has no fallback model: caller decides
+    if response.stop_reason in ("refusal", "max_tokens"):     # refused, or cut off: the caller falls back
         return None, response.usage
-    text = next(b.text for b in response.content if b.type == "text")
-    return json.loads(text), response.usage
+    try:
+        return json.loads(next(b.text for b in response.content if b.type == "text")), response.usage
+    except (StopIteration, ValueError):
+        return None, response.usage
 
 
 def cost(usage, prices=C.PRICE_PER_MTOK):

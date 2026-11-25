@@ -15,7 +15,7 @@ STRATEGIES = {
     "Move upmarket": dict(base=-10, ban=8,  mem=6,  ai_up=3,  ai_down=0,  share=-2.5),
     "Data first":    dict(base=-25, ban=8,  mem=5,  ai_up=40, ai_down=-5, share=-2.0),
 }
-VERSIONS = {"Alone": dict(cash=110, bonus=0), "Recapitalised": dict(cash=160, bonus=8)}
+VERSIONS = {"Alone": dict(cash=110, bonus=0), "With Starman": dict(cash=160, bonus=8)}
 SCENARIOS = [
     dict(ban=b, memory=m, ai=a) for b, m, a in itertools.product(
         ["stays", "lifted 2027"], ["normal from 2027", "stays high"], ["rising", "collapsing"])

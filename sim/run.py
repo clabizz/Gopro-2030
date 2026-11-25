@@ -5,13 +5,17 @@
                                               plus an estimate for the full run
     python3 -m sim.run                        all games with the AI agents, one Message Batch per simulated year
     python3 -m sim.run --resume results/ai-…  continue an AI run from its last completed year, without paying twice
-Options: --games N (per cell, default 30), --refinance (GoPro alone may roll over debt at 15%), --model ID.
+Options: --games N (per cell, default 30), --refinance (GoPro alone may roll over debt at 15%), --model ID,
+  --label NAME (added to the folder name), --strategies "Status quo,Data first", --versions Alone, --worlds 1,8,
+  --set NAME=VALUE (override a config.py number for this run, e.g. CASH_THRESHOLD=12.5; repeatable),
+  --force LEVER=VALUE (pin one of GoPro's levers, e.g. scale=0.15; repeatable). Sensitivity runs: spec §11, README.
 
 Writes results/<run>/games.csv and paths.csv (same columns as mock/), decisions.csv, years.csv, metadata.json,
 and for AI runs batches/<year>.json (every answer, saved as it arrives) and prompt_rules.txt.
 Spending stops before any batch that would push the run past BUDGET_USD (environment or .env, default $10).
 """
 import argparse
+import ast
 import collections
 import csv
 import json
@@ -24,9 +28,24 @@ import config as C
 from sim import agents, engine, llm
 
 
-def build(games_per_cell, refinance=False):
+def build(games_per_cell, refinance=False, strategies=C.STRATEGIES, versions=C.VERSIONS, worlds=None):
     return [engine.Game(k, s, v, sc, refinance)
-            for s in C.STRATEGIES for v in C.VERSIONS for sc in engine.SCENARIOS for k in range(games_per_cell)]
+            for s in strategies for v in versions for sc in engine.SCENARIOS if not worlds or sc["id"] in worlds
+            for k in range(games_per_cell)]
+
+
+def override(assignments):
+    """--set NAME=VALUE: replace a config.py value for this run only. Values are Python literals."""
+    done = {}
+    for a in assignments:
+        name, _, value = a.partition("=")
+        if not hasattr(C, name):
+            raise SystemExit(f"--set: config.py has no {name}")
+        setattr(C, name, ast.literal_eval(value))
+        done[name] = getattr(C, name)
+    if done:
+        engine.recalibrate()                                # starting shares must still match 2025
+    return done
 
 
 def _ids(g):
@@ -104,7 +123,7 @@ def readable(r):
         return False
 
 
-def play(games, mode, ai=None):
+def play(games, mode, ai=None, force=None):
     """Year by year: every live game advances one year before any game moves on (one batch per year for AI agents)."""
     decisions = []
     for year in C.YEARS:
@@ -122,6 +141,8 @@ def play(games, mode, ai=None):
                         raw, note = agents.fallback(g, j), f"fallback: {r['error'] if r else 'no answer'}"
                 else:
                     raw = agents.decide(g, j, mode)
+                if j == "A" and force:                       # sensitivity: pin some of GoPro's levers
+                    raw = {**raw, **force}
                 lv, fixes = engine.clamp(raw)
                 moves[j] = lv
                 row = {**_ids(g), "year": year, "firm": j}
@@ -154,9 +175,11 @@ def report(games):
         surv[g.strategy, g.version].append(g.alive)
         if not g.alive:
             fail_years[g.strategy, g.version].append(g.fail_year)
-    print(f"{'strategy':<15}" + "".join(f"{v:>16}" for v in C.VERSIONS) + "   median fail year alone")
-    for s in C.STRATEGIES:
-        cells = "".join(f"{100 * sum(surv[s, v]) / len(surv[s, v]):>15.0f}%" for v in C.VERSIONS)
+    played = lambda names, i: [n for n in names if any(k[i] == n for k in surv)]   # only what this run included
+    versions = played(C.VERSIONS, 1)
+    print(f"{'strategy':<15}" + "".join(f"{v:>16}" for v in versions) + "   median fail year alone")
+    for s in played(C.STRATEGIES, 0):
+        cells = "".join(f"{100 * sum(surv[s, v]) / len(surv[s, v]):>15.0f}%" for v in versions)
         fy = sorted(fail_years[s, "Alone"])
         print(f"{s:<15}{cells}   {fy[len(fy) // 2] if fy else '-'}")
 
@@ -206,28 +229,46 @@ def main():
     ap.add_argument("--model", default=C.MODEL)
     ap.add_argument("--resume", type=Path, help="an earlier AI run's folder")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--label", default="")
+    ap.add_argument("--strategies", type=lambda s: tuple(s.split(",")), default=C.STRATEGIES)
+    ap.add_argument("--versions", type=lambda s: tuple(s.split(",")), default=C.VERSIONS)
+    ap.add_argument("--worlds", type=lambda s: {int(x) for x in s.split(",")}, default=None)
+    ap.add_argument("--set", action="append", default=[], dest="overrides")
+    ap.add_argument("--force", action="append", default=[])
     a = ap.parse_args()
     if a.command == "test":
         return test_command(a.model)
     mode = "rules" if a.dry_run else "ai"
-    if a.resume:
+    if a.resume:                                            # the same run again: same games, overrides and forced levers
         meta = json.loads((a.resume / "metadata.json").read_text())
         a.games, a.refinance, a.model, out = meta["games_per_cell"], meta["refinance"], meta["model"], a.resume
+        a.strategies, a.versions = tuple(meta["strategies"]), tuple(meta["versions"])
+        a.worlds = set(meta["worlds"]) if meta["worlds"] else None
+        a.overrides = [f"{k}={v!r}" for k, v in meta["overrides"].items()]
+        a.force, a.label = [f"{k}={v!r}" for k, v in meta["forced_levers"].items()], meta["label"]
     else:
-        out = a.out or Path("results") / time.strftime(("dryrun" if a.dry_run else "ai") + "-%Y%m%d-%H%M%S")
+        stamp = time.strftime(("dryrun" if a.dry_run else "ai") + "-%Y%m%d-%H%M%S") + (f"-{a.label}" if a.label else "")
+        out = a.out or Path("results") / stamp
+    for name in a.strategies + a.versions:
+        if name not in C.STRATEGIES + C.VERSIONS:
+            raise SystemExit(f"unknown strategy or version: {name}")
+    overrides = override(a.overrides)
+    force = {k: ast.literal_eval(v) for k, _, v in (f.partition("=") for f in a.force)}
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    games = build(a.games, a.refinance)
+    games = build(a.games, a.refinance, a.strategies, a.versions, a.worlds)
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     meta = {"mode": "dry-run" if a.dry_run else "ai", "model": None if a.dry_run else a.model, "games_per_cell": a.games,
             "games": len(games), "refinance": a.refinance, "seed": C.SEED, "commit": commit,
-            "money_disguise": C.MONEY_DISGUISE, "settings": {"thinking": "disabled", "max_tokens": [150, 300]}}
+            "money_disguise": C.MONEY_DISGUISE, "settings": {"thinking": "disabled", "max_tokens": [150, 300]},
+            "label": a.label, "strategies": list(a.strategies), "versions": list(a.versions),
+            "worlds": sorted(a.worlds) if a.worlds else None, "overrides": overrides, "forced_levers": force}
     ai = None
     if mode == "ai":
         (out / "metadata.json").write_text(json.dumps(meta, indent=1))   # written first, so --resume can read it
         (out / "prompt_rules.txt").write_text(agents.RULES)
         ai = AiRun(out, games, a.model)
-    decisions = play(games, mode, ai)
+    decisions = play(games, mode, ai, force)
     write_csv(out / "games.csv", [g.summary() for g in games])
     write_csv(out / "paths.csv", [r for g in games for r in g.paths])
     write_csv(out / "decisions.csv", decisions)

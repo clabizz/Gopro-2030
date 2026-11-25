@@ -28,7 +28,13 @@ def new_firm(j):
             "units": prod["units_last_year"], "subs": cust["subscribers"], "archive": cust["archive_hours"]}
 
 
-XI, PHONE_V0, PHONE_GAIN = demand.calibrate({j: new_firm(j) for j in C.FIRMS})
+def recalibrate():
+    """Firm constants and the phone's level from the end-2025 files and current config (rerun after config overrides)."""
+    global XI, PHONE_V0, PHONE_GAIN
+    XI, PHONE_V0, PHONE_GAIN = demand.calibrate({j: new_firm(j) for j in C.FIRMS})
+
+
+recalibrate()
 
 
 def draw_shocks(k):

@@ -41,7 +41,7 @@
     <label>GoPro version
       <select class="dash-select" id="ctl-version" aria-label="GoPro version">
         <option value="Alone">GoPro alone</option>
-        <option value="Recapitalised">Recapitalised (Starman)</option>
+        <option value="With Starman">With Starman (Starman)</option>
       </select></label>
     <label>World shown in the charts
       <select class="dash-select" id="ctl-scenario" aria-label="World shown in the charts">
@@ -185,7 +185,7 @@ dash.calc('recap', {
   fn: (games) => {
     return d3.rollups(games, (v) => {
       const alone = Math.round(100 * d3.mean(v.filter((r) => r.version === 'Alone'), (r) => +r.survived));
-      const recap = Math.round(100 * d3.mean(v.filter((r) => r.version === 'Recapitalised'), (r) => +r.survived));
+      const recap = Math.round(100 * d3.mean(v.filter((r) => r.version === 'With Starman'), (r) => +r.survived));
       return {alone, recap, gain: recap - alone};
     }, (r) => r.strategy).map(([strategy, o]) => ({strategy, ...o}));
   },

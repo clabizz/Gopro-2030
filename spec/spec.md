@@ -241,15 +241,16 @@ Circa 51.000 chiamate in tutto (28.800 esperimenti, circa 18.000 sensibilità, i
 ## 14. Struttura del progetto
 
 ```
-spec/        spec.md (questo), assumptions.md (formule e ipotesi)
-config.py    modello predefinito, prezzi batch di Haiku 5.5, budget; parametri, segmenti, scenari, strategie
-prompts/     un solo modello di prompt (parte fissa + parte variabile); domanda del test di riconoscimento
-data/        fonti grezze con nota; stato iniziale filtrato e mascherato
-sim/         engine.py (regole), demand.py (3 segmenti), agents.py (unico punto di chiamata all'AI, batch, agenti finti per --dry-run), run.py (fasi, test, --resume)
-analysis/    tabelle, margini di errore, CSV per i grafici
-tests/       quote che sommano a 1, determinismo, limiti, conti di cassa
-results/     una cartella per corsa (fuori da git): risultati di ogni batch, decisioni, anni, partite, metadata.json
-mock/        dati finti e prototipi dei grafici
+spec/             spec.md (questo), assumptions.md (formule), data-check.md
+data/companies/   gopro.toml, dji.toml, insta360.toml: i numeri e le note riservate di ogni azienda
+data/             real_moves.toml (mosse reali 2023–2026), sources.md (fonti), quote di mercato
+config.py         tutti gli altri numeri: mercato, segmenti, scenari, regole di sopravvivenza, pesi tarati, modello, prezzi, budget
+sim/              engine.py e demand.py (regole), agents.py (vista, prompt, agenti a regole), llm.py (unico punto di chiamata
+                  all'AI), run.py (dry run, test, batch, --resume, opzioni di sensibilità), calibrate.py, recognition.py, report.py
+tests/            quote che sommano a 1, determinismo, limiti, sopravvivenza, chi vede cosa, percorso AI con API finta
+visuals/          dashboard, spiegazione animata, vista di gioco; i dati finti in visuals/mock_data/
+reports/          un rapporto per ogni corsa da tenere: tabelle, report.md, games.csv e paths.csv per i grafici (in git)
+results/          le corse grezze: decisioni, risposte dei batch, anni, metadata.json (fuori da git)
 ```
 
 I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resume` o una nuova analisi non pagano due volte. `metadata.json` registra modello, impostazioni, commit, impronta dei prompt, semi, token (entrata, uscita, cache) e costo cumulato. La chiave API arriva solo da `ANTHROPIC_API_KEY`.
