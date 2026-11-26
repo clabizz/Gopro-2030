@@ -159,7 +159,7 @@ K[t+1] = max(K_min, K[t] · (1 − kK · ln(1 + Scale$/cK) · (units_j / units_r
 
 ```
 Net price per unit = P · (r·(1 − m_retail) + (1 − r)) − (1 − r)·c_direct
-Subs[t+1] = ρ·Subs[t] + Σ_s attach_s·units[j,s]·(1 + κ·SW/100)
+Subs[t+1] = ρ·Subs[t] + Σ_s attach_s·units[j,s]·rate_j·(1 + κ·SW/100)
 SubRevenue = Subs · price_sub · (1 − service_cost)
 ```
 
@@ -170,6 +170,7 @@ SubRevenue = Subs · price_sub · (1 − service_cost)
 | ρ, renewal | 68% (Q4 2025) | D — 10-K FY2025 |
 | price_sub | ≈ $47/yr (subscription revenue ÷ subscribers) | D — 10-Q Q3 2026 |
 | attach_s (EV / AE / PC) | 10% / 25% / 40% | A |
+| rate_j, firm's subscription rate (company file) | A 1.44 (35% of cameras, as in 2025), B 0 (no subscription business), C 1 | D / A |
 | κ, software effect on attach | up to +30% | A |
 | service_cost | 25% of sub revenue | A |
 | Subs at start | A from 10-K; B ~0; C small | D / A |

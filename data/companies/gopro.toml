@@ -43,6 +43,8 @@ tariff_zone1 = 0.0            # data: Zone 1 cameras made outside China (CFO; Th
 [customers]
 subscribers = 2.36            # data: millions, end 2025 (10-K)
 subscribers_public = true     # data: announced publicly, so rivals see it
+subscription_rate = 1.44      # derived: × config.SUB_ATTACH, so its 2025 cameras bring the 0.63M new subscribers of the 10-K
+                              # (2.36M end 2025 − 68% of 2.54M end 2024), 35% of cameras sold; the plain rates gave 24%
 archive_hours = 4.7           # estimate: 2.36M subscribers × 2 hours × ~5 years × 20% consent
 
 # ---- What only this company's executives know (the briefing, spec §3) --------------------------

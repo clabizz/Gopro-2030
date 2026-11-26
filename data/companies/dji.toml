@@ -35,6 +35,7 @@ tariff_zone1 = 0.075          # data, approx.: IEEPA tariffs struck down Feb 202
 
 [customers]
 subscribers = 0.0             # data: no subscription business in this market
+subscription_rate = 0.0       # data: so its buyers never subscribe (decided 27 Nov 2026; before, it gained 8M by 2030 for free)
 archive_hours = 0.0
 
 [history]

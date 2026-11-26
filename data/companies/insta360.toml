@@ -35,6 +35,7 @@ tariff_zone1 = 0.075          # data, approx.: as Company B (made in China)
 
 [customers]
 subscribers = 0.2             # estimate: cloud subscription exists, size not published
+subscription_rate = 1.0       # spec: config.SUB_ATTACH as it is, not checked against data
 archive_hours = 0.24          # estimate: same rule as Company A
 
 [history]

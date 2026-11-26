@@ -30,9 +30,59 @@ def new_firm(j, calibrated=True):
         (copy.deepcopy(C.CALIBRATED["start"][j]) if calibrated and "start" in C.CALIBRATED else {})
 
 
+def net_share(retail):
+    """Share of the list price a firm keeps: shops take their margin, direct sales cost a little."""
+    return retail * (1 - C.RETAIL_MARGIN) + (1 - retail) * (1 - C.DIRECT_COST)
+
+
+def revenue_factors():
+    """Accessories and bundles: what each firm earns per camera beyond list price, so that its 2025 cameras, split as in
+    the segment table, earn its company file's hardware revenue (GoPro: 10-K, $545M). Applied to revenue and unit
+    cost alike, so margins stay those of the cameras. GoPro ≈ 1.2 (lists alone gave $456M)."""
+    out = {}
+    for j in C.FIRMS:
+        f = new_firm(j, calibrated=False)
+        listed = sum(C.SEGMENT_SHARE[s] * C.TARGET_SEGMENT_SHARES_2025[s][j] * C.CAMERA_UNITS_2025 * f["price"][s] for s in C.SEGMENTS)
+        out[j] = (C.COMPANIES[j]["finances"]["revenue"] - f["subs"] * C.SUB_PRICE) / (listed * net_share(f["retail"]))
+    return out
+
+
+def efficiencies(m):
+    """Between the balanced start (steady_efficiencies, m = 0) and the files' efficiencies (m = 1)."""
+    s, f = steady_efficiencies(), file_efficiencies()
+    mix = lambda a, b: a ** (1 - m) * b ** m
+    return {j: {"q": mix(s[j]["q"], f[j]["q"]), "sw": mix(s[j]["sw"], f[j]["sw"]),
+                "brand": {z: mix(s[j]["brand"][z], f[j]["brand"][z]) for z in C.ZONES}} for j in C.FIRMS}
+
+
+def steady_efficiencies():
+    """How much quality, software and brand each firm's money buys, set so that its 2025 spending holds its starting
+    level (decided 26 Nov 2026): if nobody changes anything, nobody drifts, and every change in a game comes from the
+    decisions and the scenario. Marketing is split by the size of the zones. {firm: {"q": x, "sw": x, "brand": {zone: x}}}"""
+    out = {}
+    for j in C.FIRMS:
+        f, fin = new_firm(j), C.COMPANIES[j]["finances"]
+        rd_hw, rd_sw = fin["rd_spend"] * (1 - C.RD_SOFTWARE_2025), fin["rd_spend"] * C.RD_SOFTWARE_2025
+        out[j] = {"q": f["q"] * C.Q_DECAY / (C.Q_GAIN * math.log1p(rd_hw / C.Q_SCALE)),
+                  "sw": f["sw"] * C.SW_DECAY / (C.SW_GAIN * math.log1p(rd_sw / C.SW_SCALE)), "brand": {}}
+        for z in C.ZONES:
+            share = C.US_SHARE if z == "US" else 1 - C.US_SHARE
+            spend = fin["marketing_spend"] * share
+            out[j]["brand"][z] = f["brand"][z] * C.BRAND_DECAY / (C.BRAND_GAIN * math.log1p(spend / (C.BRAND_SCALE * C.CAMERA_UNITS_2025 * share)))
+    return out
+
+
+def file_efficiencies():
+    """The company files' R&D efficiency and plain gains: what the calibration replay of 2023-2025 uses."""
+    return {j: {"q": C.COMPANIES[j]["position"]["rd_efficiency"], "sw": 1.0, "brand": {z: 1.0 for z in C.ZONES}} for j in C.FIRMS}
+
+
 def recalibrate():
-    """Firm constants and the phone's level from the end-2025 files and current config (rerun after config overrides)."""
-    global XI, PHONE_V0, PHONE_GAIN
+    """Firm constants, the phone's level, revenue per camera and spending efficiencies from the end-2025 files and
+    current config (rerun after config overrides)."""
+    global XI, PHONE_V0, PHONE_GAIN, REVENUE_FACTOR, EFF
+    REVENUE_FACTOR = revenue_factors()
+    EFF = {y: efficiencies(C.MOMENTUM * C.MOMENTUM_FADE ** (y - 2026)) for y in C.YEARS}   # {year: {firm: ...}}
     XI, PHONE_V0, PHONE_GAIN = demand.calibrate({j: new_firm(j) for j in C.FIRMS}, segment_shares=C.TARGET_SEGMENT_SHARES_2025,
                                                  zone1_shares=C.TARGET_ZONE1_SHARES_2025)
 
@@ -148,8 +198,8 @@ class Game:
         for s in C.SEGMENTS:
             f["price"][s] *= 1 + lv["price_change"][s]
         rd_hw, rd_sw = money["rd"] * (1 - lv["rd_software"]), money["rd"] * lv["rd_software"]
-        f["q"] = f["q"] * (1 - C.Q_DECAY) + C.COMPANIES[j]["position"]["rd_efficiency"] * C.Q_GAIN * math.log1p(rd_hw / C.Q_SCALE) * (1 + sh["rd"][j, year])
-        f["sw"] = f["sw"] * (1 - C.SW_DECAY) + C.SW_GAIN * math.log1p(rd_sw / C.SW_SCALE)
+        f["q"] = f["q"] * (1 - C.Q_DECAY) + EFF[year][j]["q"] * C.Q_GAIN * math.log1p(rd_hw / C.Q_SCALE) * (1 + sh["rd"][j, year])
+        f["sw"] = f["sw"] * (1 - C.SW_DECAY) + EFF[year][j]["sw"] * C.SW_GAIN * math.log1p(rd_sw / C.SW_SCALE)
         decay = C.NOVELTY_DECAY * (1 - C.SW_SLOWS_DECAY * min(f["sw"], 100) / 100)
         for s in C.SEGMENTS:
             hits = [0.0 if u < C.FLOP_PROB else math.exp(C.LAUNCH_SD * z - C.LAUNCH_SD ** 2 / 2)
@@ -163,7 +213,7 @@ class Game:
         zone_buyers = {z: C.CAMERA_UNITS_2025 * self.market * (C.US_SHARE if z == "US" else 1 - C.US_SHARE) for z in C.ZONES}
         mkt = {"US": money["marketing"] * lv["marketing_us"], "ROW": money["marketing"] * (1 - lv["marketing_us"])}
         for z in C.ZONES:
-            f["brand"][z] = f["brand"][z] * (1 - C.BRAND_DECAY) + C.BRAND_GAIN * math.log1p(mkt[z] / (C.BRAND_SCALE * zone_buyers[z]))
+            f["brand"][z] = f["brand"][z] * (1 - C.BRAND_DECAY) + EFF[year][j]["brand"][z] * C.BRAND_GAIN * math.log1p(mkt[z] / (C.BRAND_SCALE * zone_buyers[z]))
         f["retail"] = min(1.0, max(0.0, f["retail"] - lv["direct_change"]))
         drop = C.SCALE_GAIN * math.log1p(money["scale"] / C.SCALE_SCALE) * (f["units"] / C.UNITS_REF) ** C.SCALE_EXP
         f["cost"] = max(C.COST_FLOOR, f["cost"] * (1 - drop))
@@ -195,10 +245,11 @@ class Game:
         hw = cogs = 0.0
         for (s, z), u in units.items():
             p = f["price"][s]
-            hw += u * p * (r * (1 - C.RETAIL_MARGIN) + (1 - r) * (1 - C.DIRECT_COST))
+            hw += u * p * net_share(r) * REVENUE_FACTOR[j]
             tariff = C.COMPANIES[j]["position"]["tariff_zone1"] if z == "US" else 0.0
-            cogs += u * C.BASE_COST[s] * f["cost"] * (1 + mem * C.MEMORY_SHARE_OF_COST) * (1 + tariff)
-        new_subs = sum(C.SUB_ATTACH[s] * u for (s, _z), u in units.items()) * (1 + C.SUB_SW_BOOST * min(f["sw"], 100) / 100)
+            cogs += u * C.BASE_COST[s] * f["cost"] * (1 + mem * C.MEMORY_SHARE_OF_COST) * (1 + tariff) * REVENUE_FACTOR[j]
+        new_subs = (sum(C.SUB_ATTACH[s] * u for (s, _z), u in units.items()) * C.COMPANIES[j]["customers"]["subscription_rate"]
+                    * (1 + C.SUB_SW_BOOST * min(f["sw"], 100) / 100))
         f["subs"] = C.SUB_RENEWAL * f["subs"] + new_subs
         subs = f["subs"] * C.SUB_PRICE * (1 - C.SUB_SERVICE_COST)
         sold = f["archive"] * (1 - math.exp(-money["data"] / C.DATA_SPEND_SCALE))

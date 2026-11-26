@@ -44,9 +44,9 @@ START_2022 = {   # end-2022 state where it differs from the end-2025 files. A's 
           "last_launch": {"EV": 2021, "AE": 2022, "PC": 2022}, "novelty": {"EV": 29, "AE": 59, "PC": 81}},
 }
 SHARES_2022 = {"A": 0.84, "B": 0.06, "C": 0.07}                        # Jiqian (A); estimates (B, C)
-WEIGHTS = ("q", "n", "b")              # alpha stays at its prior (config.BASE): three years of history cannot identify it
+WEIGHTS = ("q", "b")                   # alpha and n stay at config.BASE: three years of history cannot identify them
 FIT = WEIGHTS + ("strength_B", "strength_C")   # strength: B's and C's 2022 quality and brand as a share of their 2025 level
-GRID = {"q": (0.01, 0.03, 0.05), "n": (0.01, 0.02, 0.04), "b": (0.01, 0.02, 0.04),
+GRID = {"q": (0.01, 0.03, 0.05), "b": (0.01, 0.02, 0.04),
         "strength_B": (0.4, 0.6, 0.8, 1.0), "strength_C": (0.4, 0.6, 0.8, 1.0)}
 BOUNDS = {"strength_B": (0.1, 1.5), "strength_C": (0.1, 1.5)}
 
@@ -113,6 +113,7 @@ def replay_history(w):
             f["brand"] = {z: v * m for z, v in f["brand"].items()}
         firms[j] = f
     set_demand(firms, 2022, target_shares=SHARES_2022)
+    engine.EFF = dict.fromkeys((2023, 2024, 2025), engine.file_efficiencies())   # history runs on the files' efficiencies
     growth = {y: MARKET[y] / MARKET[y - 1] - 1 for y in (2023, 2024, 2025)}
     g = quiet_game(2022, firms, MARKET[2022], growth)
     budgets = {j: C.COMPANIES[j]["finances"].get("spending_budget") for j in C.FIRMS}
@@ -160,12 +161,16 @@ def test_2026(w, start):
     """Weights frozen; start from the end-2025 files and the replay's end state; real 2026 moves; GoPro's change."""
     C.BASE.update({k: w[k] for k in WEIGHTS})
     firms = {j: engine.new_firm(j, calibrated=False) | copy.deepcopy(start[j]) for j in C.FIRMS}
+    C.CALIBRATED = dict(C.CALIBRATED, start=start)                   # the game's own efficiencies, from this start
+    engine.EFF = {2026: engine.efficiencies(C.MOMENTUM)}
     set_demand(firms, 2025, segment_shares=C.TARGET_SEGMENT_SHARES_2025, zone1_shares=C.TARGET_ZONE1_SHARES_2025)
     g = quiet_game(2025, firms, MARKET[2025], {2026: GROWTH_2026})
     g.step(2026, {j: levers(j, 2026) for j in C.FIRMS})
     a = next(r for r in g.log if r["firm"] == "A")
-    return {"revenue_change": a["revenue"] / C.gopro["finances"]["revenue"] - 1,
-            "hardware_change": a["hardware"] / 545.3 - 1}                                # 545.3: hardware 2025, 10-K
+    hardware_2025 = C.gopro["finances"]["revenue"] - C.gopro["customers"]["subscribers"] * C.SUB_PRICE   # $545M, 10-K
+    revenue_2025 = hardware_2025 + C.gopro["customers"]["subscribers"] * C.SUB_PRICE * (1 - C.SUB_SERVICE_COST)
+    return {"revenue_change": a["revenue"] / revenue_2025 - 1,      # against the engine's own 2025: it counts subscriptions
+            "hardware_change": a["hardware"] / hardware_2025 - 1}   # net of their service cost
 
 
 def main():

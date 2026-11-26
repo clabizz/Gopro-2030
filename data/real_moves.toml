@@ -6,7 +6,8 @@
 # Tags:  data = from a filing or press release · derived = computed from data · memory = from my own knowledge,
 #        not checked against a source this session · estimate = no source.
 # Conventions:
-#   launches      new models that year, per segment (everyday / action / pro)
+#   launches      new models that year, per segment (everyday / action / pro). Calendar rule (26 Nov 2026): a model
+#                 on sale from October counts for the next year, when it does most of its selling
 #   price_change  list price of the new model vs the one it replaces, in that segment
 #   rd, marketing share of THAT year's revenue, as companies report it (the calibration code converts to the
 #                 engine's "share of last year's revenue")
@@ -38,14 +39,14 @@ marketing = 0.20                          # data: $160.6M / $801.5M (10-K)
 direct_change = -0.05                     # data: GoPro.com 30% -> 25% (10-K)
 
 [gopro.2025]
-launches = { everyday = 1, pro = 1 }      # data: LIT HERO ($269.99, on sale 21 Oct 2025; TechRadar) and MAX2 ($499.99, 360°: pro segment, Sep 2025)
+launches = { pro = 1 }                    # data: MAX2 ($499.99, 360°: pro segment, Sep 2025); LIT HERO (on sale 21 Oct) counts for 2026
 price_change = { everyday = 0.08, action = 0.08, pro = -0.17 }   # data: average selling price +8.2% (10-K), tariff-driven; MAX2 $499 vs $599
 rd = 0.195                                # data: $126.8M / $651.5M (10-K); R&D cut 32%
 marketing = 0.155                         # data: $100.8M / $651.5M (10-K); marketing cut 37%
 direct_change = 0.01                      # data: GoPro.com 25% -> 26% (10-K)
 
 [gopro.2026]                              # the test year
-launches = { pro = 1 }                    # data: Mission 1 series, on sale 28 May 2026; Mission 1 Pro ILS later in 2026
+launches = { everyday = 1, pro = 1 }      # data: LIT HERO ($269.99, on sale 21 Oct 2025; calendar rule); Mission 1 series, 28 May 2026
 price_change = { pro = 0.20 }             # data: Mission 1 enters at $599 vs MAX2 $499; HERO line: not checked
 rd = 0.275                                # data: $82.5M / $300.2M, nine months 2026 (10-Q Q3 2026; read via a summary, revenue cross-checks)
 marketing = 0.245                         # data: $73.5M / $300.2M, nine months 2026 (same source)
@@ -68,13 +69,14 @@ marketing = 0.10                          # estimate
 
 [dji.2025]
 spending_budget = 2200.0                  # estimate
-launches = { everyday = 1, action = 1, pro = 1 }   # data: Osmo Nano (Sep), Osmo Action 6 (18 Nov, $379, DJI), Osmo 360 (Jul)
-price_change = { action = 0.09 }          # data: $379 vs $349
+launches = { everyday = 1, pro = 1 }      # data: Osmo Nano (Sep), Osmo 360 (Jul); Osmo Action 6 (18 Nov) counts for 2026
+price_change = {}
 rd = 0.15                                 # estimate
 marketing = 0.10                          # estimate
 
 [dji.2026]
-launches = {}                             # data: Action 7 and Nano 2 only leaked by Aug 2026; nothing confirmed before Sep
+launches = { action = 1 }                 # data: Osmo Action 6 (18 Nov 2025, $379; calendar rule); Action 7 and Nano 2 only leaked by Aug 2026
+price_change = { action = 0.09 }          # data: $379 vs $349
 rd = 0.15                                 # estimate
 marketing = 0.10                          # estimate
 # From Dec 2025 new DJI models cannot be sold in the US (covered-list decision): the engine's ban handles this.
@@ -82,23 +84,23 @@ marketing = 0.10                          # estimate
 # ---- Insta360 ---------------------------------------------------------------------------------------------
 [insta360.2023]
 spending_budget = 283.0                   # data: company revenue 2022 ¥2.04B (memory) at ¥7.2/$; funds this year
-launches = { everyday = 1, action = 1 }   # memory: GO 3 (Jun 2023), Ace Pro (Nov 2023)
+launches = { everyday = 1 }               # memory: GO 3 (Jun 2023); Ace Pro (Nov 2023) counts for 2024
 price_change = {}                         # first models in their line: no comparison
 rd = 0.14                                 # estimate: ≈ same ratio as 2024
 marketing = 0.15                          # estimate
 
 [insta360.2024]
 spending_budget = 506.0                   # data: company revenue 2023 ¥3.64B at ¥7.2/$
-launches = { everyday = 1, action = 1, pro = 1 }   # data: Ace Pro 2 (22 Oct 2024); memory: X4 (Apr 2024), GO 3S (Jun 2024)
-price_change = { action = -0.11, pro = 0.11 }      # memory: Ace Pro 2 $399 vs Ace Pro $449; X4 $499 vs X3 $449
+launches = { everyday = 1, action = 1, pro = 1 }   # memory: Ace Pro (Nov 2023, calendar rule), X4 (Apr 2024), GO 3S (Jun 2024)
+price_change = { pro = 0.11 }             # memory: X4 $499 vs X3 $449; Ace Pro is the first of its line
 rd = 0.14                                 # data: ¥777M ≈ 14% of revenue
 marketing = 0.15                          # estimate
 direct_change = 0.0
 
 [insta360.2025]
 spending_budget = 774.0                   # data: company revenue 2024 ¥5.57B at ¥7.2/$
-launches = { everyday = 1, pro = 1 }      # data: X5 (Apr 2025, $549.99), GO Ultra (21 Aug 2025, $449.99)
-price_change = { everyday = 0.12, pro = 0.10 }     # data/memory: GO Ultra $449.99 vs GO 3S $399; X5 $549.99 vs X4 $499
+launches = { everyday = 1, action = 1, pro = 1 }   # data: X5 (Apr 2025, $549.99), GO Ultra (21 Aug 2025, $449.99), Ace Pro 2 (22 Oct 2024, calendar rule)
+price_change = { everyday = 0.12, action = -0.11, pro = 0.10 }   # data/memory: GO Ultra $449.99 vs GO 3S $399; Ace Pro 2 $399 vs $449; X5 vs X4
 rd = 0.157                                # data: 15.7% of revenue
 marketing = 0.172                         # data: sales expenses 17.2% of revenue
 direct_change = 0.0

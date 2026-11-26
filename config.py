@@ -51,9 +51,20 @@ PHONE_GAIN_PER_YEAR = {"EV": 0.010, "AE": 0.005, "PC": 0.0}  # SPEC: share point
 
 # ---- 3-7. How firms change ---------------------------------------------------
 Q_DECAY, Q_GAIN, Q_SCALE = 0.10, 6.0, 40.0     # PH: max R&D ≈ +10 points a year
+MOMENTUM = 0.6                                 # FIT 26 Nov 2026: how much of the 2023-25 catch-up keeps going. 0: each firm's
+                                               # 2025 spending just holds its quality, software and brand; 1: the files'
+                                               # efficiencies (DJI and Insta360 keep climbing fast). 0.6 reproduces GoPro's
+                                               # 2026 nine months (hardware -40% vs -41%, revenue -38% vs -33%), so 2026 is
+                                               # no longer an out-of-sample test
+MOMENTUM_FADE = 0.5                            # SPEC 26 Nov 2026: momentum halves each year after 2026 (0.6, 0.3, 0.15...), so
+                                               # the 2023-25 catch-up fades instead of deciding 2030 before anyone moves
+RD_SOFTWARE_2025 = 0.30                        # PH: share of 2025 R&D on software, all firms (as in the calibration replay)
 RD_SHOCK_SD = 0.25                             # SPEC
 SW_DECAY, SW_GAIN, SW_SCALE = 0.15, 8.0, 15.0  # PH
 NOVELTY_DECAY, NOVELTY_PER_LAUNCH = 0.50, 30.0 # SPEC decay; PH gain
+BASE["n"] = __import__("math").log(2) * NEST_LAMBDA / (MULT["AE"]["n"] * NOVELTY_PER_LAUNCH)   # SPEC 26 Nov 2026, not fitted:
+                                               # one successful launch doubles a firm's odds among action buyers (×1.6
+                                               # everyday, ×1.3 pro); estimated from history it came out at ×6–×36
 SW_SLOWS_DECAY = 0.30                          # SPEC: up to −30% decay at SW = 100
 FLOP_PROB, LAUNCH_SD = 0.20, 0.30              # SPEC
 LAUNCH_COST = 15.0                             # PH: $M per launch

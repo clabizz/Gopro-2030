@@ -37,6 +37,22 @@ class Demand(unittest.TestCase):
             mine = {k: v for k, v in units.items() if k[0] == j}
             self.assertAlmostEqual(sum(v for k, v in mine.items() if k[2] == "US") / sum(mine.values()), t1, places=3)
 
+    def test_subscriptions_follow_each_firms_rate(self):
+        g = engine.Game(0, "Status quo", "With Starman", engine.SCENARIOS[0])
+        g.step(2026, {j: agents._base() for j in C.FIRMS})
+        self.assertEqual(g.firms["B"]["subs"], 0.0)                         # no subscription business
+        f = engine.new_firm("A")                                            # GoPro's 2025 cameras bring the 10-K's 0.63M
+        mix = {s: C.SEGMENT_SHARE[s] * C.TARGET_SEGMENT_SHARES_2025[s]["A"] * C.CAMERA_UNITS_2025 for s in C.SEGMENTS}
+        new = sum(C.SUB_ATTACH[s] * u for s, u in mix.items()) * C.gopro["customers"]["subscription_rate"] * (1 + C.SUB_SW_BOOST * min(f["sw"], 100) / 100)
+        self.assertAlmostEqual(new, 2.36 - C.SUB_RENEWAL * 2.36 / 0.93, delta=0.01)
+
+    def test_momentum_fades_towards_the_balanced_start(self):
+        steady = engine.steady_efficiencies()
+        self.assertEqual(engine.EFF[2026], engine.efficiencies(C.MOMENTUM))   # 2026 keeps the fitted value
+        for j in C.FIRMS:
+            gaps = [abs(engine.EFF[y][j]["q"] - steady[j]["q"]) for y in C.YEARS]
+            self.assertTrue(all(a > b for a, b in zip(gaps, gaps[1:])), j)   # closer to balanced every year
+
 
 class Levers(unittest.TestCase):
     def test_out_of_range_is_clamped_and_logged(self):
