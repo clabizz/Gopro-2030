@@ -38,15 +38,15 @@ marketing = 0.20                          # data: $160.6M / $801.5M (10-K)
 direct_change = -0.05                     # data: GoPro.com 30% -> 25% (10-K)
 
 [gopro.2025]
-launches = { everyday = 1, action = 1 }   # memory: LIT HERO (everyday) and MAX2 ($499.99, action), Sep 2025
-price_change = { everyday = 0.08, action = 0.08 }   # data: average selling price +8.2% (10-K), tariff-driven
+launches = { everyday = 1, pro = 1 }      # data: LIT HERO ($269.99, on sale 21 Oct 2025; TechRadar) and MAX2 ($499.99, 360°: pro segment, Sep 2025)
+price_change = { everyday = 0.08, action = 0.08, pro = -0.17 }   # data: average selling price +8.2% (10-K), tariff-driven; MAX2 $499 vs $599
 rd = 0.195                                # data: $126.8M / $651.5M (10-K); R&D cut 32%
 marketing = 0.155                         # data: $100.8M / $651.5M (10-K); marketing cut 37%
 direct_change = 0.01                      # data: GoPro.com 25% -> 26% (10-K)
 
 [gopro.2026]                              # the test year
 launches = { pro = 1 }                    # data: Mission 1 series, on sale 28 May 2026; Mission 1 Pro ILS later in 2026
-price_change = {}                         # Mission 1 enters at $599 (data); HERO line: not checked
+price_change = { pro = 0.20 }             # data: Mission 1 enters at $599 vs MAX2 $499; HERO line: not checked
 rd = 0.275                                # data: $82.5M / $300.2M, nine months 2026 (10-Q Q3 2026; read via a summary, revenue cross-checks)
 marketing = 0.245                         # data: $73.5M / $300.2M, nine months 2026 (same source)
 direct_change = 0.0                       # estimate

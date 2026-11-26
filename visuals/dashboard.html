@@ -87,12 +87,12 @@
   <div class="gp-grid2">
     <section class="gp-card" id="share-chart">
       <h2>GoPro market share, median of 30 games</h2>
-      <p class="gp-note">In the world and version picked above. A failed game counts as 0 share from the year it fails.</p>
+      <p class="gp-note">In the world and version picked above. A game where GoPro runs out of funds counts as 0 share from that year.</p>
       <div class="gp-chart" data-draw="lines" data-source="shareLines">—</div>
     </section>
     <section class="gp-card" id="paths-chart">
       <h2>30 games, one line each: GoPro cash ($M)</h2>
-      <p class="gp-note">Red lines cross the failure threshold (dashed) and the game ends there.</p>
+      <p class="gp-note">Red lines cross the cash threshold (dashed) and the game ends there.</p>
       <div class="gp-chart" data-draw="paths" data-source="paths">—</div>
     </section>
   </div>
@@ -216,7 +216,7 @@ dash.calc('effects', {
 dash.calc('shareLines', {
   inputs: ['paths'],
   title: 'Median GoPro share per year',
-  description: 'Median GoPro share of the 30 games, per strategy, version, world and year; a failed game counts as 0.',
+  description: 'Median GoPro share of the 30 games, per strategy, version, world and year; a game where GoPro runs out of funds counts as 0.',
   fn: (paths) => {
     const g = d3.rollup(paths, (v) => d3.median(v, (r) => (r.gopro_share == null || r.gopro_share === '') ? 0 : +r.gopro_share),
       (r) => r.strategy, (r) => r.version, (r) => r.scenario_id, (r) => r.year);
@@ -356,11 +356,11 @@ dash.draw('paths', (el) => {
   const x = d3.scaleLinear([2025, 2030], [m.l, W - m.r]);
   const y = d3.scaleLinear().domain(d3.extent([0, ...rows.map((r) => +r.gopro_cash)])).nice().range([H - m.b, m.t]);
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', '0 0 ' + W + ' ' + H)
-    .attr('role', 'img').attr('aria-label', 'GoPro cash in each of the 30 games, 2025 to 2030, failed games in red');
+    .attr('role', 'img').attr('aria-label', 'GoPro cash in each of the 30 games, 2025 to 2030, games where GoPro runs out of funds in red');
   gpAxes(svg, x, y, W, H, m, (v) => '$' + v);
   svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(THRESHOLD)).attr('y2', y(THRESHOLD))
     .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
-  svg.append('text').attr('class', 'gp-lab').attr('x', W - m.r).attr('y', y(THRESHOLD) - 6).attr('text-anchor', 'end').text('failure threshold $' + THRESHOLD + 'M');
+  svg.append('text').attr('class', 'gp-lab').attr('x', W - m.r).attr('y', y(THRESHOLD) - 6).attr('text-anchor', 'end').text('cash threshold $' + THRESHOLD + 'M');
   const tip = gpTip(el);
   const line = d3.line((p) => x(p.year), (p) => y(p.cash));
   for (const gm of games.sort((a, b) => a.failed - b.failed)) {

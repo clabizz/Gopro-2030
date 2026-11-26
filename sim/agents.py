@@ -107,7 +107,8 @@ def view(game, j):
         "market_share_last_year": {f"Company {r}": round(game.shares[r], 1) for r in C.FIRMS} | {"others": 100 * C.OTHER_BRANDS_SHARE},
         "your_company": own, "rivals": {f"Company {r}": v for r, v in rivals.items()}, "conditions_this_year": conditions,
     } | ({"survival_rule": f"Cash (plus any unused credit line) below {cr(C.CASH_THRESHOLD)} at the end of a year is a warning; "
-                           f"two years in a row and the company fails. Failing to pay a debt when due also means failure."}
+                           f"two years in a row and the company fails. Running out of cash and credit, or failing to pay a debt when due, "
+                           f"means failure at once."}
          if j == "A" else {})            # B and C cannot fail in this model
 
 

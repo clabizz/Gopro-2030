@@ -40,7 +40,7 @@ Tre agenti AI senza nome. Lo smartphone non è un agente: è un'alternativa semp
 - un riassunto di 2–3 righe dei propri anni precedenti (mosse e risultati), non tutta la storia: tiene corti i prompt (§13);
 - come funziona il mercato, solo in direzione e ordine di grandezza (il prezzo abbassa l'attrattività; qualità, novità e marchio la alzano; i modelli invecchiano in circa due anni), non la formula;
 - le condizioni esterne di quest'anno (dazi, prezzo della memoria, blocco, prezzo dei video per l'AI);
-- la soglia di cassa sotto cui A fallisce;
+- la soglia di cassa sotto cui A esaurisce i fondi;
 - il proprio obiettivo, e che verrà giudicato sulla posizione alla fine dell'anno 5, cassa e quota comprese.
 
 **Delle finanze dei rivali vede solo ciò che è pubblico.** GoPro (quotata negli USA) e Insta360 (quotata in Cina) pubblicano i conti: tutti vedono ricavi, utile, cassa, R&S e marketing dell'anno prima. DJI è privata: i suoi conti li vede solo DJI. Prezzi, lanci e quote dell'anno prima sono visibili a tutti.
@@ -92,9 +92,17 @@ Le regole le calcola il programma, non l'AI. A parità di mosse e di seme casual
 |---|---|---|---|
 | Uso quotidiano | 199–269 $ | 50% | Prezzo, marchio, presenza nei negozi; lo smartphone è un'alternativa forte |
 | Appassionati di azione | 399–499 $ | 40% | Novità e qualità; lo smartphone conta poco |
-| Creatori professionisti | 599–699 $ | 10% | Qualità; prezzo e smartphone quasi irrilevanti |
+| Creatori professionisti e 360° | 500 $ e oltre | 10% | Qualità; prezzo e smartphone quasi irrilevanti |
 
 Analisi di sensibilità della ripartizione: 50 / 35 / 15.
+
+**Quote di partenza per segmento (approvate il 26 novembre).** Il segmento pro comprende le camere professionali e quelle a 360° di tutte e tre le aziende (X5, Osmo 360, MAX2; la Mission 1 di GoPro vi entra nel 2026). Ogni azienda ha una costante per segmento, fissata su queste quote di pezzi del 2025; GoPro ha anche una costante per la Zona 1, fissata sul 47,6% dei suoi ricavi negli Stati Uniti. Pesate per la dimensione dei segmenti danno 18/66/13. La riga di GoPro viene dal 10-K (75% dei ricavi da camere sopra i 400 $); quelle di DJI e Insta360 sono ricostruite da quote parziali IDC, Jiqian e Frost & Sullivan (stime). Limite: il 66/18/13 di Jiqian è una quota di ricavi, letta come quota di pezzi.
+
+| Segmento | GoPro | DJI | Insta360 | altri |
+|---|---|---|---|---|
+| Uso quotidiano | 14% | 71% | 12% | 3% |
+| Appassionati di azione | 26% | 68% | 3% | 3% |
+| Pro e 360° | 5% | 35% | 57% | 3% |
 
 **Lo smartphone cresce lentamente:** circa +1 punto di quota all'anno nell'uso quotidiano, +0,5 negli appassionati, zero tra i professionisti. Nel 2025 il mercato delle action camera è cresciuto del 61%: la sostituzione è lenta.
 
@@ -102,12 +110,15 @@ Analisi di sensibilità della ripartizione: 50 / 35 / 15.
 
 **Segmento governativo (solo versione con Starman): una gara sola.** All'inizio del 2027 GoPro partecipa a una gara. La probabilità di vincere parte dal 50% e sale o scende con la qualità tecnologica. Se vince, incassa un ricavo fisso ogni anno fino al 2030; se perde, niente.
 
-**Sopravvivenza (decisa il 19 novembre).** GoPro fallisce, e la partita finisce, in due casi:
+**Sopravvivenza (decisa il 19 novembre; nome deciso il 26 novembre).** GoPro **esaurisce i fondi**, e la partita finisce, in due casi:
 
 1. **due anni di fila con la cassa sotto la soglia di 25 M$** (circa un mese di costi operativi; un anno solo sotto è un avvertimento, che l'agente vede);
-2. **un debito in scadenza che non riesce a pagare**: fallimento immediato, senza rifinanziamento.
+2. **un debito in scadenza che non riesce a pagare**: fondi esauriti subito, senza rifinanziamento;
+3. **cassa e credito finiti** (cassa sotto zero anche dopo aver usato tutta la linea di credito): fondi esauriti subito, perché non può pagare i conti (deciso il 26 novembre; prima poteva restare in gioco con centinaia di milioni di cassa negativa).
 
-Nella versione con Starman la linea di credito della capogruppo copre le perdite fino al tetto: la cassa disponibile è cassa più credito non usato. DJI e Insta360 non possono fallire.
+Nella versione con Starman la linea di credito della capogruppo copre le perdite fino al tetto: la cassa disponibile è cassa più credito non usato. L'accordo si chiude a fine 2026 prima che scadano i debiti di quell'anno: li rimborsa l'acquirente, quindi con Starman GoPro non può esaurire i fondi nel 2026 (corretto il 26 novembre: prima 8 partite su 30 del pilota finivano per una rata di 9,55 M$). DJI e Insta360 non possono esaurire i fondi.
+
+"Esaurisce i fondi" non è una previsione di bancarotta: vuol dire che GoPro ha bisogno di più soldi di quelli che ha o che la capogruppo si è impegnata a dare. Cosa succederebbe dopo (altri soldi da Starman, tagli, chiusura o vendita della divisione) il modello non lo sa e non lo simula.
 
 ## 6. Quanto è casuale il mercato
 
@@ -156,7 +167,7 @@ Tra una strategia e l'altra cambia solo l'obiettivo dato ad A.
 
 Ognuna si gioca in due versioni, identiche nel 2026 e separate dal 2027 (la fusione chiude a fine 2026):
 
-- **Da sola** (il controfattuale): cassa e debito reali. Fine 2025: 49,7 M$ di cassa, 92,2 M$ di debito tutto a breve; a settembre 2026 la cassa è 33,5 M$ e la società dichiara un dubbio sostanziale sulla continuità aziendale. GoPro parte quasi senza cassa. Nel 2026 entrano anche i prestiti reali con cui GoPro è arrivata alla fusione: 20 M$ di note del fondatore (luglio, scadenza 2028) e 20 M$ di obbligazioni convertibili (settembre, scadenza 2027); senza, il motore la fa fallire già nel 2026 in ogni partita, prima che l'accordo possa chiudersi.
+- **Da sola** (il controfattuale): cassa e debito reali. Fine 2025: 49,7 M$ di cassa, 92,2 M$ di debito tutto a breve; a settembre 2026 la cassa è 33,5 M$ e la società dichiara un dubbio sostanziale sulla continuità aziendale. GoPro parte quasi senza cassa. Nel 2026 entrano anche i prestiti reali con cui GoPro è arrivata alla fusione: 20 M$ di note del fondatore (luglio, scadenza 2028) e 20 M$ di obbligazioni convertibili (settembre, scadenza 2027); senza, il motore le fa esaurire i fondi già nel 2026 in ogni partita, prima che l'accordo possa chiudersi.
 - **Con Starman** (lo scenario di riferimento se la fusione si chiude): debito zero, perché Starman lo rimborsa alla chiusura; **cassa vicina a zero**, perché i 395 M$ dell'acquirente pagano azionisti e creditori e "non sono disponibili per finanziare l'operatività" (10-Q, Q3 2026); accesso al segmento governativo; una **linea di credito della capogruppo** che copre le perdite fino a un tetto. Il tetto è l'ipotesi chiave: 50 M$ di base (provvisorio), 0 e 150 M$ nell'analisi di sensibilità.
 
 Starman non è una quinta strategia: cambia la cassa e il mercato accessibile, non solo l'obiettivo. Fonti: [data-check.md](data-check.md).
@@ -179,7 +190,9 @@ Starman non è una quinta strategia: cambia la cassa e il mercato accessibile, n
 Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il programma o il prompt, si ripete e si annota ogni tentativo.
 
 **Test del programma:** con i pesi fissati e le mosse vere del 2026, il programma deve riprodurre i primi nove mesi del 2026 già pubblicati da GoPro (ricavi −33%, hardware −41%), un periodo mai usato per tarare. Le quote di fine 2025 (18% GoPro, 66% DJI, 13% Insta360) entrano nella taratura come punto d'arrivo.
-**Esito della taratura (25 novembre 2026, `python3 -m sim.calibrate`).** Il primo tentativo non riproduceva la storia per tre motivi di struttura, corretti: (1) DJI e Insta360 finanziano R&S e marketing con un budget aziendale (`spending_budget`), non con i soli ricavi delle camere; (2) nel 2022 l'unico modello di punta di GoPro e DJI conta in tutti e tre i segmenti; (3) nella taratura la dimensione del mercato viene dai dati. Pesi stimati: qualità 0,0745, novità 0,0414, marchio 0,0466; sensibilità al prezzo fissata a 2,0 (tre anni di storia non bastano a stimarla: il fit la portava a zero). Il replay 2023–2025 dà quote 2025 di 21/62/14 contro 18/66/13 e la crescita di Insta360 di ×1,47 e ×1,54 contro ×1,53 e ×1,75. Test 2026 con la crescita del mercato del +10% della specifica, fissata prima di guardare: ricavi GoPro −24% contro −33% (superato), hardware −22% contro −41% (non superato). Il risultato dipende molto dalla crescita 2026, che nessuno pubblica per questo perimetro (+57% IDC: ricavi +5%; 0%: −31%). Il motore è più benevolo con l'hardware di GoPro della realtà: è un limite (§15).
+**Esito della taratura (25 novembre 2026, `python3 -m sim.calibrate`).** Il primo tentativo non riproduceva la storia per tre motivi di struttura, corretti: (1) DJI e Insta360 finanziano R&S e marketing con un budget aziendale (`spending_budget`), non con i soli ricavi delle camere (l'effetto si calcola sul budget del gruppo; al conto delle camere si addebita solo la quota scelta × i ricavi delle camere, come dicono le regole agli agenti; il resto lo paga il gruppo. Corretto il 26 novembre: prima si addebitava tutto alle camere e Insta360 perdeva il 58% dei ricavi. La taratura non cambia); (2) nel 2022 l'unico modello di punta di GoPro e DJI conta in tutti e tre i segmenti; (3) nella taratura la dimensione del mercato viene dai dati. Pesi stimati: qualità 0,0745, novità 0,0414, marchio 0,0466; sensibilità al prezzo fissata a 2,0 (tre anni di storia non bastano a stimarla: il fit la portava a zero). Il replay 2023–2025 dà quote 2025 di 21/62/14 contro 18/66/13 e la crescita di Insta360 di ×1,47 e ×1,54 contro ×1,53 e ×1,75. Test 2026 con la crescita del mercato del +10% della specifica, fissata prima di guardare: ricavi GoPro −24% contro −33% (superato), hardware −22% contro −41% (non superato). Il risultato dipende molto dalla crescita 2026, che nessuno pubblica per questo perimetro (+57% IDC: ricavi +5%; 0%: −31%). Il motore è più benevolo con l'hardware di GoPro della realtà: è un limite (§15).
+
+**Aggiornamento 26 novembre (taratura da rifare).** Con le quote per segmento la taratura di sopra non vale più. Decisioni: il gioco parte dallo stato in cui finisce il replay 2022–2025 (qualità, software, marchio, novità; `data/calibrated.json`), così replay e gioco sono lo stesso mondo; il replay non riproduce la tabella per segmento, che alla partenza fissano le costanti per segmento. Problemi aperti: (1) un lancio stimato dalla storia vale troppo (probabilità ×6–×36 nel segmento action); con un effetto fissato da fuori (×2) la storia torna, ma nel 2026 l'hardware di GoPro cala del 69% contro il 41% reale; (2) il test 2026 va misurato contro il 2025 del motore, non contro il 10-K; (3) nel motore GoPro incassa per camera il 16% in meno del reale (accessori e pacchetti non sono nei listini). Nessuna variante è convalidata: niente partite finché non se ne sceglie una.
 
 **Test degli agenti:** liberi da fine 2022, 30 volte: GoPro perde la leadership entro il 2025 in più di metà delle partite, e DJI e Insta360 lanciano almeno un modello l'anno a prezzi più bassi di GoPro.
 
@@ -188,7 +201,7 @@ Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il pro
 **30 partite per casella:** a 50% di sopravvivenza il margine è circa ±18 punti; differenze sotto i 20 punti non si commentano.
 
 **Analisi di sensibilità** (una ipotesi alla volta, su "status quo" e "prima i dati", scenario migliore e peggiore):
-- soglia di fallimento ×0,5 e ×1,5;
+- soglia di cassa ×0,5 e ×1,5;
 - costo base di una camera −20% e +20%;
 - quota USA della domanda 25% e 40%;
 - crescita del mercato 0% e 20%;
@@ -196,7 +209,7 @@ Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il pro
 - sensibilità al prezzo dei professionisti;
 - gara governativa sempre vinta / sempre persa;
 - linea di credito di Starman 0 e 150 M$ (base 50 M$);
-- **GoPro da sola con rifinanziamento permesso**: un debito che non riesce a pagare viene rinnovato per un anno al 15% di interesse invece di farla fallire. Tutte e 4 le strategie, scenario migliore e peggiore, 30 partite: 240 partite, circa 3.600 chiamate (meno di 1 $). Se GoPro da sola fallisce lo stesso nella maggior parte delle partite, il risultato non dipende dalla regola "niente rifinanziamento";
+- **GoPro da sola con rifinanziamento permesso**: un debito che non riesce a pagare viene rinnovato per un anno al 15% di interesse invece di farle esaurire i fondi. Tutte e 4 le strategie, scenario migliore e peggiore, 30 partite: 240 partite, circa 3.600 chiamate (meno di 1 $). Se GoPro da sola esaurisce i fondi lo stesso nella maggior parte delle partite, il risultato non dipende dalla regola "niente rifinanziamento";
 - leve forzate per A: programma di scala al massimo, quota software al massimo, entrambe a zero. Misura se conviene a GoPro entrare nei punti di forza dei rivali; i rivali restano liberi di reagire.
 
 **Stabilità del modello:** "status quo" negli scenari estremi rigiocato con un secondo modello, scelto più avanti, con il flag `--model`. Il programma ha un solo punto di chiamata all'AI, quindi cambiare modello non tocca il motore.
@@ -257,7 +270,7 @@ I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resu
 
 ## 15. Cosa registrare e come presentarlo
 
-**Registrare:** ogni decisione (partita, anno, agente, leve, motivazione, nota libera, correzioni); ogni anno di ogni partita (stato, quote per segmento e zona, unità, ricavi, costi, profitto, cassa); ogni partita (strategia, versione, scenario, esito, anno del fallimento, esito della gara); l'intero studio (modello, impostazioni, prompt completi, risposte al test di riconoscimento). I CSV finali hanno le stesse colonne di `mock/mock_games.csv` e `mock/mock_paths.csv`, così i grafici funzionano senza modifiche.
+**Registrare:** ogni decisione (partita, anno, agente, leve, motivazione, nota libera, correzioni); ogni anno di ogni partita (stato, quote per segmento e zona, unità, ricavi, costi, profitto, cassa); ogni partita (strategia, versione, scenario, esito, anno in cui esaurisce i fondi, esito della gara); l'intero studio (modello, impostazioni, prompt completi, risposte al test di riconoscimento). I CSV finali hanno le stesse colonne di `mock/mock_games.csv` e `mock/mock_paths.csv`, così i grafici funzionano senza modifiche.
 
 **Grafici** (prototipi su dati finti, privati):
 - Dashboard dei risultati: https://claude.ai/artifact/98RKyD7UQ5sEkaj53srFGG
@@ -267,7 +280,7 @@ I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resu
 **Cosa si potrà dire:**
 1. quale strategia è robusta, cioè sopravvive nella maggior parte dei mondi;
 2. quale è fragile, e a quale incertezza;
-3. **quanto conta l'accordo con Starman:** in quante partite GoPro da sola fallisce, e in che anno, contro la versione con Starman. Con cassa e debiti reali è probabile che da sola fallisca quasi sempre: è il risultato da mettere in primo piano. Va presentato onestamente: deriva soprattutto dal bilancio di partenza e dalla regola "niente rifinanziamento", non dalle scelte degli agenti; per questo nella versione da sola le strategie si confrontano per anno di fallimento, e la classifica delle strategie si fa sulla versione con Starman;
+3. **quanto conta l'accordo con Starman:** in quante partite GoPro da sola esaurisce i fondi, e in che anno, contro la versione con Starman. Con cassa e debiti reali è probabile che da sola esaurisca i fondi quasi sempre: è il risultato da mettere in primo piano. Va presentato onestamente: deriva soprattutto dal bilancio di partenza e dalla regola "niente rifinanziamento", non dalle scelte degli agenti; per questo nella versione da sola le strategie si confrontano per anno in cui esauriscono i fondi, e la classifica delle strategie si fa sulla versione con Starman;
 4. quale segnale del mondo reale tenere d'occhio;
 5. se GoPro può tenere ciascun segmento;
 6. come reagiscono i rivali a ogni strategia;
@@ -280,7 +293,7 @@ I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resu
 
 ## 16. Decisioni ancora aperte
 
-**Decise il 19 novembre:** fallimento dopo due anni di fila sotto la soglia; debito non pagato alla scadenza = fallimento (§5).
+**Decise il 19 novembre:** fondi esauriti dopo due anni di fila sotto la soglia; debito non pagato alla scadenza = fondi esauriti (§5). Il 26 novembre: si chiama "esaurisce i fondi", non "fallisce".
 
 Soglia di cassa: 25 M$ (decisa il 19 novembre; sensibilità 12,5 e 37,5 M$).
 

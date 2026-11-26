@@ -124,7 +124,7 @@ button:focus-visible{outline:3px solid #7CCBFF;outline-offset:2px}
   <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px">
     <p style="margin: 0; font-size: 18px; color: #DCE2E8"><span style="font-family: Anton, Impact, sans-serif; font-size: 22px; letter-spacing: 0.02em">{{selName}}</span> survives {{selAlive}} of 30 games in this world. {{selFail}}</p>
     <div style="display: flex; align-items: center; gap: 18px; flex-shrink: 0">
-      <span style="display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #C9D1DA"><span style="width: 14px; height: 14px; border-radius: 3px; background: #1EA7FF"></span>SURVIVED<span style="width: 14px; height: 14px; border-radius: 3px; box-sizing: border-box; border: 2px solid #FF8A3D; margin-left: 10px"></span>FAILED</span>
+      <span style="display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #C9D1DA"><span style="width: 14px; height: 14px; border-radius: 3px; background: #1EA7FF"></span>SURVIVED<span style="width: 14px; height: 14px; border-radius: 3px; box-sizing: border-box; border: 2px solid #FF8A3D; margin-left: 10px"></span>OUT OF FUNDS</span>
       <span style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: #161C23; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #E6EBF0"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5A4E"></span>MOCK DATA · NOT RESULTS</span>
     </div>
   </div>
@@ -177,7 +177,7 @@ class Component extends DCLogic {
       c0: card(0), c1: card(1), c2: card(2), c3: card(3),
       difficulty, diffStyle: 'font-family: Anton, Impact, sans-serif; font-size: 34px; letter-spacing: 0.04em; color: ' + diffColor,
       selName: NAMES[s.sel], selAlive: selCell.l.split('').filter((ch) => ch === '1').length,
-      selFail: fails.length ? 'When it fails, it most often fails in ' + worst + '.' : 'It never fails in this world.',
+      selFail: fails.length ? 'When it runs out of funds, it is most often in ' + worst + '.' : 'It never runs out of funds in this world.',
       vAlone: s.v === 'Alone', vStar: s.v !== 'Alone', vAloneStyle: pill(s.v === 'Alone'), vStarStyle: pill(s.v !== 'Alone'),
       pickAlone: set({v: 'Alone'}), pickStar: set({v: 'With Starman'}),
       banOn: s.ban, banOff: !s.ban, banOnStyle: pill(s.ban), banOffStyle: pill(!s.ban), banStays: set({ban: true}), banLifted: set({ban: false}),

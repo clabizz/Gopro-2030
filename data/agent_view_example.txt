@@ -108,7 +108,7 @@
   "restriction": "Company B may not sell newly launched models in Zone 1",
   "ai_video_licence_price_per_minute": 1.92
  },
- "survival_rule": "Cash (plus any unused credit line) below 34.2 at the end of a year is a warning; two years in a row and the company fails. Failing to pay a debt when due also means failure."
+ "survival_rule": "Cash (plus any unused credit line) below 34.2 at the end of a year is a warning; two years in a row and the company fails. Running out of cash and credit, or failing to pay a debt when due, means failure at once."
 }
 ===== Company B, Year 1 =====
 {
@@ -438,5 +438,5 @@
   "restriction": "Company B may not sell newly launched models in Zone 1",
   "ai_video_licence_price_per_minute": 2.67
  },
- "survival_rule": "Cash (plus any unused credit line) below 34.2 at the end of a year is a warning; two years in a row and the company fails. Failing to pay a debt when due also means failure."
+ "survival_rule": "Cash (plus any unused credit line) below 34.2 at the end of a year is a warning; two years in a row and the company fails. Running out of cash and credit, or failing to pay a debt when due, means failure at once."
 }

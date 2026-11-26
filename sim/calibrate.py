@@ -90,9 +90,10 @@ def quiet_game(year, firms, market_units, growth):
     return g
 
 
-def set_demand(firms, shares, year):
-    """Firm constants fitted to the starting shares; the phone's level set so its 2025 share holds at the start year."""
-    xi, v0, gain = demand.calibrate(firms, target_shares=shares)
+def set_demand(firms, year, **target):
+    """Firm constants fitted to the starting shares (demand.calibrate's segment_shares, or target_shares);
+    the phone's level set so its 2025 share holds at the start year."""
+    xi, v0, gain = demand.calibrate(firms, **target)
     engine.XI = xi
     engine.PHONE_GAIN = gain
     engine.PHONE_V0 = {k: v - gain[k] * (year - 2025) for k, v in v0.items()}
@@ -102,7 +103,7 @@ def replay_history(w):
     C.BASE.update({k: w[k] for k in WEIGHTS})
     firms = {}
     for j in C.FIRMS:
-        f = engine.new_firm(j)
+        f = engine.new_firm(j, calibrated=False)
         s = START_2022[j]
         f.update({k: copy.deepcopy(v) for k, v in s.items() if k not in ("novelty",)})
         f["novelty"] = {seg: {z: s["novelty"][seg] for z in C.ZONES} for seg in C.SEGMENTS}
@@ -111,7 +112,7 @@ def replay_history(w):
             f["q"] *= m
             f["brand"] = {z: v * m for z, v in f["brand"].items()}
         firms[j] = f
-    set_demand(firms, SHARES_2022, 2022)
+    set_demand(firms, 2022, target_shares=SHARES_2022)
     growth = {y: MARKET[y] / MARKET[y - 1] - 1 for y in (2023, 2024, 2025)}
     g = quiet_game(2022, firms, MARKET[2022], growth)
     budgets = {j: C.COMPANIES[j]["finances"].get("spending_budget") for j in C.FIRMS}
@@ -124,6 +125,7 @@ def replay_history(w):
             C.COMPANIES[j]["finances"].pop("spending_budget", None)
         else:
             C.COMPANIES[j]["finances"]["spending_budget"] = b
+    g.mix = segment_mix(g)                         # now: it reads the global constants, which the next replay replaces
     return g
 
 
@@ -138,14 +140,27 @@ def loss(g):
         e.append(math.log(row["C", y]["revenue"] / row["C", y - 1]["revenue"] / C.TARGETS["C_revenue_growth"][y]))
     for j in C.FIRMS:
         e.append(math.log(max(g.shares[j], 0.1) / (100 * C.TARGET_SHARES_2025[j])))   # a share can hit 0
+    # the split by segment is not fitted here: the game's start fixes it with its own constants (fit.json reports it)
     return sum(x * x for x in e), row
 
 
-def test_2026(w):
-    """Weights frozen; start from the end-2025 files; real 2026 moves; GoPro's revenue and hardware change."""
+def segment_mix(g):
+    """Each firm's share of units inside each segment in the replay's last year (2025)."""
+    units = g._demand(g.year)                      # the state after a step is the one that year's demand saw
+    total = {s: sum(u for j in C.FIRMS for (x, _z), u in units[j].items() if x == s) / (1 - C.OTHER_BRANDS_SHARE) for s in C.SEGMENTS}
+    return {s: {j: sum(u for (x, _z), u in units[j].items() if x == s) / total[s] for j in C.FIRMS} for s in C.SEGMENTS}
+
+
+def end_state(g):
+    """What the replay built by the end of 2025 and the game starts from (data/calibrated.json)."""
+    return {j: {k: copy.deepcopy(g.firms[j][k]) for k in ("q", "sw", "brand", "novelty")} for j in C.FIRMS}
+
+
+def test_2026(w, start):
+    """Weights frozen; start from the end-2025 files and the replay's end state; real 2026 moves; GoPro's change."""
     C.BASE.update({k: w[k] for k in WEIGHTS})
-    firms = {j: engine.new_firm(j) for j in C.FIRMS}
-    set_demand(firms, C.TARGET_SHARES_2025, 2025)
+    firms = {j: engine.new_firm(j, calibrated=False) | copy.deepcopy(start[j]) for j in C.FIRMS}
+    set_demand(firms, 2025, segment_shares=C.TARGET_SEGMENT_SHARES_2025, zone1_shares=C.TARGET_ZONE1_SHARES_2025)
     g = quiet_game(2025, firms, MARKET[2025], {2026: GROWTH_2026})
     g.step(2026, {j: levers(j, 2026) for j in C.FIRMS})
     a = next(r for r in g.log if r["firm"] == "A")
@@ -175,7 +190,8 @@ def main():
         if not improved:
             step = {k: v / 2 for k, v in step.items()}
     _, row = loss(g := replay_history(w))
-    test = test_2026(w)
+    mix, start = g.mix, end_state(g)
+    test = test_2026(w, start)
     C.BASE.update(base)                                                               # leave config as it was
     passed = all(abs(test[k] - t) <= 0.10 for k, t in (("revenue_change", C.TEST_2026_9M["A_revenue_change"]),
                                                         ("hardware_change", C.TEST_2026_9M["A_hardware_change"])))
@@ -186,11 +202,18 @@ def main():
         "insta360_growth": {str(y): [round(row["C", y]["revenue"] / row["C", y - 1]["revenue"], 2), round(C.TARGETS["C_revenue_growth"][y], 2)]
                             for y in (2024, 2025)},
         "shares_2025": {j: [round(g.shares[j], 1), 100 * C.TARGET_SHARES_2025[j]] for j in C.FIRMS},
+        "segment_shares_2025": {s: {j: [round(100 * v, 1), 100 * C.TARGET_SEGMENT_SHARES_2025[s][j]] for j, v in m.items()}
+                                for s, m in mix.items()},
         "test_2026": {k: round(v, 3) for k, v in test.items()} | {"target": C.TEST_2026_9M, "passed": passed},
     }
     out = Path("results") / time.strftime("calibration-%Y%m%d-%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
     (out / "fit.json").write_text(json.dumps(fit, indent=1))
+    rounded = {j: {k: round(v, 2) if isinstance(v, float) else {a: round(b, 2) if isinstance(b, float) else {z: round(x, 2) for z, x in b.items()}
+                                                                   for a, b in v.items()} for k, v in s.items()} for j, s in start.items()}
+    (ROOT / "data" / "calibrated.json").write_text(json.dumps(
+        {"_note": f"written by python3 -m sim.calibrate ({out.name}); config.py reads it", "weights": {k: round(w[k], 4) for k in WEIGHTS},
+         "start": rounded}, indent=1))
     print(json.dumps(fit, indent=1))
     print(f"-> {out}")
 

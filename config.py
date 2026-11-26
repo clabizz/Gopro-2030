@@ -28,7 +28,13 @@ GROWTH = 0.10                      # SPEC (sensitivity 0% / 20%)
 MARKET_GROWTH_2025 = 0.61          # DATA: IDC, action cameras 2024 -> 2025 (only used in the Year 1 briefing)
 GROWTH_SHOCK_SD = 0.05             # SPEC
 OTHER_BRANDS_SHARE = 0.03          # SPEC: removed before the logit
-TARGET_SHARES_2025 = {"A": 0.18, "B": 0.66, "C": 0.13}  # DATA: Jiqian Q1-Q3 2025, sets the firm constants
+TARGET_SHARES_2025 = {"A": 0.18, "B": 0.66, "C": 0.13}  # DATA: Jiqian Q1-Q3 2025 (a share of revenue, read as units)
+TARGET_SEGMENT_SHARES_2025 = {    # derived/estimate, approved 26 Nov 2026: share of units inside each segment, sets the
+    "EV": {"A": 0.14, "B": 0.71, "C": 0.12},   # firm constants; weighted by segment size they give 18/66/13. A from its
+    "AE": {"A": 0.26, "B": 0.68, "C": 0.03},   # 10-K (75% of camera revenue from models ≥ $400); B, C rebuilt from
+    "PC": {"A": 0.05, "B": 0.35, "C": 0.57},   # IDC, Jiqian and Frost & Sullivan partial shares. PC = pro and 360°.
+}
+TARGET_ZONE1_SHARES_2025 = {"A": 0.476}   # DATA: US share of GoPro revenue (10-K), read as units; B and C follow
 
 # ---- 2. Customer choice ----------------------------------------------------
 REF_PRICE = {"EV": 234, "AE": 449, "PC": 649}           # DATA: launch price bands
@@ -104,6 +110,13 @@ def _load(name):
 
 
 gopro, dji, insta360 = _load("gopro"), _load("dji"), _load("insta360")
+
+# ---- Calibration output (python3 -m sim.calibrate writes it) ------------------
+# The fitted demand weights and each firm's quality, software, brand and range novelty at the end of 2025 as the
+# 2023-2025 replay built them: the game starts from that state, so replay and game are the same world (26 Nov 2026).
+_cal = Path(__file__).parent / "data" / "calibrated.json"
+CALIBRATED = __import__("json").loads(_cal.read_text()) if _cal.exists() else {}
+BASE.update(CALIBRATED.get("weights", {}))
 COMPANIES = {c["code"]: c for c in (gopro, dji, insta360)}   # "A", "B", "C": the only names the engine uses
 SEGMENT_KEYS = {"EV": "everyday", "AE": "action", "PC": "pro"}   # engine code -> key in the files
 ZONE_KEYS = {"US": "zone1", "ROW": "zone2"}

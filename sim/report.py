@@ -70,7 +70,8 @@ def main(run_dir, reports=Path("reports")):
           f"Label: {meta.get('label') or '—'} · overrides: {meta.get('overrides') or '—'} · forced GoPro levers: {meta.get('forced_levers') or '—'}"
           + (" · refinancing allowed" if meta.get("refinance") else "") + "\n",
           "Worlds: " + "; ".join(f"**{w}** {t}" for w, t in worlds.items()) + "\n",
-          "Differences under about 20 points are within noise at 30 games per cell (spec §11).\n"]
+          "Differences under about 20 points are within noise at 30 games per cell (spec §11).\n",
+          "_Runs out of funds_ means GoPro needs more money than it has or than its parent has committed: not a forecast of bankruptcy (spec §5).\n"]
 
     for v in versions:
         rows = main_table(games, v)
@@ -88,10 +89,11 @@ def main(run_dir, reports=Path("reports")):
         failed = [g for g in cell if g["survived"] == "0"]
         years = sorted(int(g["fail_year"]) for g in failed)
         reasons = collections.Counter(g["fail_reason"] for g in failed)
-        fails.append({"strategy": s, "version": v, "failed": f"{100 * len(failed) / len(cell):.0f}%",
+        fails.append({"strategy": s, "version": v, "ran out of funds": f"{100 * len(failed) / len(cell):.0f}%",
                       "median year": years[len(years) // 2] if years else "—",
-                      "unpaid debt": reasons["debt"], "cash below threshold": reasons["cash"]})
-    md += ["## When and why GoPro fails\n", md_table(fails)]
+                      "unpaid debt": reasons["debt"], "cash and credit used up": reasons["empty"],
+                      "cash below threshold": reasons["cash"]})
+    md += ["## When and why GoPro runs out of funds\n", md_table(fails)]
 
     starman = [g for g in games if g["version"] == "With Starman" and g.get("gov_won") not in (None, "")]
     if starman:

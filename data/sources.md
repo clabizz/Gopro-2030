@@ -87,3 +87,4 @@ GoPro units 2023–2025 and revenue 2023–2025; GoPro gross margin 2023–2025;
 - IDC handheld smart cameras 2025: https://itbrief.com.au/story/global-handheld-smart-camera-shipments-jump-83-in-2025
 - GoPro production outside China: https://www.digitalcameraworld.com/cameras/action-cameras/gopro-best-at-avoiding-tariffs-or-has-it-made-a-catastrophically-bad-bet-here-too
 - Prices: https://www.tomsguide.com/us/best-action-cameras,review-3046.html · https://the-gadgeteer.com/2026/11/08/black-friday-camera-deals-november-2026/
+- GoPro LIT HERO, announced 23 Sep 2025, on sale 21 Oct 2025, $269.99: https://www.techradar.com/cameras/action-cameras/gopro-lit-hero-review , https://petapixel.com/2025/09/23/gopro-lit-hero-action-camera-aims-to-capitalize-on-trendy-retro-vibes

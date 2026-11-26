@@ -76,14 +76,20 @@ class AiRun:
                                    cache_read=u.get("cache_read_input_tokens") or 0)
                 self.spent += llm.cost(u, C.PRICE_PER_MTOK_BATCH)
 
-    def _send(self, requests):
-        est = sum(len(json.dumps(p)) / 3 * C.PRICE_PER_MTOK_BATCH["in"] + p["max_tokens"] * C.PRICE_PER_MTOK_BATCH["out"]
-                  for p in requests.values()) / 1e6
-        if self.spent + est > self.budget:
-            raise SystemExit(f"stopped before a batch: ${self.spent:.2f} spent + ${est:.2f} estimated > budget ${self.budget}")
-        batch = llm.submit(requests)
+    def _send(self, requests, tag):
+        pending = self.out / "batches" / f"{tag}.pending"         # a batch sent but not yet saved: never pay for it twice
+        if pending.exists():                                      # already paid: collect it whatever the budget says
+            batch = pending.read_text().strip()
+            print(f"  {tag}: collecting batch {batch}, sent earlier")
+        else:
+            est = sum(len(json.dumps(p)) / 3 * C.PRICE_PER_MTOK_BATCH["in"] + p["max_tokens"] * C.PRICE_PER_MTOK_BATCH["out"]
+                      for p in requests.values()) / 1e6
+            if self.spent + est > self.budget:
+                raise SystemExit(f"stopped before a batch: ${self.spent:.2f} spent + ${est:.2f} estimated > budget ${self.budget}")
+            batch = llm.submit(requests)
+            pending.write_text(batch)
+            print(f"  submitted {batch}: {len(requests)} requests, about ${est:.2f}")
         self.batch_ids.append(batch)
-        print(f"  submitted {batch}: {len(requests)} requests, about ${est:.2f}")
         llm.wait(batch)
         answers = llm.results(batch)
         self._count(answers)
@@ -103,13 +109,15 @@ class AiRun:
                 requests[cid(g, year, j)] = llm.params(system, user, schema, max_tokens, self.model)
         if not requests:                                    # every game is over: nothing to ask
             return {}
-        answers = self._send(requests)
+        answers = self._send(requests, str(year))
         failed = {c: requests[c] for c, r in answers.items() if not readable(r)} | \
                  {c: p for c, p in requests.items() if c not in answers}
         if failed:                                          # one small recovery batch, then the fallback move
             print(f"  {year}: {len(failed)} failed answers, retrying once")
-            answers.update({c: r for c, r in self._send(failed).items() if readable(r)})
+            answers.update({c: r for c, r in self._send(failed, f"{year}-recovery").items() if readable(r)})
         path.write_text(json.dumps(answers))
+        for p in (self.out / "batches").glob(f"{year}*.pending"):   # saved: the batch ids are no longer needed
+            p.unlink()
         print(f"  {year}: {self.tokens['input']} tokens in, {self.tokens['output']} out, "
               f"{self.tokens['cache_read']} from cache; ${self.spent:.3f} so far")
         return answers

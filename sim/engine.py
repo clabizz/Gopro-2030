@@ -14,8 +14,9 @@ SCENARIOS = [
 ]
 
 
-def new_firm(j):
-    """A firm's state at the end of 2025, read from its company file."""
+def new_firm(j, calibrated=True):
+    """A firm's state at the end of 2025: its company file, with quality, software, brand and novelty taken from the
+    calibration replay (data/calibrated.json) unless calibrated=False (the replay itself starts from the files)."""
     c = copy.deepcopy(C.COMPANIES[j])
     fin, prod, pos, cust = c["finances"], c["products"], c["position"], c["customers"]
     seg = lambda d, default=None: {s: d.get(k, default) for s, k in C.SEGMENT_KEYS.items()}
@@ -25,13 +26,15 @@ def new_firm(j):
             "novelty": {s: {z: v for z in C.ZONES} for s, v in seg(prod["novelty"], 0).items()},
             "last_launch": seg(prod["last_launch"]),            # None: no camera in that segment
             "price": seg(prod["price"]), "cost": prod["cost_index"], "retail": prod["sold_through_shops"],
-            "units": prod["units_last_year"], "subs": cust["subscribers"], "archive": cust["archive_hours"]}
+            "units": prod["units_last_year"], "subs": cust["subscribers"], "archive": cust["archive_hours"]} | \
+        (copy.deepcopy(C.CALIBRATED["start"][j]) if calibrated and "start" in C.CALIBRATED else {})
 
 
 def recalibrate():
     """Firm constants and the phone's level from the end-2025 files and current config (rerun after config overrides)."""
     global XI, PHONE_V0, PHONE_GAIN
-    XI, PHONE_V0, PHONE_GAIN = demand.calibrate({j: new_firm(j) for j in C.FIRMS})
+    XI, PHONE_V0, PHONE_GAIN = demand.calibrate({j: new_firm(j) for j in C.FIRMS}, segment_shares=C.TARGET_SEGMENT_SHARES_2025,
+                                                 zone1_shares=C.TARGET_ZONE1_SHARES_2025)
 
 
 recalibrate()
@@ -129,12 +132,14 @@ class Game:
     def _apply(self, j, lv, year):
         """Levers -> money spent and the firm's new quality, software, novelty, brand, channel, cost (assumptions §3–9)."""
         f, sh = self.firms[j], self.shocks
-        # R&D and marketing are funded company-wide: camera revenue, or the larger budget in the company file
+        # R&D and marketing work at the scale of the company-wide budget in the company file (B, C), but the camera
+        # accounts pay only the share of camera revenue the agent chose; the rest of the group pays the difference
         rev = max(f["revenue"], C.COMPANIES[j]["finances"].get("spending_budget", 0.0))
         money = {k: lv[k] * rev for k in ("rd", "marketing", "scale", "data")}
         launch_cost = C.LAUNCH_COST * sum(lv["launches"].values())
-        cap = max(0.0, (self.cash_available() if j == "A" else f["cash"]) + rev)   # spec §4: cash + expected revenue
-        total, note = sum(money.values()) + launch_cost, ""
+        paid_share = f["revenue"] / rev if rev else 1.0
+        cap = max(0.0, (self.cash_available() if j == "A" else f["cash"]) + f["revenue"])   # spec §4: cash + expected revenue
+        total, note = sum(money.values()) * paid_share + launch_cost, ""
         if total > cap:                                  # cut every line in proportion
             cut = cap / total
             money = {k: v * cut for k, v in money.items()}
@@ -162,7 +167,7 @@ class Game:
         f["retail"] = min(1.0, max(0.0, f["retail"] - lv["direct_change"]))
         drop = C.SCALE_GAIN * math.log1p(money["scale"] / C.SCALE_SCALE) * (f["units"] / C.UNITS_REF) ** C.SCALE_EXP
         f["cost"] = max(C.COST_FLOOR, f["cost"] * (1 - drop))
-        return sum(money.values()) + launch_cost, money, note
+        return sum(money.values()) * paid_share + launch_cost, money, note
 
     def active(self, j, s, year):
         last = self.firms[j]["last_launch"][s]
@@ -176,7 +181,7 @@ class Game:
                 zone_share = C.US_SHARE if z == "US" else 1 - C.US_SHARE
                 buyers = (C.CAMERA_UNITS_2025 * (1 - C.OTHER_BRANDS_SHARE) * C.SEGMENT_SHARE[s] * zone_share
                           / (1 - C.PHONE_SHARE_2025[s]) * self.market)
-                v = {j: demand.appeal(self.firms[j], s, z, XI[j]) for j in C.FIRMS if self.active(j, s, year)}
+                v = {j: demand.appeal(self.firms[j], s, z, XI[j, s, z]) for j in C.FIRMS if self.active(j, s, year)}
                 phone = PHONE_V0[s, z] + PHONE_GAIN[s, z] * (year - 2025)
                 share, _ = demand.shares(v, phone)
                 for j in C.FIRMS:
@@ -226,6 +231,10 @@ class Game:
             if received == year:
                 f["cash"] += amount
                 self.debt.append([amount, due])
+        if self.version == "With Starman" and year == C.STARMAN_CLOSE_YEAR:
+            self.debt = []                                 # repaid by the buyer at closing, before anything falls due
+            f["cash"] = C.STARMAN_CASH_AFTER_CLOSE
+            self.credit_cap = C.STARMAN_CREDIT_LINE
         for d in sorted(self.debt, key=lambda d: d[1]):
             if d[1] != year:
                 continue
@@ -237,14 +246,12 @@ class Game:
                 d[1] += 1
             else:
                 return self._fail(year, "debt")
-        if self.version == "With Starman" and year == C.STARMAN_CLOSE_YEAR:
-            self.debt = []                                 # repaid by the buyer at closing
-            f["cash"] = C.STARMAN_CASH_AFTER_CLOSE
-            self.credit_cap = C.STARMAN_CREDIT_LINE
         if f["cash"] < 0 and self.credit_used < self.credit_cap:
             draw = min(-f["cash"], self.credit_cap - self.credit_used)   # shortcut: no interest on parent credit
             f["cash"] += draw
             self.credit_used += draw
+        if f["cash"] < 0:                                  # cash and credit used up: it cannot pay its bills
+            return self._fail(year, "empty")
         self.below = self.below + 1 if self.cash_available() < C.CASH_THRESHOLD else 0
         if self.below >= C.YEARS_BELOW_TO_FAIL:
             self._fail(year, "cash")

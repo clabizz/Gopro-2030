@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 import config as C
-from sim import agents, demand, engine, run
+from sim import agents, demand, engine, llm, run
 
 
 def good_levers():
@@ -19,19 +19,23 @@ class Demand(unittest.TestCase):
             s, phone = demand.shares(v, r.uniform(-5, 5))
             self.assertAlmostEqual(sum(s.values()) + phone, 1.0, places=9)
 
-    def test_start_matches_jiqian_2025(self):
+    def test_start_matches_the_segment_table_and_zone1(self):
         firms = {j: engine.new_firm(j) for j in C.FIRMS}
-        total = sum(C.TARGET_SHARES_2025.values())
-        agg = {j: 0.0 for j in C.FIRMS}
+        units = {}
         for s in C.SEGMENTS:
             for z in C.ZONES:
                 w = C.SEGMENT_SHARE[s] * (C.US_SHARE if z == "US" else 1 - C.US_SHARE)
-                v = {j: demand.appeal(firms[j], s, z, engine.XI[j]) for j in C.FIRMS if firms[j]["last_launch"][s] is not None}
+                v = {j: demand.appeal(firms[j], s, z, engine.XI[j, s, z]) for j in C.FIRMS if firms[j]["last_launch"][s] is not None}
                 within, _ = demand.shares(v, -1e9)
-                for j in within:
-                    agg[j] += w * within[j]
-        for j in C.FIRMS:
-            self.assertAlmostEqual(agg[j], C.TARGET_SHARES_2025[j] / total, places=3)
+                units.update({(j, s, z): w * x for j, x in within.items()})
+        for s, target in C.TARGET_SEGMENT_SHARES_2025.items():
+            total = sum(target.values())
+            for j in C.FIRMS:
+                got = sum(units.get((j, s, z), 0.0) for z in C.ZONES) / C.SEGMENT_SHARE[s]
+                self.assertAlmostEqual(got, target[j] / total, places=3)
+        for j, t1 in C.TARGET_ZONE1_SHARES_2025.items():
+            mine = {k: v for k, v in units.items() if k[0] == j}
+            self.assertAlmostEqual(sum(v for k, v in mine.items() if k[2] == "US") / sum(mine.values()), t1, places=3)
 
 
 class Levers(unittest.TestCase):
@@ -54,6 +58,16 @@ class Levers(unittest.TestCase):
         cap = g.firms["A"]["cash"] + g.firms["A"]["revenue"]   # spec §4: cash + expected revenue
         self.assertAlmostEqual(total, cap, places=6)           # cut to exactly the cap
 
+
+    def test_rivals_pay_only_the_camera_share_of_a_group_budget(self):
+        g = engine.Game(0, "Status quo", "Alone", engine.SCENARIOS[0])
+        f = g.firms["C"]                           # group budget far above its camera revenue
+        self.assertGreater(C.COMPANIES["C"]["finances"]["spending_budget"], f["revenue"])
+        lv, _ = engine.clamp(good_levers())
+        total, money, _ = g._apply("C", lv, 2026)
+        share = lv["rd"] + lv["marketing"] + lv["scale"] + lv["data"]
+        self.assertAlmostEqual(total, share * f["revenue"], places=6)                 # what the agent was told
+        self.assertAlmostEqual(money["rd"], lv["rd"] * C.COMPANIES["C"]["finances"]["spending_budget"], places=6)
 
 class Luck(unittest.TestCase):
     def test_same_seed_same_game(self):
@@ -118,6 +132,20 @@ class Survival(unittest.TestCase):
         self.assertEqual((g.firms["A"]["cash"], g.credit_used), (0.0, 30.0))
 
 
+    def test_starman_closes_before_2026_debts_fall_due(self):
+        g = engine.Game(0, "Status quo", "With Starman", engine.SCENARIOS[0])   # real debt: some due in 2026
+        g.firms["A"]["cash"] = -80.0               # a bad 2026: the buyer still repays at closing
+        g._finance_A(2026)
+        self.assertTrue(g.alive)
+        self.assertEqual((g.debt, g.firms["A"]["cash"]), ([], C.STARMAN_CASH_AFTER_CLOSE))
+
+    def test_out_of_cash_and_credit_fails_at_once(self):
+        g = self.game("With Starman")
+        g._finance_A(2026)
+        g.firms["A"]["cash"] = -(C.STARMAN_CREDIT_LINE + 30.0)   # a loss bigger than the credit line
+        g._finance_A(2027)
+        self.assertEqual((g.alive, g.fail_year, g.fail_reason), (False, 2027, "empty"))
+
 class WholeRun(unittest.TestCase):
     def test_every_cell_runs_and_outputs_match_mock_columns(self):
         games = run.build(1)
@@ -155,10 +183,9 @@ class CompanyFiles(unittest.TestCase):
         self.assertEqual((C.gopro["code"], C.dji["code"], C.insta360["code"]), ("A", "B", "C"))
         self.assertEqual(engine.new_firm("A")["cash"], C.gopro["finances"]["cash"])
 
-    def test_gopro_starts_without_a_pro_camera(self):
-        g = engine.Game(0, "Status quo", "Alone", engine.SCENARIOS[0])
-        self.assertFalse(g.active("A", "PC", 2026))
-        self.assertTrue(g.active("B", "PC", 2026))
+    def test_every_firm_starts_in_every_segment(self):
+        g = engine.Game(0, "Status quo", "Alone", engine.SCENARIOS[0])   # GoPro's MAX2 (360°) is in the pro segment
+        self.assertTrue(all(g.active(j, s, 2026) for j in C.FIRMS for s in C.SEGMENTS))
 
     def test_what_rivals_see(self):
         g = engine.Game(0, "Status quo", "Alone", engine.SCENARIOS[0])
@@ -298,3 +325,22 @@ class Report(unittest.TestCase):
         self.assertIn("## Survival to 2030: GoPro alone", text)
         self.assertEqual(len(report.read(out / "table_alone.csv")), 2)          # one row per strategy played
         self.assertTrue((out / "paths.csv").exists())                           # dashboard input copied
+
+
+class SentButNotSaved(unittest.TestCase):
+    def test_resume_collects_a_sent_batch_instead_of_paying_again(self):
+        import tempfile
+        out = Path(tempfile.mkdtemp())
+        games = run.build(1)
+        api = FakeApi().install(budget=0.0001)          # already paid: the budget must not block collecting it
+        try:
+            ai = run.AiRun(out, games, C.MODEL)
+            requests = {run.cid(g, 2026, j): llm.params(*agents.prompt(g, j)) for g in games for j in C.FIRMS}
+            sent = api.submit(requests)                                         # sent, then the program died
+            (out / "batches" / "2026.pending").write_text(sent)
+            answers = ai.year(2026, games)
+            self.assertEqual(list(api.batches), [sent])                         # nothing new submitted
+            self.assertEqual(len(answers), len(requests))
+            self.assertFalse((out / "batches" / "2026.pending").exists())
+        finally:
+            api.remove()

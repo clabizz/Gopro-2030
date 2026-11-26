@@ -9,6 +9,17 @@ import anthropic
 import config as C
 
 
+_CLIENT = None
+
+
+def client():
+    """One client for the whole run: a throwaway client can close its connection while results are still downloading."""
+    global _CLIENT
+    if _CLIENT is None:
+        _CLIENT = anthropic.Anthropic()
+    return _CLIENT
+
+
 def load_env():
     """ANTHROPIC_API_KEY and BUDGET_USD from the environment, else from the git-ignored .env file."""
     env = Path(__file__).resolve().parent.parent / ".env"
@@ -22,7 +33,7 @@ def load_env():
 
 def ask(system, user, schema, model=C.MODEL, max_tokens=300):
     """One normal (non-batch) request; returns (parsed JSON or None if refused, usage)."""
-    response = anthropic.Anthropic().messages.create(
+    response = client().messages.create(
         model=model, max_tokens=max_tokens, system=system,
         thinking={"type": "disabled"},                        # spec §13: thinking would eat the short max_tokens
         output_config={"format": {"type": "json_schema", "schema": schema}},
@@ -56,15 +67,22 @@ def submit(requests):
     """requests: {custom_id: params}. Returns the batch id."""
     from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
     from anthropic.types.messages.batch_create_params import Request
-    batch = anthropic.Anthropic().messages.batches.create(
+    batch = client().messages.batches.create(
         requests=[Request(custom_id=cid, params=MessageCreateParamsNonStreaming(**p)) for cid, p in requests.items()])
     return batch.id
 
 
 def wait(batch_id, poll_seconds=60):
     import time
-    client = anthropic.Anthropic()
-    while (b := client.messages.batches.retrieve(batch_id)).processing_status != "ended":
+    while True:
+        try:
+            b = client().messages.batches.retrieve(batch_id)
+        except (anthropic.APIConnectionError, anthropic.InternalServerError, anthropic.RateLimitError) as e:   # the batch keeps running meanwhile
+            print(f"  batch {batch_id}: {type(e).__name__}, retrying")
+            time.sleep(poll_seconds)
+            continue
+        if b.processing_status == "ended":
+            return
         print(f"  batch {batch_id}: {b.request_counts.processing} still processing")
         time.sleep(poll_seconds)
 
@@ -73,7 +91,7 @@ def results(batch_id):
     """{custom_id: {"answer": dict | None, "usage": dict | None, "error": str | None}}, matched by id, never by position."""
     import json
     out = {}
-    for r in anthropic.Anthropic().messages.batches.results(batch_id):
+    for r in client().messages.batches.results(batch_id):
         res = r.result
         if res.type != "succeeded":
             out[r.custom_id] = {"answer": None, "usage": None, "error": res.type}

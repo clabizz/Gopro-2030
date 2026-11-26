@@ -13,6 +13,7 @@ The full design is in [spec/spec.md](spec/spec.md) (Italian); the formulas are i
 | `data/real_moves.toml` | what the companies actually did in 2023–2026, used for calibration and the 2026 test |
 | `data/sources.md` | where every real number came from |
 | `config.py` | every other number: market, segments, scenarios, survival rules, calibrated weights, API settings |
+| `data/calibrated.json` | written by `python3 -m sim.calibrate`: fitted weights and each firm's quality, software, brand and novelty at the end of the 2022–2025 replay. The game starts from it. **Not present yet**: no calibration variant passes the checks (spec §10). |
 | `sim/engine.py`, `sim/demand.py` | the market rules |
 | `sim/agents.py` | what each agent sees (`view`), the prompt, the fixed rule-based agents |
 | `sim/llm.py` | the only place the program talks to an AI model |
@@ -59,7 +60,7 @@ All on "Status quo" and "Data first", in the best and worst worlds: add `--strat
 
 | Question | Option |
 |---|---|
-| Failure threshold ×0.5 / ×1.5 | `--set CASH_THRESHOLD=12.5` / `--set CASH_THRESHOLD=37.5` |
+| Cash threshold (runs out of funds) ×0.5 / ×1.5 | `--set CASH_THRESHOLD=12.5` / `--set CASH_THRESHOLD=37.5` |
 | Camera cost −20% / +20% | `--set 'BASE_COST={"EV": 88, "AE": 160, "PC": 240}'` / `--set 'BASE_COST={"EV": 132, "AE": 240, "PC": 360}'` |
 | Zone 1 share of demand 25% / 40% | `--set US_SHARE=0.25` / `--set US_SHARE=0.40` |
 | Market growth 0% / 20% | `--set GROWTH=0.0` / `--set GROWTH=0.20` |
