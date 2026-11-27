@@ -30,7 +30,8 @@ def moe(p, n):
 
 
 def main_table(games, version):
-    """Strategies × worlds: survival % ± margin, median 2030 share and cash of the survivors (spec §1)."""
+    """Strategies × worlds: survival % ± margin, median 2030 share and cash of the survivors (spec §1); with Starman also
+    the median money the parent put in to cover losses, since it covers every loss (27 Nov 2026)."""
     rows = []
     for s in dict.fromkeys(g["strategy"] for g in games):
         row = {"strategy": s}
@@ -42,7 +43,9 @@ def main_table(games, version):
             p = len(alive) / len(cell)
             share = st.median(float(g["share_2030"]) for g in alive) if alive else None
             cash = st.median(float(g["cash_2030"]) for g in alive) if alive else None
+            fund = [float(g["parent_funding"]) for g in alive if g.get("parent_funding")]   # older runs lack the column
             row[f"world {w}"] = (f"{100 * p:.0f}% ±{moe(p, len(cell)):.0f} · share {share:.1f}% · cash ${cash:.0f}M"
+                                 + (f" · parent ${st.median(fund):.0f}M" if version == "With Starman" and fund else "")
                                  if alive else f"0% ±0 (n={len(cell)})")
         rows.append(row)
     return rows

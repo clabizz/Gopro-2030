@@ -116,7 +116,9 @@ YEARS_BELOW_TO_FAIL = 2                            # SPEC
 REFINANCE_RATE = 0.15                              # SPEC: sensitivity run only
 STARMAN_CLOSE_YEAR = 2026                          # SPEC: versions split from 2027
 STARMAN_CASH_AFTER_CLOSE = 0.0                     # DATA: buyer's money does not fund operations
-STARMAN_CREDIT_LINE = 50.0                         # PROV: base; sensitivity 0 / 150
+STARMAN_CREDIT_LINE = float("inf")                 # 27 Nov 2026: the contract commits no money after closing (reports/
+                                                   # Contratto GoPro Starman.md), so the parent covers every loss and the
+                                                   # study measures how much it puts in (parent_funding). Was 50.0 (PROV)
 
 # ---- 14. Scenarios: (favourable, unfavourable) per uncertainty -------------
 BAN_LIFTED_YEAR = 2027

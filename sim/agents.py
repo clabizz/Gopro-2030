@@ -1,5 +1,7 @@
 """Who decides. decide() is the one place a firm's move comes from.
 Step 2: fixed rules for --dry-run, zero API calls. Step 4 adds the AI agents behind the same decide()."""
+import math
+
 import config as C
 
 
@@ -83,9 +85,13 @@ def view(game, j):
     if j == "A":
         own["debt"] = [{"amount": cr(a), "due": f"end of Year {rel(due)}"} for a, due in sorted(game.debt, key=lambda d: d[1])]
         due = sum(a for a, d in game.debt if d == yr)
-        own["loss_you_can_absorb_this_year"] = cr(max(0.0, game.cash_available() - due))   # beyond it: out of funds
+        if math.isinf(game.credit_cap):                   # the parent covers every loss: show what it has put in so far
+            own["parent_money_used_so_far"] = cr(game.credit_used)
+        else:
+            own["loss_you_can_absorb_this_year"] = cr(max(0.0, game.cash_available() - due))   # beyond it: out of funds
         if game.credit_cap:
-            own["parent_credit_line_unused"] = cr(game.credit_cap - game.credit_used)
+            if not math.isinf(game.credit_cap):
+                own["parent_credit_line_unused"] = cr(game.credit_cap - game.credit_used)
             own["government_tender"] = "one tender at the start of Year 2; better technology raises the odds" if game.gov_won is None \
                 else ("won" if game.gov_won else "lost")
     rivals = {}
@@ -117,7 +123,10 @@ def view(game, j):
         "money_unit": "credits (Cr); millions where not stated otherwise",
         "market_share_last_year": {f"Company {r}": round(game.shares[r], 1) for r in C.FIRMS} | {"others": 100 * C.OTHER_BRANDS_SHARE},
         "your_company": own, "rivals": {f"Company {r}": v for r, v in rivals.items()}, "conditions_this_year": conditions,
-    } | ({"survival_rule": f"Cash (plus any unused credit line) below {cr(C.CASH_THRESHOLD)} at the end of a year is a warning; "
+    } | ({"survival_rule": "Your parent company covers any loss, so the company cannot run out of funds. It is the parent's "
+                           "money: you are also judged on how little of it you need."}
+         if j == "A" and math.isinf(game.credit_cap) else
+         {"survival_rule": f"Cash (plus any unused credit line) below {cr(C.CASH_THRESHOLD)} at the end of a year is a warning; "
                            f"two years in a row and the company fails. Running out of cash and credit, or failing to pay a debt when due, "
                            f"means failure at once."}
          if j == "A" else {})            # B and C cannot fail in this model

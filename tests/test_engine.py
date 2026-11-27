@@ -110,7 +110,7 @@ class Demand(unittest.TestCase):
         own = agents.view(g, "A")["your_company"]
         acc = own["last_year_accounts"]
         self.assertAlmostEqual(sum(acc["revenue"].values()) - sum(acc["costs"].values()), acc["profit"], delta=0.5)
-        self.assertEqual(own["loss_you_can_absorb_this_year"], agents.cr(g.cash_available()))
+        self.assertEqual(own["parent_money_used_so_far"], agents.cr(g.credit_used))   # the parent covers every loss
         self.assertIn(f"{agents.cr(C.LAUNCH_COST)} Cr to launch", agents.RULES)
 
     def test_momentum_fades_towards_the_balanced_start(self):
@@ -225,7 +225,8 @@ class Survival(unittest.TestCase):
     def test_out_of_cash_and_credit_fails_at_once(self):
         g = self.game("With Starman")
         g._finance_A(2026)
-        g.firms["A"]["cash"] = -(C.STARMAN_CREDIT_LINE + 30.0)   # a loss bigger than the credit line
+        g.credit_cap = 50.0                        # a capped line (sensitivity): a loss bigger than it fails at once
+        g.firms["A"]["cash"] = -(g.credit_cap + 30.0)
         g._finance_A(2027)
         self.assertEqual((g.alive, g.fail_year, g.fail_reason), (False, 2027, "empty"))
 

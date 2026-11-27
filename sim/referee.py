@@ -104,7 +104,7 @@ def situation(g, year, moves):
                     "quality": f["q"], "software": f["sw"], "novelty": {s: max(v.values()) for s, v in f["novelty"].items()}, "brand": f["brand"],
                     "last_launch": f["last_launch"], "retail_share": f["retail"], "subscribers_m": f["subs"],
                     "archive_hours_m": f["archive"], "market_share": g.shares[j],
-                    "overheads": g.overheads(j, year), "import_duty_us": C.COMPANIES[j]["position"]["tariff_zone1"]}
+                    "overheads": g.overheads(j, year, f["revenue"]), "import_duty_us": C.COMPANIES[j]["position"]["tariff_zone1"]}
         if not g.log and "gross_margin" in C.COMPANIES[j]["history"]:   # first year: the real margin, from the company file
             state[j]["gross_margin_last_year"] = C.COMPANIES[j]["history"]["gross_margin"][-1]
     last_units = (sum(r["units"] for r in g.log if r["year"] == year - 1) / (1 - C.OTHER_BRANDS_SHARE) if g.log
@@ -134,7 +134,7 @@ def events(g, year):
     if g.version == "With Starman" and year == C.STARMAN_CLOSE_YEAR:
         ev.append(f"at year end a buyer takes it over, whatever the year's results: the buyer covers the year's losses and "
                   f"repays all its debt, its cash is set to {C.STARMAN_CASH_AFTER_CLOSE:g}, the parent opens a credit line of "
-                  f"{C.STARMAN_CREDIT_LINE:g}, and it cannot fail this year")
+                  f"{'unlimited size' if C.STARMAN_CREDIT_LINE == float('inf') else f'{C.STARMAN_CREDIT_LINE:g}'}, and it cannot fail this year")
     return ev
 
 

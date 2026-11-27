@@ -356,4 +356,5 @@ class Game:
                 "survived": int(self.alive), "fail_year": self.fail_year or "", "fail_reason": self.fail_reason or "",
                 "share_2030": last["gopro_share"] if self.alive else 0,
                 "cash_2030": round(self.firms["A"]["cash"], 1) if self.alive else "",
-                "gov_won": "" if self.gov_won is None else int(self.gov_won)}
+                "gov_won": "" if self.gov_won is None else int(self.gov_won),
+                "parent_funding": round(self.credit_used, 1)}   # what the parent put in to cover losses (With Starman)
