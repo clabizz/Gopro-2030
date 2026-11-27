@@ -102,11 +102,7 @@ class AiRun:
             self._count(answers)
             print(f"  {year}: loaded {len(answers)} saved answers")
             return answers
-        requests = {}
-        for g in live:
-            for j in C.FIRMS:
-                system, user, schema, max_tokens = agents.prompt(g, j, id(g) in self.reasoned)
-                requests[cid(g, year, j)] = llm.params(system, user, schema, max_tokens, self.model)
+        requests = {cid(g, year, j): self.request(g, j) for g in live for j in C.FIRMS}
         if not requests:                                    # every game is over: nothing to ask
             return {}
         answers = self._send(requests, str(year))
@@ -121,6 +117,12 @@ class AiRun:
         print(f"  {year}: {self.tokens['input']} tokens in, {self.tokens['output']} out, "
               f"{self.tokens['cache_read']} from cache; ${self.spent:.3f} so far")
         return answers
+
+    def request(self, g, j):
+        return llm.params(*agents.prompt(g, j, id(g) in self.reasoned), self.model)
+
+    def settle(self, year, live):
+        """After every live game has stepped this year: nothing here (the referee experiment uses it)."""
 
 
 def readable(r):
@@ -165,6 +167,8 @@ def play(games, mode, ai=None, force=None):
                 decisions.append(row)
             g.last_moves = moves
             g.step(year, moves)
+        if ai:
+            ai.settle(year, live)
     return decisions
 
 

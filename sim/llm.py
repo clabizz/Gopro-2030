@@ -31,18 +31,15 @@ def load_env():
     return float(os.environ.get("BUDGET_USD", C.BUDGET_USD_DEFAULT))
 
 
-def ask(system, user, schema, model=C.MODEL, max_tokens=300):
-    """One normal (non-batch) request; returns (parsed JSON or None if refused, usage)."""
-    response = client().messages.create(
-        model=model, max_tokens=max_tokens, system=system,
-        thinking={"type": "disabled"},                        # spec §13: thinking would eat the short max_tokens
-        output_config={"format": {"type": "json_schema", "schema": schema}},
-        messages=[{"role": "user", "content": user}],
-    )
+def ask(system, user, schema, model=C.MODEL, max_tokens=300, effort=None):
+    """One normal (non-batch) request; returns (parsed JSON or None if refused, usage).
+    effort (the referee): thinking on at that effort; without it, thinking is off.
+    schema None: no enforced format (the caller checks the JSON), for answers too large for the API's grammar."""
+    response = client().messages.create(**params(system, user, schema, max_tokens, model, effort))
     if response.stop_reason in ("refusal", "max_tokens"):     # refused, or cut off: the caller falls back
         return None, response.usage
     try:
-        return json.loads(next(b.text for b in response.content if b.type == "text")), response.usage
+        return obj(next(b.text for b in response.content if b.type == "text")), response.usage
     except (StopIteration, ValueError):
         return None, response.usage
 
@@ -57,10 +54,17 @@ def cost(usage, prices=C.PRICE_PER_MTOK):
 
 
 # ---- Message Batches (spec §13): one batch per simulated year ----------------------------------
-def params(system, user, schema, max_tokens, model=C.MODEL):
-    return {"model": model, "max_tokens": max_tokens, "system": system, "thinking": {"type": "disabled"},
-            "output_config": {"format": {"type": "json_schema", "schema": schema}},
-            "messages": [{"role": "user", "content": user}]}
+def params(system, user, schema, max_tokens, model=C.MODEL, effort=None):
+    """effort (the referee): thinking on at that effort; without it, thinking is off (spec §13: it would eat the short
+    max_tokens). schema None: no enforced format (the caller checks the JSON), for answers too large for the API's grammar."""
+    out = ({"format": {"type": "json_schema", "schema": schema}} if schema else {}) | ({"effort": effort} if effort else {})
+    return {"model": model, "max_tokens": max_tokens, "system": system, "output_config": out,
+            **({} if effort else {"thinking": {"type": "disabled"}}), "messages": [{"role": "user", "content": user}]}
+
+
+def obj(text):
+    """The JSON object in an answer; without an enforced format the model may wrap it in a code fence."""
+    return json.loads(text[text.find("{"):text.rfind("}") + 1])
 
 
 def submit(requests):
@@ -103,7 +107,7 @@ def results(batch_id):
             continue
         try:
             text = next(b.text for b in msg.content if b.type == "text")
-            out[r.custom_id] = {"answer": json.loads(text), "usage": usage, "error": None}
+            out[r.custom_id] = {"answer": obj(text), "usage": usage, "error": None}
         except (StopIteration, ValueError):
             out[r.custom_id] = {"answer": None, "usage": usage, "error": f"unreadable ({msg.stop_reason})"}
     return out

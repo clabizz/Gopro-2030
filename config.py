@@ -109,6 +109,8 @@ GOV_YEAR = 2027
 
 # ---- 13. Fixed costs, debt, survival ---------------------------------------
 SEGMENT_FIXED_COST = 10.0                          # PH: $M per active segment
+OVERHEAD_FIXED = 0.5                               # FIT 27 Nov 2026: half the file's overheads are fixed, half follow the
+                                                   # year's revenue (GoPro G&A -16% while revenue fell 33%, 9M 2026, 10-Q)
 CASH_THRESHOLD = 25.0                              # SPEC
 YEARS_BELOW_TO_FAIL = 2                            # SPEC
 REFINANCE_RATE = 0.15                              # SPEC: sensitivity run only

@@ -82,9 +82,11 @@ class Demand(unittest.TestCase):
         g2 = engine.Game(0, "Status quo", "With Starman", engine.SCENARIOS[0])
         self.assertAlmostEqual(g2._apply("A", lv2, 2026)[0], base)          # R&D covers them: no extra spending
         self.assertLess(g2.firms["A"]["q"], g.firms["A"]["q"])               # but less R&D is left for quality
-        self.assertEqual(g.overheads("A", 2026), C.gopro["finances"]["fixed_cost"])   # 2025 segments already paid
+        rev = C.gopro["finances"]["revenue"]
+        self.assertEqual(g.overheads("A", 2026, rev), C.gopro["finances"]["fixed_cost"])   # 2025 segments already paid
         g.firms["A"]["last_launch"]["AE"] = 2020                             # leaves a segment: saves its cost
-        self.assertEqual(g.overheads("A", 2026), C.gopro["finances"]["fixed_cost"] - C.SEGMENT_FIXED_COST)
+        self.assertEqual(g.overheads("A", 2026, rev), C.gopro["finances"]["fixed_cost"] - C.SEGMENT_FIXED_COST)
+        self.assertAlmostEqual(g.overheads("A", 2026, rev / 2), C.gopro["finances"]["fixed_cost"] * 0.75 - C.SEGMENT_FIXED_COST)
 
     def test_buyers_take_at_most_a_fifth_of_the_archive_a_year(self):
         g = engine.Game(0, "Status quo", "With Starman", engine.SCENARIOS[0])

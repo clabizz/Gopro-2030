@@ -244,12 +244,14 @@ class Game:
         last = self.firms[j]["last_launch"][s]
         return last is not None and year - last < C.ACTIVE_YEARS
 
-    def overheads(self, j, year):
-        """The file's overheads already pay for the segments the firm sold in during 2025; each segment more or less
-        than that adds or saves SEGMENT_FIXED_COST (27 Nov 2026: was charged on top)."""
+    def overheads(self, j, year, revenue):
+        """The file's overheads, half fixed and half following this year's revenue (OVERHEAD_FIXED). They already pay
+        for the segments the firm sold in during 2025; each segment more or less adds or saves SEGMENT_FIXED_COST."""
+        fin = C.COMPANIES[j]["finances"]
+        size = C.OVERHEAD_FIXED + (1 - C.OVERHEAD_FIXED) * revenue / fin["revenue"]
         start = sum(l is not None and 2025 - l < C.ACTIVE_YEARS for l in C.COMPANIES[j]["products"]["last_launch"].values())
         active = sum(self.active(j, s, year) for s in C.SEGMENTS)
-        return C.COMPANIES[j]["finances"]["fixed_cost"] + C.SEGMENT_FIXED_COST * (active - start)
+        return fin["fixed_cost"] * size + C.SEGMENT_FIXED_COST * (active - start)
 
     def _demand(self, year):
         """Units sold, {firm: {(segment, zone): million units}} (assumptions §1–2)."""
@@ -292,7 +294,7 @@ class Game:
                 gov, gov_cost = C.GOV_REVENUE, C.GOV_REVENUE * (1 - C.GOV_MARGIN)
         interest = C.gopro["finances"]["interest_rate"] * sum(a for a, _ in self.debt) if j == "A" else 0.0
         revenue = hw + subs + data + gov
-        profit = revenue - cogs - gov_cost - spend - self.overheads(j, year) - interest
+        profit = revenue - cogs - gov_cost - spend - self.overheads(j, year, revenue) - interest
         f["cash"] += profit
         f["revenue"], f["units"], f["profit"] = revenue, sum(units.values()), profit
         f["rd_spend"], f["mkt_spend"] = money["rd"], money["marketing"]

@@ -223,7 +223,7 @@ Reporting: split games into won / lost after the run; forced runs (always wins /
 ```
 Revenue = Σ units·net price + SubRevenue + DataRevenue + GovRevenue
 Costs   = Σ units·c + R&D + Mkt + Scale$ + Data$ + max(0, launches·launch cost − hardware R&D)
-          + F_j + F_s·(active segments − segments active in 2025) + interest
+          + F_j·(½ + ½·Rev[t]/Rev_2025) + F_s·(active segments − segments active in 2025) + interest
 (F_j is the file's overheads, which already pay for the 2025 segments: 27 Nov 2026, was charged on top)
 Cash[t+1] = Cash[t] + Revenue − Costs − debt due[t]
 A fails if Cash < C_min at the end of two consecutive years (one year below is a warning the agent sees),
