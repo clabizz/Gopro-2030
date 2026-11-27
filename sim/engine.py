@@ -195,6 +195,7 @@ class Game:
         self.shares = shares
         self.launched = {j: sum(decisions[j]["launches"].values()) for j in C.FIRMS}
         self._finance_A(year)
+        next(r for r in reversed(self.log) if r["firm"] == "A")["cash"] = round(self.firms["A"]["cash"], 1)   # after debts,
         self.paths.append(self._path_row(shares))
 
     def _apply(self, j, lv, year):

@@ -71,8 +71,19 @@ def view(game, j):
         "brand": zone({z: round(f["brand"][z]) for z in C.ZONES}), "sold_through_shops": round(f["retail"], 2),
         "subscribers_m": round(f["subs"], 2), "subscriber_renewal": C.SUB_RENEWAL, "archive_hours_m": round(f["archive"], 1),
     }
+    last = next((r for r in reversed(game.log) if r["firm"] == j), None)
+    if last:                                                 # where last year's money came from and went
+        overheads = last["revenue"] - last["cogs"] - last["spend"] - last["profit"]
+        own["last_year_accounts"] = {
+            "revenue": {"cameras": cr(last["hardware"]), "subscriptions": cr(last["subscriptions"]),
+                        "footage_licences": cr(last["data"]), "government": cr(last["government"])},
+            "costs": {"making_cameras": cr(last["cogs"]), "your_decisions_incl_launches": cr(last["spend"]),
+                      "overheads_segments_and_other": cr(overheads)},
+            "profit": cr(last["profit"])}
     if j == "A":
         own["debt"] = [{"amount": cr(a), "due": f"end of Year {rel(due)}"} for a, due in sorted(game.debt, key=lambda d: d[1])]
+        due = sum(a for a, d in game.debt if d == yr)
+        own["loss_you_can_absorb_this_year"] = cr(max(0.0, game.cash_available() - due))   # beyond it: out of funds
         if game.credit_cap:
             own["parent_credit_line_unused"] = cr(game.credit_cap - game.credit_used)
             own["government_tender"] = "one tender at the start of Year 2; better technology raises the odds" if game.gov_won is None \
@@ -143,7 +154,7 @@ def briefing(game, j):
         rows = [r for r in game.log if r["firm"] == j][-3:]
         facts = [f"revenue {arrow([r['revenue'] for r in rows], lambda x: f'{cr(x, 0):.0f}')} Cr",
                  f"cameras sold {arrow([r['units'] for r in rows], lambda x: f'{x:.2f}M')}",
-                 f"gross margin {arrow([(r['revenue'] - r['cogs']) / r['revenue'] if r['revenue'] else 0 for r in rows], lambda x: f'{x:.0%}')}",
+                 f"gross margin on cameras {arrow([(r['hardware'] - r['cogs']) / r['hardware'] if r['hardware'] else 0 for r in rows], lambda x: f'{x:.0%}')}",
                  f"cash at year end {arrow([r['cash'] for r in rows], lambda x: f'{cr(x, 0):.0f}')} Cr"]
         notes, period = [], f"Years {rows[0]['year'] - 2025} to {rows[-1]['year'] - 2025}"
     return {"market": market, "your_company_confidential": f"{period}: " + "; ".join(facts) + ". " + " ".join(notes)}
@@ -172,7 +183,7 @@ THE MARKET
 - Marketing builds your brand in the zone where you spend it; brand fades slowly.
 - Selling direct saves the shop's margin, but cameras that are not in shops are seen by fewer buyers. You can shift at most 10 points of sales between channels per year.
 - A scale programme lowers the cost of every camera you make over the following years; it pays more the more cameras you sell.
-- Subscribers pay every year and many renew. Their uploaded footage can be licensed to companies that train AI models; a data programme sells more of that archive. What a minute of footage is worth changes over time.
+- Subscribers pay every year and many renew. Their uploaded footage can be licensed to companies that train AI models; a data programme sells more of that archive. Footage you license is sold once and leaves the archive; the archive refills only slowly. What a minute of footage is worth changes over time.
 - The market may grow or shrink, memory chips and import duties change your costs, and governments can restrict who sells where.
 
 YOUR DECISIONS (all spending as a share of last year's revenue)
@@ -185,13 +196,19 @@ YOUR DECISIONS (all spending as a share of last year's revenue)
 - scale: scale programme, from 0.0 to 0.15.
 - data: data programme, from 0.0 to 0.15.
 - direct_change: change in the share of sales made direct rather than through shops, from -0.10 to +0.10.
-Values outside these ranges are cut back to the nearest limit. If you plan to spend more than your cash plus expected revenue, every spending line is cut in proportion.
+Values outside these ranges are cut back to the nearest limit. If you plan to spend more than your cash plus expected revenue, every spending line is cut in proportion; that limit is far above what a company short of cash can afford to lose.
+
+COSTS BESIDES YOUR DECISIONS
+- Each new model costs {launch} Cr to launch, on top of the shares above.
+- Each segment where you sell costs {segment} Cr a year to keep.
+- Your company also pays fixed overheads and, if it has debt, interest. Last year's accounts in your situation show all of these.
 
 MONEY AND TIME
 Money is in credits (Cr), in millions unless stated otherwise. Years are counted from Year 1. Your company continues after the last year you play; you are judged on your position at the end of the game, including cash and market share.
 
 HOW TO ANSWER
 Reply with the JSON object only, no text before or after it. Decide as the company's leadership would, using your objective, your situation, your rivals' public information and this year's conditions."""
+RULES = RULES.replace("{launch}", f"{cr(C.LAUNCH_COST)}").replace("{segment}", f"{cr(C.SEGMENT_FIXED_COST)}")
 
 _LEVERS = {"type": "object", "additionalProperties": False}
 _NUM, _INT = {"type": "number"}, {"type": "integer"}

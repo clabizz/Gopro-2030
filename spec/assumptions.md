@@ -272,6 +272,11 @@ With Starman: available cash = Cash + unused parent credit line, up to its cap.
 
 "Finances" = revenue, profit, cash, R&D and marketing spend, as of last year.
 
+Added 27 Nov 2026 (fix branch, after pilot 5): each firm also sees last year's accounts (revenue by source, cost of cameras,
+its decisions, overheads) and A sees the loss it can absorb this year before running out of funds; the rules state the launch
+and segment costs and that licensed footage leaves the archive. The briefing's margin is on cameras only, and A's cash is the
+cash after the Starman close. Agents decide from 2027: 2026 is played with every firm's real moves.
+
 **Money is disguised.** Every amount in a prompt is multiplied by one hidden constant **k = 0.62** and shown in "credits (Cr)". Same k for every firm and every amount, so all ratios stay true. Percent levers need no conversion back; the engine keeps real dollars. Examples: a $399 camera shows as 247 Cr, $800M revenue as 496M Cr. Before choosing, the recognition test runs with k = 0.62 and k = 1.37; keep the one that is recognised less (if both pass, 0.62). Unit volumes and shares are not scaled.
 
 ## 17. Build note: switching AI model

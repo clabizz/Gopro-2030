@@ -15,6 +15,9 @@ FIRMS = ("A", "B", "C")            # A = GoPro, B = DJI, C = Insta360 (never nam
 SEGMENTS = ("EV", "AE", "PC")      # everyday, action enthusiasts, pro creators
 ZONES = ("US", "ROW")
 YEARS = range(2026, 2031)
+FIRST_DECISION_YEAR = 2027        # 2026 is history (GoPro's nine months are reported): every firm plays its real 2026 moves
+                                  # (data/real_moves.toml) and agents decide from 2027 (27 Nov 2026, fix branch). Before, agents
+                                  # re-decided 2026, where With Starman cash is reset to 0 at the close whatever they spent
 STRATEGIES = ("Status quo", "Price war", "Move upmarket", "Data first")
 VERSIONS = ("Alone", "With Starman")
 GAMES_PER_CELL = 30                # SPEC

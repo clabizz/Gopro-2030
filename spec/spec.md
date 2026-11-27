@@ -154,7 +154,7 @@ Shock: crescita del mercato (±5 punti), esito dei lanci (circa 1 su 5 fallisce)
 | Prezzo della memoria | Torna normale dal 2027 | Resta alto fino al 2030 |
 | Domanda di video per l'AI | Cresce fino a 3 $ al minuto | Crolla fino a 0,20 $ al minuto |
 
-Il 2026 è uguale in tutti gli scenari; i mondi si separano dal 2027. Il prezzo dei video AI nel 2026 è ancora da decidere (proposta: 1,50 $).
+Il 2026 è uguale in tutti gli scenari; i mondi si separano dal 2027. **Ramo di prova del 27 novembre:** il 2026 si gioca con le mosse reali di tutte e tre le aziende (`data/real_moves.toml`) e gli agenti decidono dal 2027; prima gli agenti ridecidevano il 2026, dove con Starman la cassa torna a zero alla chiusura qualunque cosa spendano. Il prezzo dei video AI nel 2026 è ancora da decidere (proposta: 1,50 $).
 
 ## 9. Le strategie di GoPro
 

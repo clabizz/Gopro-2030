@@ -79,6 +79,17 @@ class Demand(unittest.TestCase):
         self.assertAlmostEqual(sum(draws) / len(draws), 1.0, delta=0.01)
         self.assertAlmostEqual(engine.launch_hit(*engine.AVERAGE_LAUNCH), 1.0, places=9)   # what the replay uses
 
+    def test_agents_see_their_accounts_and_cash_after_the_close(self):
+        g = engine.Game(0, "Status quo", "With Starman", engine.SCENARIOS[0])
+        g.step(2026, {j: agents._base() for j in C.FIRMS})
+        row = next(r for r in reversed(g.log) if r["firm"] == "A")
+        self.assertEqual(row["cash"], round(g.firms["A"]["cash"], 1))          # after the close, not before
+        own = agents.view(g, "A")["your_company"]
+        acc = own["last_year_accounts"]
+        self.assertAlmostEqual(sum(acc["revenue"].values()) - sum(acc["costs"].values()), acc["profit"], delta=0.5)
+        self.assertEqual(own["loss_you_can_absorb_this_year"], agents.cr(g.cash_available()))
+        self.assertIn(f"{agents.cr(C.LAUNCH_COST)} Cr to launch", agents.RULES)
+
     def test_momentum_fades_towards_the_balanced_start(self):
         steady = engine.steady_efficiencies()
         self.assertEqual(engine.EFF[2026], engine.efficiencies(C.MOMENTUM))   # 2026 keeps the fitted value
@@ -306,12 +317,13 @@ class AiAgents(unittest.TestCase):
             api.remove()
 
     def test_failed_answers_retry_once_then_fall_back(self):
-        g0 = run.build(1)[0]
-        first, always = run.cid(g0, 2026, "B"), run.cid(g0, 2026, "C")
+        g0 = next(g for g in run.build(1) if g.version == "With Starman")   # alone can run out of funds in 2026
+        y = C.FIRST_DECISION_YEAR                                           # 2026 is played with the real moves
+        first, always = run.cid(g0, y, "B"), run.cid(g0, y, "C")
         api = FakeApi(fail_first=[first], fail_always=[always])
         games, decisions, ai = self.run_ai(api)
         self.assertEqual(sum(first in b for b in api.batches.values()), 2)                     # asked again in a recovery batch
-        row = lambda j: next(r for r in decisions if r["year"] == 2026 and r["firm"] == j and r["game"] == 1
+        row = lambda j: next(r for r in decisions if r["year"] == y and r["firm"] == j and r["game"] == 1
                              and r["strategy"] == g0.strategy and r["version"] == g0.version and r["scenario_id"] == 1)
         self.assertNotIn("fallback", row("B")["corrections"])                                # recovered
         self.assertIn("fallback", row("C")["corrections"])                                   # failed twice

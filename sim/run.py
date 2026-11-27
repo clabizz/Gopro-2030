@@ -25,7 +25,7 @@ import time
 from pathlib import Path
 
 import config as C
-from sim import agents, engine, llm
+from sim import agents, calibrate, engine, llm
 
 
 def build(games_per_cell, refinance=False, strategies=C.STRATEGIES, versions=C.VERSIONS, worlds=None):
@@ -136,12 +136,15 @@ def play(games, mode, ai=None, force=None):
     decisions = []
     for year in C.YEARS:
         live = [g for g in games if g.alive]
-        answers = ai.year(year, live) if mode == "ai" else {}
+        history = year < C.FIRST_DECISION_YEAR
+        answers = ai.year(year, live) if mode == "ai" and not history else {}
         for g in live:
             moves = {}
             for j in C.FIRMS:
                 extra, note = {}, ""
-                if mode == "ai":
+                if history:                                  # the real move of that year, for every firm and strategy
+                    raw = calibrate.levers(j, year)
+                elif mode == "ai":
                     r = answers.get(cid(g, year, j))
                     if r and readable(r):
                         raw, extra = agents.from_answer(r["answer"]), r["answer"]
@@ -201,6 +204,10 @@ def test_command(model):
         if not g.alive:
             break
         moves = {}
+        if year < C.FIRST_DECISION_YEAR:                    # history: real moves, nothing to ask
+            g.last_moves = {j: calibrate.levers(j, year) for j in C.FIRMS}
+            g.step(year, g.last_moves)
+            continue
         for j in C.FIRMS:
             system, user, schema, max_tokens = agents.prompt(g, j, with_reason=(j == "A"))
             answer, usage = llm.ask(system, user, schema, model=model, max_tokens=max_tokens)
@@ -222,8 +229,9 @@ def test_command(model):
     per_call_batch = total / calls / 2                          # batch price is half the normal price
     print(f"\n{calls} calls: {tokens['input']} tokens in, {tokens['output']} out, {tokens['cache_read']} read from cache, "
           f"{tokens['cache_write']} written; ${total:.4f}")
-    print(f"Estimate at batch price: main study (28,800 calls) ${per_call_batch * 28800:.2f}; "
-          f"with sensitivity and checks (≈51,000 calls) ${per_call_batch * 51000:.2f}")
+    share = (C.YEARS.stop - C.FIRST_DECISION_YEAR) / len(C.YEARS)   # years agents decide; 28,800 / 51,000 were for all five
+    print(f"Estimate at batch price: main study ({28800 * share:,.0f} calls) ${per_call_batch * 28800 * share:.2f}; "
+          f"with sensitivity and checks (≈{51000 * share:,.0f} calls) ${per_call_batch * 51000 * share:.2f}")
     if not tokens["cache_read"]:
         print("Note: no cache reads in this test; in batches caching is best-effort, so the estimate assumes none.")
 
