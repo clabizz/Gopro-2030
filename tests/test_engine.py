@@ -86,6 +86,14 @@ class Demand(unittest.TestCase):
         g.firms["A"]["last_launch"]["AE"] = 2020                             # leaves a segment: saves its cost
         self.assertEqual(g.overheads("A", 2026), C.gopro["finances"]["fixed_cost"] - C.SEGMENT_FIXED_COST)
 
+    def test_buyers_take_at_most_a_fifth_of_the_archive_a_year(self):
+        g = engine.Game(0, "Status quo", "With Starman", engine.SCENARIOS[0])
+        before = g.firms["A"]["archive"]
+        lv = {j: agents._base() for j in C.FIRMS}
+        lv["A"]["data"] = C.LEVERS["data"][1]
+        g.step(2026, lv)
+        self.assertGreaterEqual(g.firms["A"]["archive"], before * (1 - C.ARCHIVE_SOLD_MAX))
+
     def test_the_average_launch_is_worth_one(self):
         r = __import__("random").Random(3)
         draws = [engine.launch_hit(r.random(), r.gauss(0, 1)) for _ in range(200000)]

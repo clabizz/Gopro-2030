@@ -112,7 +112,7 @@ def view(game, j):
     }
     return {
         "year": f"Year {rel(yr)}", "you": f"Company {j}",
-        "objective": C.OBJECTIVES[game.strategy if j == "A" else "rival"],
+        "objective": f"{C.OBJECTIVES[game.strategy]} {C.JUDGED_A}" if j == "A" else C.OBJECTIVES["rival"],
         "briefing": briefing(game, j),
         "money_unit": "credits (Cr); millions where not stated otherwise",
         "market_share_last_year": {f"Company {r}": round(game.shares[r], 1) for r in C.FIRMS} | {"others": 100 * C.OTHER_BRANDS_SHARE},
@@ -183,7 +183,7 @@ THE MARKET
 - Marketing builds your brand in the zone where you spend it; brand fades slowly.
 - Selling direct saves the shop's margin, but cameras that are not in shops are seen by fewer buyers. You can shift at most 10 points of sales between channels per year.
 - A scale programme lowers the cost of every camera you make over the following years; it pays more the more cameras you sell.
-- Subscribers pay every year and many renew. Their uploaded footage can be licensed to companies that train AI models; a data programme sells more of that archive. Footage you license is sold once and leaves the archive; the archive refills only slowly. What a minute of footage is worth changes over time.
+- Subscribers pay every year and many renew. Their uploaded footage can be licensed to companies that train AI models; a data programme sells more of that archive. Footage you license is sold once and leaves the archive; the archive refills only slowly. Buyers take at most a fifth of the archive in a year, however large the programme. What a minute of footage is worth changes over time.
 - The market may grow or shrink, memory chips and import duties change your costs, and governments can restrict who sells where.
 
 YOUR DECISIONS (all spending as a share of last year's revenue)

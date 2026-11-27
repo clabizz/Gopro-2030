@@ -181,7 +181,7 @@ SubRevenue = Subs · price_sub · (1 − service_cost)
 ```
 New hours each year  = h · Subs · consent
 Unsold[t+1]          = Unsold[t] − Sold[t] + new hours
-Sold[t]              = Unsold[t] · (1 − e^(−Data$ / cD))     saturating
+Sold[t]              = Unsold[t] · 20% · (1 − e^(−Data$ / cD))   saturating; at most a fifth a year (27 Nov 2026)
 DataRevenue          = Sold · 60 · price_per_min[t] · 50%
 ```
 

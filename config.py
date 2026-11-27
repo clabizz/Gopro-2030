@@ -96,7 +96,9 @@ SUB_SERVICE_COST = 0.25                        # SPEC
 # ---- 11. Archive and data licensing ----------------------------------------
 HOURS_PER_SUB = 2.0                            # PH: hours uploaded per subscriber per year
 CONSENT = 0.20                                 # SPEC
-DATA_SPEND_SCALE = 20.0                        # PH: $M of data spend that sells ~63% of the stock
+DATA_SPEND_SCALE = 20.0                        # PH: $M of data spend that sells ~63% of what buyers will take
+ARCHIVE_SOLD_MAX = 0.20                        # PH 27 Nov 2026: buyers take at most a fifth of the archive a year (deals are
+                                               # slow to close; before, a 5-10% programme sold most of it in one year)
 LICENCE_SHARE = 0.50                           # SPEC, to verify
 LICENCE_EXCLUSIVE = True                       # PROV: open decision 6, each hour sold once
 
@@ -174,6 +176,8 @@ OBJECTIVES = {                        # SPEC §9: only A's changes with the stra
     "Data first": "The footage archive is the business; cameras exist to fill it.",
     "rival": "Maximise profit and market share.",
 }
+JUDGED_A = ("You are judged at the end of the last year on your share of camera sales and on whether your camera "   # 27 Nov 2026:
+            "business pays its own way. Staying solvent while the camera business withers away is not success.")   # pilot 7 survivors were shells
 
 # ---- API (step 4) ----------------------------------------------------------
 MODEL = "claude-haiku-5-5"                         # SPEC §13

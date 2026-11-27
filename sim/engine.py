@@ -280,7 +280,7 @@ class Game:
                     * (1 + C.SUB_SW_BOOST * min(f["sw"], 100) / 100))
         f["subs"] = C.SUB_RENEWAL * f["subs"] + new_subs
         subs = f["subs"] * C.SUB_PRICE * (1 - C.SUB_SERVICE_COST)
-        sold = f["archive"] * (1 - math.exp(-money["data"] / C.DATA_SPEND_SCALE))
+        sold = f["archive"] * C.ARCHIVE_SOLD_MAX * (1 - math.exp(-money["data"] / C.DATA_SPEND_SCALE))
         f["archive"] += C.HOURS_PER_SUB * f["subs"] * C.CONSENT - (sold if C.LICENCE_EXCLUSIVE else 0.0)
         data = sold * 60 * ai * C.LICENCE_SHARE
         gov = gov_cost = 0.0
