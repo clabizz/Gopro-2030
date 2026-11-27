@@ -46,6 +46,39 @@ class Demand(unittest.TestCase):
         new = sum(C.SUB_ATTACH[s] * u for s, u in mix.items()) * C.gopro["customers"]["subscription_rate"] * (1 + C.SUB_SW_BOOST * min(f["sw"], 100) / 100)
         self.assertAlmostEqual(new, 2.36 - C.SUB_RENEWAL * 2.36 / 0.93, delta=0.01)
 
+    def test_rd_has_diminishing_returns_and_a_ceiling(self):
+        g = engine.rd_gain
+        self.assertAlmostEqual(g(88.8), 6 * __import__("math").log1p(88.8 / 40), delta=0.05)   # GoPro 2025: as before
+        self.assertGreater(g(250) - g(125), g(500) - g(250))                # each doubling buys less
+        self.assertLess(g(1e6), C.Q_GAIN + 1e-9)                            # no budget buys more than the ceiling
+
+    def test_2025_levers_hold_every_firms_quality_and_brand_without_momentum(self):
+        saved = engine.EFF
+        engine.EFF = {y: engine.efficiencies(0.0) for y in C.YEARS}
+        try:
+            g = engine.Game(0, "Status quo", "With Starman", engine.SCENARIOS[0])
+            g.shocks["rd"] = {k: 0.0 for k in g.shocks["rd"]}
+            g.shocks["growth"][2026] = -C.GROWTH                           # brand is bought per buyer: keep the market's size
+            before = {j: (g.firms[j]["q"], dict(g.firms[j]["brand"])) for j in C.FIRMS}
+            levers = {}
+            for j in C.FIRMS:                                               # each firm's 2025 spending, as a lever
+                fin, lv = C.COMPANIES[j]["finances"], agents._base()
+                lv.update(rd=fin["rd_spend"] / fin["revenue"], marketing=fin["marketing_spend"] / fin["revenue"], marketing_us=C.US_SHARE)
+                levers[j] = lv
+            g.step(2026, levers)
+            for j in C.FIRMS:
+                self.assertAlmostEqual(g.firms[j]["q"], before[j][0], places=6, msg=j)
+                for z in C.ZONES:
+                    self.assertAlmostEqual(g.firms[j]["brand"][z], before[j][1][z], places=6, msg=j)
+        finally:
+            engine.EFF = saved
+
+    def test_the_average_launch_is_worth_one(self):
+        r = __import__("random").Random(3)
+        draws = [engine.launch_hit(r.random(), r.gauss(0, 1)) for _ in range(200000)]
+        self.assertAlmostEqual(sum(draws) / len(draws), 1.0, delta=0.01)
+        self.assertAlmostEqual(engine.launch_hit(*engine.AVERAGE_LAUNCH), 1.0, places=9)   # what the replay uses
+
     def test_momentum_fades_towards_the_balanced_start(self):
         steady = engine.steady_efficiencies()
         self.assertEqual(engine.EFF[2026], engine.efficiencies(C.MOMENTUM))   # 2026 keeps the fitted value

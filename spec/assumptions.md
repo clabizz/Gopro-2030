@@ -65,7 +65,7 @@ Share_j = e^(V_j/λ)/D · D^λ / (e^V0 + D^λ),  where D = Σ_k e^(V_k/λ) over 
 ## 3. Quality (company-wide)
 
 ```
-Q[t+1] = Q[t]·(1 − δQ) + η_j · kQ · ln(1 + RD_hw / cQ) · (1 + ε_RD)
+Q[t+1] = Q[t]·(1 − δQ) + η_j · kQ · (1 − e^(−RD_hw / cQ)) · (1 + ε_RD)
 RD_hw = R&D · (1 − software share)
 ```
 
@@ -73,8 +73,8 @@ RD_hw = R&D · (1 − software share)
 |---|---|---|
 | δQ, decay (the frontier moves) | 10%/yr | A |
 | η_j, R&D efficiency | A 1.0, B 1.4, C 1.1 | A (B's shared tech) |
-| kQ, cQ, return curve | to set so that max R&D ≈ +10 pts/yr | A |
-| ε_RD, R&D shock | Normal(0, 25%) | A |
+| kQ, cQ, return curve | 11.9 pts/yr at most, $100M: saturating, so no budget buys a lead for ever (27 Nov 2026); GoPro's 2025 gain as before | A |
+| ε_RD, R&D shock | Normal(0, 12.5%), halved 27 Nov 2026: it drove most of the luck | A |
 | Q at start | from qualitative benchmark | A |
 
 ## 4. Software index (company-wide)
@@ -94,7 +94,8 @@ Effects: it slows novelty decay (section 5) and raises the subscription attach r
 
 ```
 N[t+1] = N[t]·(1 − δN·(1 − σ·SW/100)) + launches_s · kN · LaunchHit
-LaunchHit ~ 0 with prob. 20% (flop), else LogNormal(0, 0.3)
+LaunchHit ~ 0 with prob. 20% (flop), else LogNormal(0, 0.3) / 0.8, so the average launch is worth 1, as in the
+calibration replay, which counts every launch as an average one (27 Nov 2026)
 ```
 
 | Parameter | Value | Status |
@@ -255,7 +256,7 @@ With Starman: available cash = Cash + unused parent credit line, up to its cap.
 |---|---|
 | Market growth | Normal(0, 5 pts) |
 | Launch result | 20% flop, else LogNormal(0, 0.3) |
-| R&D result | Normal(0, 25%) |
+| R&D result | Normal(0, 12.5%) |
 | Memory and AI prices | Normal(0, 10%) around the scenario path |
 | Government tender | one draw in 2027 (section 12) |
 

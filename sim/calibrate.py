@@ -74,7 +74,7 @@ def quiet_game(year, firms, market_units, growth):
     years = list(growth)
     g.shocks = {"growth": {y: growth[y] - C.GROWTH for y in years},
                 "rd": {(j, y): 0.0 for j in C.FIRMS for y in years},
-                "launch": {(j, s, y): [(1.0, C.LAUNCH_SD / 2)] * 3 for j in C.FIRMS for s in C.SEGMENTS for y in years},
+                "launch": {(j, s, y): [engine.AVERAGE_LAUNCH] * 3 for j in C.FIRMS for s in C.SEGMENTS for y in years},
                 "memory": {y: 0.0 for y in years}, "ai": {y: 0.0 for y in years}, "gov": 1.0}
     g.shares = {j: 100 * SHARES_2022[j] for j in C.FIRMS} if year == 2022 else g.shares
     real_total = {y: market_units * math.prod(1 + growth[x] for x in years if x <= y) for y in years}

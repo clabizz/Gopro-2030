@@ -62,12 +62,16 @@ def steady_efficiencies():
     out = {}
     for j in C.FIRMS:
         f, fin = new_firm(j), C.COMPANIES[j]["finances"]
-        rd_hw, rd_sw = fin["rd_spend"] * (1 - C.RD_SOFTWARE_2025), fin["rd_spend"] * C.RD_SOFTWARE_2025
-        out[j] = {"q": f["q"] * C.Q_DECAY / (C.Q_GAIN * math.log1p(rd_hw / C.Q_SCALE)),
+        # the money the game spends at the 2025 levers: a share of revenue applied to the group budget where there is one
+        # (Insta360: 15.7% of $1,353M ≈ $212M, not the file's $82M), as _apply does
+        base = max(fin["revenue"], fin.get("spending_budget", 0.0)) / fin["revenue"]
+        rd, mkt = fin["rd_spend"] * base, fin["marketing_spend"] * base
+        rd_hw, rd_sw = rd * (1 - C.RD_SOFTWARE_2025), rd * C.RD_SOFTWARE_2025
+        out[j] = {"q": f["q"] * C.Q_DECAY / rd_gain(rd_hw),
                   "sw": f["sw"] * C.SW_DECAY / (C.SW_GAIN * math.log1p(rd_sw / C.SW_SCALE)), "brand": {}}
         for z in C.ZONES:
             share = C.US_SHARE if z == "US" else 1 - C.US_SHARE
-            spend = fin["marketing_spend"] * share
+            spend = mkt * share
             out[j]["brand"][z] = f["brand"][z] * C.BRAND_DECAY / (C.BRAND_GAIN * math.log1p(spend / (C.BRAND_SCALE * C.CAMERA_UNITS_2025 * share)))
     return out
 
@@ -75,6 +79,20 @@ def steady_efficiencies():
 def file_efficiencies():
     """The company files' R&D efficiency and plain gains: what the calibration replay of 2023-2025 uses."""
     return {j: {"q": C.COMPANIES[j]["position"]["rd_efficiency"], "sw": 1.0, "brand": {z: 1.0 for z in C.ZONES}} for j in C.FIRMS}
+
+
+def rd_gain(rd_hw):
+    """Quality bought by a year of hardware R&D ($M), with diminishing returns (assumptions §3)."""
+    return C.Q_GAIN * -math.expm1(-rd_hw / C.Q_SCALE)
+
+
+def launch_hit(u, z):
+    """How much one launch is worth: 0 if it flops, else lognormal, scaled so the average launch, flops included, is
+    worth 1, as in the calibration replay (assumptions §5). u: uniform draw, z: normal draw."""
+    return 0.0 if u < C.FLOP_PROB else math.exp(C.LAUNCH_SD * z - C.LAUNCH_SD ** 2 / 2) / (1 - C.FLOP_PROB)
+
+
+AVERAGE_LAUNCH = (1.0, (math.log(1 - C.FLOP_PROB) + C.LAUNCH_SD ** 2 / 2) / C.LAUNCH_SD)   # (u, z) with launch_hit = 1
 
 
 def recalibrate():
@@ -198,12 +216,11 @@ class Game:
         for s in C.SEGMENTS:
             f["price"][s] *= 1 + lv["price_change"][s]
         rd_hw, rd_sw = money["rd"] * (1 - lv["rd_software"]), money["rd"] * lv["rd_software"]
-        f["q"] = f["q"] * (1 - C.Q_DECAY) + EFF[year][j]["q"] * C.Q_GAIN * math.log1p(rd_hw / C.Q_SCALE) * (1 + sh["rd"][j, year])
+        f["q"] = f["q"] * (1 - C.Q_DECAY) + EFF[year][j]["q"] * rd_gain(rd_hw) * (1 + sh["rd"][j, year])
         f["sw"] = f["sw"] * (1 - C.SW_DECAY) + EFF[year][j]["sw"] * C.SW_GAIN * math.log1p(rd_sw / C.SW_SCALE)
         decay = C.NOVELTY_DECAY * (1 - C.SW_SLOWS_DECAY * min(f["sw"], 100) / 100)
         for s in C.SEGMENTS:
-            hits = [0.0 if u < C.FLOP_PROB else math.exp(C.LAUNCH_SD * z - C.LAUNCH_SD ** 2 / 2)
-                    for u, z in sh["launch"][j, s, year][:lv["launches"][s]]]
+            hits = [launch_hit(u, z) for u, z in sh["launch"][j, s, year][:lv["launches"][s]]]
             gain = C.NOVELTY_PER_LAUNCH * sum(hits)
             if lv["launches"][s]:
                 f["last_launch"][s] = year

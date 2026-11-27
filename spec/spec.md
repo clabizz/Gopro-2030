@@ -130,7 +130,7 @@ Tre livelli di incertezza, tenuti separati nei risultati:
 | Agenti | il campionamento del modello AI | no |
 | Shock di mercato | rumore con seme nel programma | sì, per seme |
 
-Shock: crescita del mercato (±5 punti), esito dei lanci (circa 1 su 5 fallisce), esito della R&S (±25%), prezzi di memoria e video AI (±10% attorno allo scenario), gara governativa.
+Shock: crescita del mercato (±5 punti), esito dei lanci (circa 1 su 5 fallisce), esito della R&S (±12,5%, dimezzato il 27 nov 2026), prezzi di memoria e video AI (±10% attorno allo scenario), gara governativa.
 
 **Stesso seme per la partita k in ogni casella:** tutte le strategie affrontano la stessa fortuna, quindi le differenze tra righe sono di strategia. Prima degli agenti AI si tara il rumore con una politica fissa: se il solo rumore sposta molto la sopravvivenza, è troppo forte. Una casella si rigioca senza shock per misurare quanta variabilità viene dagli agenti.
 
