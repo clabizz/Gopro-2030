@@ -1,16 +1,16 @@
 {
- "_note": "written by python3 -m sim.calibrate (calibration-20261127-021229); config.py reads it",
+ "_note": "written by python3 -m sim.calibrate (calibration-20261127-143334); config.py reads it",
  "weights": {
-  "q": 0.1012,
-  "b": 0.0225
+  "q": 0.1066,
+  "b": 0.0166
  },
  "start": {
   "A": {
-   "q": 81.61,
-   "sw": 78.43,
+   "q": 79.7,
+   "sw": 78.37,
    "brand": {
-    "US": 60.98,
-    "ROW": 47.86
+    "US": 60.94,
+    "ROW": 47.82
    },
    "novelty": {
     "EV": {
@@ -18,8 +18,8 @@
      "ROW": 37.52
     },
     "AE": {
-     "US": 48.97,
-     "ROW": 48.97
+     "US": 48.96,
+     "ROW": 48.96
     },
     "PC": {
      "US": 48.99,
@@ -28,11 +28,11 @@
    }
   },
   "B": {
-   "q": 54.06,
+   "q": 61.91,
    "sw": 108.06,
    "brand": {
-    "US": 24.44,
-    "ROW": 25.43
+    "US": 26.87,
+    "ROW": 28.53
    },
    "novelty": {
     "EV": {
@@ -50,11 +50,11 @@
    }
   },
   "C": {
-   "q": 28.85,
+   "q": 20.65,
    "sw": 69.8,
    "brand": {
-    "US": 18.04,
-    "ROW": 19.26
+    "US": 16.79,
+    "ROW": 17.67
    },
    "novelty": {
     "EV": {

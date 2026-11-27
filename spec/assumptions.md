@@ -103,7 +103,7 @@ calibration replay, which counts every launch as an average one (27 Nov 2026)
 | δN, base decay | 50%/yr (a model ages in ~2 years) | A |
 | σ, how much software slows decay | up to −30% | A |
 | Flop probability | 20% | A |
-| Launch cost | fixed $ per launch | A |
+| Launch cost | $15M per launch, paid out of hardware R&D (less R&D left for quality); only what R&D can't cover is extra spending (27 Nov 2026: real R&D already includes launches) | A |
 
 ## 6. Brand (per firm and zone)
 
@@ -150,9 +150,9 @@ K[t+1] = max(K_min, K[t] · (1 − kK · ln(1 + Scale$/cK) · (units_j / units_r
 |---|---|---|
 | c_base_s, base cost | EV / AE / PC, from margins | S (±20%) |
 | m_s, memory share of cost | 15% | A |
-| mem[t], memory premium | from the scenario | scenario |
+| mem[t], memory premium | high = +410%: fitted to GoPro's 2026 camera margin, −2.7% (10-Q Q3 2026, 9 months; 26.6% a year earlier). Memory is up over 600% since Q4 2025 (10-Q), so the whole fall is put on memory. Normal = 0 | scenario, FIT |
 | tariff[j,US] | per firm, by where it manufactures | A — **decide** |
-| K at start | A 1.0, B 0.85, C 0.95 | A |
+| K at start | A 0.962 (2025 replay camera margin = 26.3%, 10-K gross profit less subscriptions at their 71% margin), B 0.88, C 1.11 | A, D |
 | θ, scale exponent | 0.5 (bigger volume, bigger return) | A |
 | K_min, floor | 0.75 | A |
 
@@ -222,8 +222,9 @@ Reporting: split games into won / lost after the run; forced runs (always wins /
 
 ```
 Revenue = Σ units·net price + SubRevenue + DataRevenue + GovRevenue
-Costs   = Σ units·c + R&D + Mkt + Scale$ + Data$ + launches·launch cost
-          + F_j + Σ_active F_s + interest
+Costs   = Σ units·c + R&D + Mkt + Scale$ + Data$ + max(0, launches·launch cost − hardware R&D)
+          + F_j + F_s·(active segments − segments active in 2025) + interest
+(F_j is the file's overheads, which already pay for the 2025 segments: 27 Nov 2026, was charged on top)
 Cash[t+1] = Cash[t] + Revenue − Costs − debt due[t]
 A fails if Cash < C_min at the end of two consecutive years (one year below is a warning the agent sees),
 or immediately if a debt payment falls due and Cash < the amount due (no refinancing).

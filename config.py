@@ -57,11 +57,11 @@ Q_DECAY, Q_GAIN, Q_SCALE = 0.10, 11.9, 100.0   # PH: quality gain = Q_GAIN·(1 �
                                                # 27 Nov 2026): at most +11.9 points a year however big the budget, so the
                                                # richest firm can't buy its way ahead for ever. Gain unchanged at GoPro's 2025
                                                # R&D ($89M hardware); DJI's $231M buys 1.53× GoPro's (was 1.64× with ln(1 + R&D/40))
-MOMENTUM = 0.6                                 # FIT 26 Nov 2026: how much of the 2023-25 catch-up keeps going. 0: each firm's
-                                               # 2025 spending just holds its quality, software and brand; 1: the files'
-                                               # efficiencies (DJI and Insta360 keep climbing fast). 0.6 reproduces GoPro's
-                                               # 2026 nine months (hardware -40% vs -41%, revenue -38% vs -33%), so 2026 is
-                                               # no longer an out-of-sample test
+MOMENTUM = 0.5                                 # FIT 26 Nov 2026, refit 27 Nov: how much of the 2023-25 catch-up keeps going.
+                                               # 0: each firm's 2025 spending just holds its quality, software and brand; 1: the
+                                               # files' efficiencies (DJI and Insta360 keep climbing fast). 0.5 reproduces GoPro's
+                                               # 2026 nine months (hardware -43% vs -41%, revenue -40% vs -33%) now that launches
+                                               # are paid out of R&D (was 0.6), so 2026 is no longer an out-of-sample test
 MOMENTUM_FADE = 0.5                            # SPEC 26 Nov 2026: momentum halves each year after 2026 (0.6, 0.3, 0.15...), so
                                                # the 2023-25 catch-up fades instead of deciding 2030 before anyone moves
 RD_SOFTWARE_2025 = 0.30                        # PH: share of 2025 R&D on software, all firms (as in the calibration replay)
@@ -116,7 +116,9 @@ STARMAN_CREDIT_LINE = 50.0                         # PROV: base; sensitivity 0 /
 
 # ---- 14. Scenarios: (favourable, unfavourable) per uncertainty -------------
 BAN_LIFTED_YEAR = 2027
-MEMORY_PREMIUM = {"high": 0.80, "normal": 0.0}     # DATA: memory "+80%" in the 10-K
+MEMORY_PREMIUM = {"high": 4.1, "normal": 0.0}      # FIT 27 Nov 2026: GoPro's 2026 camera margin = -2.7% (10-Q Q3 2026,
+                                                   # nine months; 26.6% a year earlier). The 10-Q reports memory up over
+                                                   # 600% since Q4 2025; the whole fall is put on memory (was 0.80, 10-K)
 AI_PRICE_2026 = 1.50                               # PROV: open decision 3
 AI_PRICE_2030 = {"rising": 3.0, "collapsing": 0.20}  # SPEC
 PRICE_NOISE_SD = 0.10                              # SPEC
@@ -135,7 +137,9 @@ gopro, dji, insta360 = _load("gopro"), _load("dji"), _load("insta360")
 _cal = Path(__file__).parent / "data" / "calibrated.json"
 CALIBRATED = __import__("json").loads(_cal.read_text()) if _cal.exists() else {}
 BASE.update(CALIBRATED.get("weights", {}))
-COMPANIES = {c["code"]: c for c in (gopro, dji, insta360)}   # "A", "B", "C": the only names the engine uses
+COMPANIES = {c["code"]: c for c in (gopro, dji, insta360)}
+NAMES = {"A": "gopro", "B": "dji", "C": "insta360"}         # code -> section in data/real_moves.toml
+MOVES = tomllib.load(open(Path(__file__).parent / "data" / "real_moves.toml", "rb"))   # every firm's real 2023-26 moves   # "A", "B", "C": the only names the engine uses
 SEGMENT_KEYS = {"EV": "everyday", "AE": "action", "PC": "pro"}   # engine code -> key in the files
 ZONE_KEYS = {"US": "zone1", "ROW": "zone2"}
 

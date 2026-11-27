@@ -64,6 +64,7 @@ class Demand(unittest.TestCase):
             for j in C.FIRMS:                                               # each firm's 2025 spending, as a lever
                 fin, lv = C.COMPANIES[j]["finances"], agents._base()
                 lv.update(rd=fin["rd_spend"] / fin["revenue"], marketing=fin["marketing_spend"] / fin["revenue"], marketing_us=C.US_SHARE)
+                lv["launches"] = {s: C.MOVES[C.NAMES[j]]["2025"]["launches"].get(k, 0) for s, k in C.SEGMENT_KEYS.items()}
                 levers[j] = lv
             g.step(2026, levers)
             for j in C.FIRMS:
@@ -72,6 +73,18 @@ class Demand(unittest.TestCase):
                     self.assertAlmostEqual(g.firms[j]["brand"][z], before[j][1][z], places=6, msg=j)
         finally:
             engine.EFF = saved
+
+    def test_launches_come_out_of_rd_and_segments_out_of_overheads(self):
+        g = engine.Game(0, "Status quo", "With Starman", engine.SCENARIOS[0])
+        lv = agents._base()
+        base = g._apply("A", lv, 2026)[0]
+        lv2 = dict(lv, launches={"EV": 1, "AE": 1, "PC": 0})
+        g2 = engine.Game(0, "Status quo", "With Starman", engine.SCENARIOS[0])
+        self.assertAlmostEqual(g2._apply("A", lv2, 2026)[0], base)          # R&D covers them: no extra spending
+        self.assertLess(g2.firms["A"]["q"], g.firms["A"]["q"])               # but less R&D is left for quality
+        self.assertEqual(g.overheads("A", 2026), C.gopro["finances"]["fixed_cost"])   # 2025 segments already paid
+        g.firms["A"]["last_launch"]["AE"] = 2020                             # leaves a segment: saves its cost
+        self.assertEqual(g.overheads("A", 2026), C.gopro["finances"]["fixed_cost"] - C.SEGMENT_FIXED_COST)
 
     def test_the_average_launch_is_worth_one(self):
         r = __import__("random").Random(3)

@@ -199,8 +199,8 @@ YOUR DECISIONS (all spending as a share of last year's revenue)
 Values outside these ranges are cut back to the nearest limit. If you plan to spend more than your cash plus expected revenue, every spending line is cut in proportion; that limit is far above what a company short of cash can afford to lose.
 
 COSTS BESIDES YOUR DECISIONS
-- Each new model costs {launch} Cr to launch, on top of the shares above.
-- Each segment where you sell costs {segment} Cr a year to keep.
+- Each new model costs {launch} Cr to launch. It is paid out of your R&D share (leaving less for quality); only what that share can't cover comes on top.
+- Each segment where you sell costs {segment} Cr a year to keep. Your overheads already pay for the segments you sold in before Year 1: leaving one of them saves this amount, entering a new one adds it.
 - Your company also pays fixed overheads and, if it has debt, interest. Last year's accounts in your situation show all of these.
 
 MONEY AND TIME

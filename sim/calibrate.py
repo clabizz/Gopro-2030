@@ -14,21 +14,19 @@ import itertools
 import json
 import math
 import time
-import tomllib
 from pathlib import Path
 
 import config as C
 from sim import agents, demand, engine
 
 ROOT = Path(__file__).resolve().parent.parent
-MOVES = tomllib.load(open(ROOT / "data" / "real_moves.toml", "rb"))
-NAMES = {"A": "gopro", "B": "dji", "C": "insta360"}
+MOVES, NAMES = C.MOVES, C.NAMES
 SEG = {v: k for k, v in C.SEGMENT_KEYS.items()}                       # "everyday" -> "EV"
 MARKET = {2022: 3.8, 2023: 4.9, 2024: 6.3, 2025: C.CAMERA_UNITS_2025}   # M units: 2022 and 2025 derived, 2023-24 a smooth
                                                                       # path consistent with IDC's +61% in 2025
 GROWTH_2026 = C.GROWTH                 # the spec's +10%, fixed before scoring; IDC's +57% (one quarter, wider category)
                                        # gives GoPro +5%, 0% growth gives -31%: the test hinges on this unpublished number
-MEMORY = {2023: 0.0, 2024: 0.0, 2025: 0.4, 2026: 0.8}                 # memory premium: normal, then +80% by end 2025 (10-K)
+MEMORY = {2023: 0.0, 2024: 0.0, 2025: 0.4, 2026: C.MEMORY_PREMIUM["high"]}   # memory premium: normal, +80% by end 2025 (10-K), then 2026
 REVENUE_GROWTH = {                     # converts "share of that year's revenue" into the engine's "share of last year's"
     "A": {2023: 1005.5 / 1093.5, 2024: 801.5 / 1005.5, 2025: 651.5 / 801.5, 2026: 1 - 0.333},
     "B": {},

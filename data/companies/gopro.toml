@@ -29,7 +29,8 @@ price = { everyday = 219, action = 399, pro = 499 }   # data: US list prices (HE
 last_launch = { everyday = 2025, action = 2024, pro = 2025 }   # data: LIT HERO (announced 23 Sep, on sale 21 Oct 2025), HERO13 Black Sep 2024, MAX2 (360°) Sep 2025;
                                                      # the "pro" segment is pro and 360° cameras (decided 26 Nov 2026); Mission 1 joins it in May 2026
 novelty = { everyday = 81, action = 40, pro = 81 }   # derived: 100 × 0.5^(years since launch at end 2025)
-cost_index = 0.95             # derived: unit cost that reproduces the 33.6% gross margin (10-K)
+cost_index = 0.962            # derived 27 Nov 2026: the 2025 replay's camera margin = 26.3% (10-K gross profit less
+                              # subscriptions at their 9M-2025 margin, 71%; 10-Q). Was 0.95, fitted to 33.6% with subscriptions in
 sold_through_shops = 0.74     # data: retail 74% of revenue (10-K)
 units_last_year = 1.826       # data: cameras shipped 2025 (10-K)
 

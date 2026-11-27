@@ -66,7 +66,8 @@ def steady_efficiencies():
         # (Insta360: 15.7% of $1,353M ≈ $212M, not the file's $82M), as _apply does
         base = max(fin["revenue"], fin.get("spending_budget", 0.0)) / fin["revenue"]
         rd, mkt = fin["rd_spend"] * base, fin["marketing_spend"] * base
-        rd_hw, rd_sw = rd * (1 - C.RD_SOFTWARE_2025), rd * C.RD_SOFTWARE_2025
+        launches = sum(C.MOVES[C.NAMES[j]]["2025"]["launches"].values())   # its 2025 launches, paid out of R&D as in _apply
+        rd_hw, rd_sw = rd * (1 - C.RD_SOFTWARE_2025) - C.LAUNCH_COST * launches, rd * C.RD_SOFTWARE_2025
         out[j] = {"q": f["q"] * C.Q_DECAY / rd_gain(rd_hw),
                   "sw": f["sw"] * C.SW_DECAY / (C.SW_GAIN * math.log1p(rd_sw / C.SW_SCALE)), "brand": {}}
         for z in C.ZONES:
@@ -208,7 +209,9 @@ class Game:
         launch_cost = C.LAUNCH_COST * sum(lv["launches"].values())
         paid_share = f["revenue"] / rev if rev else 1.0
         cap = max(0.0, (self.cash_available() if j == "A" else f["cash"]) + f["revenue"])   # spec §4: cash + expected revenue
-        total, note = sum(money.values()) * paid_share + launch_cost, ""
+        # launches are paid out of hardware R&D, as in real accounts (27 Nov 2026); only what R&D can't cover comes on top
+        extra = lambda: max(0.0, launch_cost - money["rd"] * (1 - lv["rd_software"]))
+        total, note = sum(money.values()) * paid_share + extra(), ""
         if total > cap:                                  # cut every line in proportion
             cut = cap / total
             money = {k: v * cut for k, v in money.items()}
@@ -216,7 +219,7 @@ class Game:
             note = f"budget cut x{cut:.2f}"
         for s in C.SEGMENTS:
             f["price"][s] *= 1 + lv["price_change"][s]
-        rd_hw, rd_sw = money["rd"] * (1 - lv["rd_software"]), money["rd"] * lv["rd_software"]
+        rd_hw, rd_sw = max(0.0, money["rd"] * (1 - lv["rd_software"]) - launch_cost), money["rd"] * lv["rd_software"]
         f["q"] = f["q"] * (1 - C.Q_DECAY) + EFF[year][j]["q"] * rd_gain(rd_hw) * (1 + sh["rd"][j, year])
         f["sw"] = f["sw"] * (1 - C.SW_DECAY) + EFF[year][j]["sw"] * C.SW_GAIN * math.log1p(rd_sw / C.SW_SCALE)
         decay = C.NOVELTY_DECAY * (1 - C.SW_SLOWS_DECAY * min(f["sw"], 100) / 100)
@@ -235,11 +238,18 @@ class Game:
         f["retail"] = min(1.0, max(0.0, f["retail"] - lv["direct_change"]))
         drop = C.SCALE_GAIN * math.log1p(money["scale"] / C.SCALE_SCALE) * (f["units"] / C.UNITS_REF) ** C.SCALE_EXP
         f["cost"] = max(C.COST_FLOOR, f["cost"] * (1 - drop))
-        return sum(money.values()) * paid_share + launch_cost, money, note
+        return sum(money.values()) * paid_share + extra(), money, note
 
     def active(self, j, s, year):
         last = self.firms[j]["last_launch"][s]
         return last is not None and year - last < C.ACTIVE_YEARS
+
+    def overheads(self, j, year):
+        """The file's overheads already pay for the segments the firm sold in during 2025; each segment more or less
+        than that adds or saves SEGMENT_FIXED_COST (27 Nov 2026: was charged on top)."""
+        start = sum(l is not None and 2025 - l < C.ACTIVE_YEARS for l in C.COMPANIES[j]["products"]["last_launch"].values())
+        active = sum(self.active(j, s, year) for s in C.SEGMENTS)
+        return C.COMPANIES[j]["finances"]["fixed_cost"] + C.SEGMENT_FIXED_COST * (active - start)
 
     def _demand(self, year):
         """Units sold, {firm: {(segment, zone): million units}} (assumptions §1–2)."""
@@ -280,10 +290,9 @@ class Game:
                 self.gov_won = self.shocks["gov"] < min(C.GOV_P_MAX, max(C.GOV_P_MIN, p))
             if self.gov_won:
                 gov, gov_cost = C.GOV_REVENUE, C.GOV_REVENUE * (1 - C.GOV_MARGIN)
-        active = sum(self.active(j, s, year) for s in C.SEGMENTS)
         interest = C.gopro["finances"]["interest_rate"] * sum(a for a, _ in self.debt) if j == "A" else 0.0
         revenue = hw + subs + data + gov
-        profit = revenue - cogs - gov_cost - spend - C.COMPANIES[j]["finances"]["fixed_cost"] - C.SEGMENT_FIXED_COST * active - interest
+        profit = revenue - cogs - gov_cost - spend - self.overheads(j, year) - interest
         f["cash"] += profit
         f["revenue"], f["units"], f["profit"] = revenue, sum(units.values()), profit
         f["rd_spend"], f["mkt_spend"] = money["rd"], money["marketing"]

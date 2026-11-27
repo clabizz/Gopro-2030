@@ -20,6 +20,7 @@
 | US share of GoPro revenue | | 36.3% | 47.6% | 10-K |
 | Subscribers (M), retention | | | 2.36, 68% | 10-K |
 | 9 months 2026 vs 2025 | revenue $300.2M (−33.3%), hardware $216.9M (−41.4%) | | | 10-Q Q3 2026 — **out-of-sample test, never used to calibrate** |
+| 9 months 2026 vs 2025, costs | hardware cost of revenue 222.8 vs 271.8 (camera margin −2.7% vs 26.6%); subscriptions 83.3 revenue, 29.2 cost; R&D 82.5, S&M 73.5, G&A 36.4; operating loss −144.2, net loss −213.3; operating cash −52.5 (working capital +85); cash 33.5 at 30 Sep | | | 10-Q Q3 2026, statements read by a fetch agent 27 Nov 2026. The camera margin **is used** to fit the memory premium |
 
 **Debt at 31 Dec 2025** (10-K debt notes):
 - 2025 Term Loan: $49.8M outstanding, SOFR + 7.5% (≈ 11.5%), matures 22 Jan 2028, $9.55M due within 12 months.
