@@ -2,6 +2,12 @@
 
 Three AI agents, standing in for GoPro, DJI and Insta360 without their names, play the action-camera market from 2026 to 2030 inside a simulation that applies the market's rules. Four GoPro strategies × alone / with the Starman deal × 8 worlds × 30 games = 1,920 games. Method: Tranchero et al. (2026), *Strategic Management Journal*.
 
+## The finding (27 Nov 2026)
+
+A GoPro that stays only in cameras can't pay its own way by 2030. Alone it runs out of funds in 2026 in all 960 games (the debt due and the real 2026 loss come before any decision). With Starman, where the parent covers every loss, none of the 960 games ends 2030 with profit ≥ 0 and a camera share of at least 10%; the parent puts in a median $128–371M by strategy. The reason is R&D scale: matching DJI's quality takes about $200M of hardware R&D a year, against GoPro's revenue of about $300M. A search for GoPro's best plan in every world, with extra help on top, confirms it (only the best world, with the tender always won and overheads that shrink with revenue, just breaks even).
+
+**Read first:** [reports/ai-20261127-210401-main/report.md](reports/ai-20261127-210401-main/report.md) (main study, notes at the end) and [reports/bestshot/report.md](reports/bestshot/report.md) (fairness check). Earlier pilots, made on earlier engines, are in [reports/archive/](reports/archive/README.md) with one line each on what changed.
+
 The full design is in [spec/spec.md](spec/spec.md) (Italian); the formulas are in [spec/assumptions.md](spec/assumptions.md).
 
 ## Where things are
@@ -13,7 +19,7 @@ The full design is in [spec/spec.md](spec/spec.md) (Italian); the formulas are i
 | `data/real_moves.toml` | what the companies actually did in 2023–2026, used for calibration and the 2026 test |
 | `data/sources.md` | where every real number came from |
 | `config.py` | every other number: market, segments, scenarios, survival rules, calibrated weights, API settings |
-| `data/calibrated.json` | written by `python3 -m sim.calibrate`: fitted weights and each firm's quality, software, brand and novelty at the end of the 2022–2025 replay. The game starts from it. **Not present yet**: no calibration variant passes the checks (spec §10). |
+| `data/calibrated.json` | written by `python3 -m sim.calibrate`: fitted weights and each firm's quality, software, brand and novelty at the end of the 2022–2025 replay. The game starts from it. |
 | `sim/engine.py`, `sim/demand.py` | the market rules |
 | `sim/agents.py` | what each agent sees (`view`), the prompt, the fixed rule-based agents |
 | `sim/llm.py` | the only place the program talks to an AI model |
@@ -21,10 +27,13 @@ The full design is in [spec/spec.md](spec/spec.md) (Italian); the formulas are i
 | `sim/calibrate.py` | fits the engine to 2023–2025 and runs the 2026 test |
 | `sim/recognition.py` | checks whether the model can tell who the companies are |
 | `sim/report.py` | turns a run into tables and a short report |
+| `sim/bestshot.py` | the fairness check: searches GoPro's best plan in every world, no API calls (`python3 -m sim.bestshot`) |
+| `sim/referee.py` | experiment: an AI referee instead of the market equations (not used in the main study) |
+| `research_notes/` | notes behind `reports/Contratto GoPro Starman.md`, the reading of the merger agreement |
 | `tests/` | `python3 -m unittest discover tests` |
 | `visuals/` | dashboard, animated explainer and game view, with their mock data in `visuals/mock_data/` |
-| `reports/` | one folder per run worth keeping: report, main tables, `games.csv` and `paths.csv` for the visuals. **In git.** |
-| `results/` | raw runs: every decision, every batch answer, every year. **Not in git** (large, rebuildable). |
+| `reports/` | the current results (main study, fairness check, merger agreement); `reports/archive/` holds runs made on earlier engines. **In git.** |
+| `results/` | raw runs: every decision, every batch answer, every year. **Not in git** (large, rebuildable), except the main study's; older runs in `results/archive/`. |
 
 ## Setup
 
@@ -48,7 +57,8 @@ BUDGET_USD=10
 | Calibration and the 2026 test | `python3 -m sim.calibrate` | free |
 | One game with the AI agents | `python3 -m sim.run test` | ≈ $0.002 |
 | Pilot: one cell, 30 games | `python3 -m sim.run --games 30 --strategies "Status quo" --versions "With Starman" --worlds 1 --label pilot` | ≈ $0.10 |
-| Main study, 1,920 games | `python3 -m sim.run --label main` | ≈ $3–4 |
+| Main study, 1,920 games | `python3 -m sim.run --label main` | ≈ $1.15 |
+| Fairness check | `python3 -m sim.bestshot` | free, ≈ 6 min |
 | A run stopped half way | `python3 -m sim.run --resume results/<run folder>` | only what is left |
 | Report for any run | `python3 -m sim.report results/<run folder>` | free |
 

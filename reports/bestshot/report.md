@@ -134,7 +134,7 @@ Rule agent = the dry-run's Status quo GoPro (R&D 15%, marketing 10%, one everyda
 
 The plan held constant 2027-2030 (prices EV −10%, AE −2%, PC +3%; 2 action and 1 pro launch a year; R&D 30%, software 5%;
 marketing 6%; scale 1%; data 5%; direct −3%) was pinned with `--force`. Status quo, With Starman, world 1, 30 games:
-the same cell as pilot 9, where the AI agent played GoPro. Run: `reports/ai-20261127-195142-bestplan-vs-ai-fixed` ($0.036).
+the same cell as pilot 9, where the AI agent played GoPro. Run: `reports/archive/ai-20261127-195142-bestplan-vs-ai-fixed` ($0.036).
 
 | GoPro | rivals | profit ≥ 0 and share ≥ 10% in 2030 | 2030 share | parent money | 2030 hardware | 2030 quality GoPro / DJI |
 |---|---|---|---|---|---|---|
