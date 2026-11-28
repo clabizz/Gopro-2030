@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 import config as C
-from sim import agents, calibrate, engine, referee, run
+from sim import agents, calibrate, engine, llm, referee, run
 
 
 def echo(g, year):
@@ -67,6 +67,11 @@ class Referee(unittest.TestCase):
         self.assertEqual(len(calls), 2 * len(C.YEARS))
         self.assertEqual(calls[-1]["input"]["moves"]["A"]["plan"], "plan")     # the plan reaches the referee
         self.assertTrue(all(r["other_ideas"] == "plan" for r in decisions if r["year"] >= C.FIRST_DECISION_YEAR))
+
+    def test_reading_answers_without_a_format(self):     # pilot 9: fences and a stray closing brace
+        self.assertEqual(llm.obj('```json\n{"a": {"b": 1}}}\n```'), {"a": {"b": 1}})
+        with self.assertRaises(ValueError):
+            llm.obj("no json here")
 
     def test_failure_ends_the_game(self):
         g = referee.RefereeGame(0, "Status quo", "Alone", engine.SCENARIOS[0])

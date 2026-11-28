@@ -58,8 +58,12 @@ def efficiencies(m):
 def steady_efficiencies():
     """How much quality, software and brand each firm's money buys, set so that its 2025 spending holds its starting
     level (decided 26 Nov 2026): if nobody changes anything, nobody drifts, and every change in a game comes from the
-    decisions and the scenario. Marketing is split by the size of the zones. {firm: {"q": x, "sw": x, "brand": {zone: x}}}"""
-    out = {}
+    decisions and the scenario. Marketing is split by the size of the zones. {firm: {"q": x, "sw": x, "brand": {zone: x}}}
+    Quality is the exception (27 Nov 2026): one efficiency for every firm, the market's 2025 quality held on the market's
+    2025 R&D. Per firm, GoPro's legacy quality 80 on $89M made its dollars buy 1.24 against DJI's 0.67 (Insta360 0.32),
+    the reverse of the files' rd_efficiency; a high-R&D GoPro then reached $2.1B of 2030 hardware against AI rivals.
+    So a firm whose quality exceeds what its spending holds now drifts down, and one below it drifts up."""
+    out, held, bought = {}, 0.0, 0.0
     for j in C.FIRMS:
         f, fin = new_firm(j), C.COMPANIES[j]["finances"]
         # the money the game spends at the 2025 levers: a share of revenue applied to the group budget where there is one
@@ -68,12 +72,15 @@ def steady_efficiencies():
         rd, mkt = fin["rd_spend"] * base, fin["marketing_spend"] * base
         launches = sum(C.MOVES[C.NAMES[j]]["2025"]["launches"].values())   # its 2025 launches, paid out of R&D as in _apply
         rd_hw, rd_sw = rd * (1 - C.RD_SOFTWARE_2025) - C.LAUNCH_COST * launches, rd * C.RD_SOFTWARE_2025
-        out[j] = {"q": f["q"] * C.Q_DECAY / rd_gain(rd_hw),
+        held, bought = held + f["q"] * C.Q_DECAY, bought + rd_gain(rd_hw)
+        out[j] = {"q": None,
                   "sw": f["sw"] * C.SW_DECAY / (C.SW_GAIN * math.log1p(rd_sw / C.SW_SCALE)), "brand": {}}
         for z in C.ZONES:
             share = C.US_SHARE if z == "US" else 1 - C.US_SHARE
             spend = mkt * share
             out[j]["brand"][z] = f["brand"][z] * C.BRAND_DECAY / (C.BRAND_GAIN * math.log1p(spend / (C.BRAND_SCALE * C.CAMERA_UNITS_2025 * share)))
+    for j in C.FIRMS:
+        out[j]["q"] = held / bought
     return out
 
 

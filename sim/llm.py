@@ -16,7 +16,7 @@ def client():
     """One client for the whole run: a throwaway client can close its connection while results are still downloading."""
     global _CLIENT
     if _CLIENT is None:
-        _CLIENT = anthropic.Anthropic()
+        _CLIENT = anthropic.Anthropic(timeout=120.0)   # 27 Nov 2026: a call with no limit hung for 2.5 h after its batch ended
     return _CLIENT
 
 
@@ -63,8 +63,9 @@ def params(system, user, schema, max_tokens, model=C.MODEL, effort=None):
 
 
 def obj(text):
-    """The JSON object in an answer; without an enforced format the model may wrap it in a code fence."""
-    return json.loads(text[text.find("{"):text.rfind("}") + 1])
+    """The first JSON object in an answer; without an enforced format the model may wrap it in a code fence or add a
+    stray closing brace after it. Raises ValueError if there is none."""
+    return json.JSONDecoder().raw_decode(text, text.index("{"))[0]
 
 
 def submit(requests):
@@ -91,9 +92,20 @@ def wait(batch_id, poll_seconds=60):
         time.sleep(poll_seconds)
 
 
-def results(batch_id):
-    """{custom_id: {"answer": dict | None, "usage": dict | None, "error": str | None}}, matched by id, never by position."""
-    import json
+def results(batch_id, tries=3):
+    """{custom_id: {"answer": dict | None, "usage": dict | None, "error": str | None}}, matched by id, never by position.
+    A dropped download starts again (pilot 10: a read timeout halfway through a large referee batch)."""
+    import httpx2
+    for t in range(tries):
+        try:
+            return _results(batch_id)
+        except (anthropic.APIConnectionError, httpx2.TransportError) as e:
+            if t == tries - 1:
+                raise
+            print(f"  batch {batch_id}: download failed ({type(e).__name__}), starting again")
+
+
+def _results(batch_id):
     out = {}
     for r in client().messages.batches.results(batch_id):
         res = r.result

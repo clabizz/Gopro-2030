@@ -57,7 +57,10 @@ Q_DECAY, Q_GAIN, Q_SCALE = 0.10, 11.9, 100.0   # PH: quality gain = Q_GAIN·(1 �
                                                # 27 Nov 2026): at most +11.9 points a year however big the budget, so the
                                                # richest firm can't buy its way ahead for ever. Gain unchanged at GoPro's 2025
                                                # R&D ($89M hardware); DJI's $231M buys 1.53× GoPro's (was 1.64× with ln(1 + R&D/40))
-MOMENTUM = 0.5                                 # FIT 26 Nov 2026, refit 27 Nov: how much of the 2023-25 catch-up keeps going.
+MOMENTUM = 0.0                                 # FIT 26 Nov 2026, refit 27 Nov (0.5), then 0.0 on 27 Nov evening: with one quality
+                                               # efficiency for every firm (engine.steady_efficiencies) no catch-up is needed;
+                                               # 2026 test: hardware -39.7% vs -41.4%, revenue -36.8% vs -33.3% (0.1 gives -43/-40).
+                                               # Before: how much of the 2023-25 catch-up keeps going.
                                                # 0: each firm's 2025 spending just holds its quality, software and brand; 1: the
                                                # files' efficiencies (DJI and Insta360 keep climbing fast). 0.5 reproduces GoPro's
                                                # 2026 nine months (hardware -43% vs -41%, revenue -40% vs -33%) now that launches

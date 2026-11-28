@@ -52,7 +52,7 @@ class Demand(unittest.TestCase):
         self.assertGreater(g(250) - g(125), g(500) - g(250))                # each doubling buys less
         self.assertLess(g(1e6), C.Q_GAIN + 1e-9)                            # no budget buys more than the ceiling
 
-    def test_2025_levers_hold_every_firms_quality_and_brand_without_momentum(self):
+    def test_2025_levers_hold_every_brand_and_the_markets_quality_without_momentum(self):
         saved = engine.EFF
         engine.EFF = {y: engine.efficiencies(0.0) for y in C.YEARS}
         try:
@@ -67,8 +67,10 @@ class Demand(unittest.TestCase):
                 lv["launches"] = {s: C.MOVES[C.NAMES[j]]["2025"]["launches"].get(k, 0) for s, k in C.SEGMENT_KEYS.items()}
                 levers[j] = lv
             g.step(2026, levers)
+            # one quality efficiency for all (27 Nov 2026): the market's quality holds, each firm drifts to what it pays for
+            self.assertAlmostEqual(sum(g.firms[j]["q"] for j in C.FIRMS), sum(q for q, _ in before.values()), places=6)
+            self.assertLess(g.firms["A"]["q"], before["A"][0])                 # GoPro's legacy quality fades
             for j in C.FIRMS:
-                self.assertAlmostEqual(g.firms[j]["q"], before[j][0], places=6, msg=j)
                 for z in C.ZONES:
                     self.assertAlmostEqual(g.firms[j]["brand"][z], before[j][1][z], places=6, msg=j)
         finally:
@@ -118,7 +120,7 @@ class Demand(unittest.TestCase):
         self.assertEqual(engine.EFF[2026], engine.efficiencies(C.MOMENTUM))   # 2026 keeps the fitted value
         for j in C.FIRMS:
             gaps = [abs(engine.EFF[y][j]["q"] - steady[j]["q"]) for y in C.YEARS]
-            self.assertTrue(all(a > b for a, b in zip(gaps, gaps[1:])), j)   # closer to balanced every year
+            self.assertTrue(all(a >= b for a, b in zip(gaps, gaps[1:])), j)   # never further from balanced (all 0 at MOMENTUM 0)
 
 
 class Levers(unittest.TestCase):
@@ -239,6 +241,23 @@ class WholeRun(unittest.TestCase):
         mock_paths = "strategy,version,scenario_id,game,year,gopro_share,dji_share,insta_share,gopro_cash".split(",")
         self.assertTrue(set(mock_games) <= set(games[0].summary()))
         self.assertEqual(list(games[0].paths[0]), mock_paths)
+
+
+class Force(unittest.TestCase):
+    def test_forced_levers_leave_the_real_2026_alone(self):    # 27 Nov 2026: they replaced GoPro's real 2026 moves
+        from sim import calibrate
+        rows = run.play(run.build(1, strategies=("Status quo",), versions=("With Starman",), worlds={1}), "rules", force={"rd": 0.35})
+        a = {r["year"]: r["rd"] for r in rows if r["firm"] == "A"}
+        self.assertEqual(a[2026], engine.clamp(calibrate.levers("A", 2026))[0]["rd"])
+        self.assertEqual(a[C.FIRST_DECISION_YEAR], 0.35)
+
+
+class BestShot(unittest.TestCase):
+    def test_search_never_does_worse_than_its_starting_plans(self):
+        from sim import bestshot
+        start = {y: agents._base() for y in bestshot.DECIDE}
+        _, o = bestshot.search(False, starts=3, steps=10, tried=[start])
+        self.assertGreaterEqual(bestshot.score(o), bestshot.score(bestshot.outcome(start)))
 
 
 if __name__ == "__main__":
@@ -429,3 +448,4 @@ class SentButNotSaved(unittest.TestCase):
             self.assertFalse((out / "batches" / "2026.pending").exists())
         finally:
             api.remove()
+

@@ -22,6 +22,7 @@ import config as C
 from sim import agents, engine, llm, run
 
 REFEREE_EFFORT = "medium"                       # Haiku 5.5's default; thinking on (the referee has the hard job)
+# pilot 9: at medium effort Haiku's thinking reached 16,000 tokens in 1 referee answer in 6, so the cap is 32,000
 
 PLAN_ASK = ("\n\nAlso give `reason`: why you chose these moves, in at most 30 words; and `other_ideas`: anything you do this "
             "year beyond these levers (deals, partnerships, new kinds of product or service, cost cuts, financing...), in at "
@@ -203,14 +204,19 @@ class Referee(run.AiRun):
     def settle(self, year, live):
         system = [{"type": "text", "text": RULES, "cache_control": {"type": "ephemeral"}}]
         inputs = {run.cid(g, year, "R"): situation(g, year, g.moves) for g in live}
-        requests = {c: llm.params(system, json.dumps(x, ensure_ascii=False, separators=(",", ":")), None, 16000, self.model,
+        requests = {c: llm.params(system, json.dumps(x, ensure_ascii=False, separators=(",", ":")), None, 32000, self.model,
                                   REFEREE_EFFORT) for c, x in inputs.items()}
-        res = self._send(requests, f"{year}-referee")
-        bad = {c: requests[c] for c in requests if not fits((res.get(c) or {}).get("answer"), SCHEMA)}
-        if bad:                             # one recovery batch, then the engine plays those games' year
-            print(f"  {year}: {len(bad)} referee answers unusable, retrying once")
-            res.update(self._send(bad, f"{year}-referee-recovery"))
-        (self.out / "batches" / f"{year}-referee.json").write_text(json.dumps(res))
+        path = self.out / "batches" / f"{year}-referee.json"
+        if path.exists():                   # --resume: this year's verdicts are already paid for
+            res = json.loads(path.read_text())
+            self._count(res)
+        else:
+            res = self._send(requests, f"{year}-referee")
+            bad = {c: requests[c] for c in requests if not fits((res.get(c) or {}).get("answer"), SCHEMA)}
+            if bad:                         # one recovery batch, then the engine plays those games' year
+                print(f"  {year}: {len(bad)} referee answers unusable, retrying once")
+                res.update(self._send(bad, f"{year}-referee-recovery"))
+            path.write_text(json.dumps(res))
         for p in (self.out / "batches").glob(f"{year}-referee*.pending"):
             p.unlink()
         fallbacks = 0
@@ -240,11 +246,19 @@ def main():
     ap.add_argument("--worlds", type=lambda s: {int(x) for x in s.split(",")}, default={1})
     ap.add_argument("--refinance", action="store_true")
     ap.add_argument("--label", default="")
+    ap.add_argument("--resume", type=Path, help="an earlier referee run's folder: same games, saved answers not paid again")
     a = ap.parse_args()
+    if a.resume:
+        out, a = a.resume, argparse.Namespace(**json.loads((a.resume / "args.json").read_text()))
+        (out / "referee.jsonl").unlink(missing_ok=True)   # rewritten in full from the saved verdicts
+    else:
+        out = Path("results") / (time.strftime("referee-%Y%m%d-%H%M%S") + (f"-{a.label}" if a.label else ""))
+        out.mkdir(parents=True)
+        (out / "args.json").write_text(json.dumps({**vars(a), "worlds": sorted(a.worlds), "resume": None}))
     for name in a.strategies + a.versions:
         if name not in C.STRATEGIES + C.VERSIONS:
             raise SystemExit(f"unknown strategy or version: {name}")
-    out = Path("results") / (time.strftime("referee-%Y%m%d-%H%M%S") + (f"-{a.label}" if a.label else ""))
+    a.worlds = set(a.worlds)
     games = [RefereeGame(k, s, v, sc, a.refinance) for s in a.strategies for v in a.versions
              for sc in engine.SCENARIOS if sc["id"] in a.worlds for k in range(a.games)]
     ai = Referee(out, games, C.MODEL)

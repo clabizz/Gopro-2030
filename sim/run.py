@@ -154,7 +154,7 @@ def play(games, mode, ai=None, force=None):
                         raw, note = agents.fallback(g, j), f"fallback: {r['error'] if r else 'no answer'}"
                 else:
                     raw = agents.decide(g, j, mode)
-                if j == "A" and force:                       # sensitivity: pin some of GoPro's levers
+                if j == "A" and force and not history:       # sensitivity: pin some of GoPro's levers (2026 stays real)
                     raw = {**raw, **force}
                 lv, fixes = engine.clamp(raw)
                 moves[j] = lv
