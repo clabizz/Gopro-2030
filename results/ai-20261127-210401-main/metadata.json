@@ -1,0 +1,46 @@
+{
+ "mode": "ai",
+ "model": "claude-haiku-5-5",
+ "games_per_cell": 30,
+ "games": 1920,
+ "refinance": false,
+ "seed": 2030,
+ "commit": "6665724",
+ "money_disguise": 1.37,
+ "settings": {
+  "thinking": "disabled",
+  "max_tokens": [
+   150,
+   300
+  ]
+ },
+ "label": "main",
+ "strategies": [
+  "Status quo",
+  "Price war",
+  "Move upmarket",
+  "Data first"
+ ],
+ "versions": [
+  "Alone",
+  "With Starman"
+ ],
+ "worlds": null,
+ "overrides": {},
+ "forced_levers": {},
+ "seconds": 2136.9,
+ "api_requests": 17280,
+ "tokens": {
+  "input": 12739491,
+  "output": 1534619,
+  "cache_read": 22949068
+ },
+ "cost_usd": 1.1356,
+ "batches": [
+  "msgbatch_01NZMj2FDoG6UYPNqK54NxnY",
+  "msgbatch_011mMP7AHxYspEVkWfUPvEZX",
+  "msgbatch_01MNNRnNDkrNUThzegAEJuKB",
+  "msgbatch_01XhgrprvrpNqZ4gQnZv5JJf"
+ ],
+ "reasoned_games": 192
+}

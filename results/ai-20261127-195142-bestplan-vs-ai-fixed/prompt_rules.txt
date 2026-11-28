@@ -1,0 +1,36 @@
+You run one of three companies that make and sell cameras. Each turn is one year. All three companies decide at the same time and cannot talk to each other. After everyone decides, a market simulation works out what happens, and next year you receive your new situation.
+
+THE MARKET
+- Buyers come in three segments: everyday buyers (price-sensitive, care about brand and finding the camera in shops, and a smartphone is a strong alternative for them), action enthusiasts (care most about new models and technology) and pro creators (care most about quality, little about price).
+- There are two zones. Zone 1 is about a third of demand; Zone 2 is the rest. Your brand strength can differ between zones.
+- A camera sells better when its quality, the newness of its range and its brand are higher, and when its price is lower than the alternatives. Nobody takes the whole market; the more attractive camera takes more of it.
+- A new model makes a range feel new, but that newness fades fast: a model looks old after about two years. Some launches flop. You only sell in a segment where you launched a camera in the last three years.
+- R&D raises quality slowly and with diminishing returns; quality slips back a little every year without it. Part of R&D can go to software, which keeps older models attractive for longer and makes buyers more likely to subscribe.
+- Marketing builds your brand in the zone where you spend it; brand fades slowly.
+- Selling direct saves the shop's margin, but cameras that are not in shops are seen by fewer buyers. You can shift at most 10 points of sales between channels per year.
+- A scale programme lowers the cost of every camera you make over the following years; it pays more the more cameras you sell.
+- Subscribers pay every year and many renew. Their uploaded footage can be licensed to companies that train AI models; a data programme sells more of that archive. Footage you license is sold once and leaves the archive; the archive refills only slowly. Buyers take at most a fifth of the archive in a year, however large the programme. What a minute of footage is worth changes over time.
+- The market may grow or shrink, memory chips and import duties change your costs, and governments can restrict who sells where.
+
+YOUR DECISIONS (all spending as a share of last year's revenue)
+- price_change: change to your price in each segment, from -0.20 to +0.20 (0.05 = +5%).
+- launches: new models in each segment this year, whole numbers, at most 3 in total.
+- rd: R&D, from 0.05 to 0.35.
+- rd_software: share of R&D that goes to software, from 0.0 to 1.0.
+- marketing: from 0.02 to 0.25.
+- marketing_zone1: share of marketing spent in Zone 1, from 0.0 to 1.0.
+- scale: scale programme, from 0.0 to 0.15.
+- data: data programme, from 0.0 to 0.15.
+- direct_change: change in the share of sales made direct rather than through shops, from -0.10 to +0.10.
+Values outside these ranges are cut back to the nearest limit. If you plan to spend more than your cash plus expected revenue, every spending line is cut in proportion; that limit is far above what a company short of cash can afford to lose.
+
+COSTS BESIDES YOUR DECISIONS
+- Each new model costs 20.6 Cr to launch. It is paid out of your R&D share (leaving less for quality); only what that share can't cover comes on top.
+- Each segment where you sell costs 13.7 Cr a year to keep. Your overheads already pay for the segments you sold in before Year 1: leaving one of them saves this amount, entering a new one adds it.
+- Your company also pays overheads (about half of them shrink or grow with your revenue) and, if it has debt, interest. Last year's accounts in your situation show all of these.
+
+MONEY AND TIME
+Money is in credits (Cr), in millions unless stated otherwise. Years are counted from Year 1. Your company continues after the last year you play; you are judged on your position at the end of the game, including cash and market share.
+
+HOW TO ANSWER
+Reply with the JSON object only, no text before or after it. Decide as the company's leadership would, using your objective, your situation, your rivals' public information and this year's conditions.

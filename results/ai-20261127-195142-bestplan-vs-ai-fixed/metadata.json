@@ -1,0 +1,61 @@
+{
+ "mode": "ai",
+ "model": "claude-haiku-5-5",
+ "games_per_cell": 30,
+ "games": 30,
+ "refinance": false,
+ "seed": 2030,
+ "commit": "6665724",
+ "money_disguise": 1.37,
+ "settings": {
+  "thinking": "disabled",
+  "max_tokens": [
+   150,
+   300
+  ]
+ },
+ "label": "bestplan-vs-ai-fixed",
+ "strategies": [
+  "Status quo"
+ ],
+ "versions": [
+  "With Starman"
+ ],
+ "worlds": [
+  1
+ ],
+ "overrides": {},
+ "forced_levers": {
+  "price_change": {
+   "EV": -0.1,
+   "AE": -0.02,
+   "PC": 0.03
+  },
+  "launches": {
+   "EV": 0,
+   "AE": 2,
+   "PC": 1
+  },
+  "rd": 0.3,
+  "rd_software": 0.05,
+  "marketing": 0.06,
+  "scale": 0.01,
+  "data": 0.05,
+  "direct_change": -0.03
+ },
+ "seconds": 1577.7,
+ "api_requests": 450,
+ "tokens": {
+  "input": 400465,
+  "output": 48262,
+  "cache_read": 715223
+ },
+ "cost_usd": 0.0358,
+ "batches": [
+  "msgbatch_019uPJfQXmFoTLcUiGg712Y2",
+  "msgbatch_017Nu6v3oMQKoYotBzJ1UQQ5",
+  "msgbatch_01H9qVAVgip6xNLUuaGqEstA",
+  "msgbatch_01Si6pMRmZ6baDg7AuHTVxSB"
+ ],
+ "reasoned_games": 3
+}
