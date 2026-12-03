@@ -1,8 +1,10 @@
 # API keys
 .env
-# Run outputs and cached model answers (large, regenerable)
+# Run outputs (large, rebuildable); the main study and one archive run are force-added
 results/
-# Local test pages built by mock/build_harness.py
-mock/_test_*.html
+# Local test pages built by visuals/build_harness.py
+visuals/_test_*.html
 __pycache__/
 .DS_Store
+# Local preview settings
+.claude/

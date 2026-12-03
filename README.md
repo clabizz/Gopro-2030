@@ -18,6 +18,7 @@ The full design is in [spec/spec.md](spec/spec.md) (Italian); the formulas are i
 | `data/companies/` | **one file per company** (`gopro.toml`, `dji.toml`, `insta360.toml`): every starting number, tagged data / derived / estimate, and the confidential briefing notes. Edit these to change a company. |
 | `data/real_moves.toml` | what the companies actually did in 2023–2026, used for calibration and the 2026 test |
 | `data/sources.md` | where every real number came from |
+| `data/agent_view_example.txt` | exactly what an agent is shown in one year (`python3 -m sim.agents`) |
 | `config.py` | every other number: market, segments, scenarios, survival rules, calibrated weights, API settings |
 | `data/calibrated.json` | written by `python3 -m sim.calibrate`: fitted weights and each firm's quality, software, brand and novelty at the end of the 2022–2025 replay. The game starts from it. |
 | `sim/engine.py`, `sim/demand.py` | the market rules |
@@ -31,7 +32,7 @@ The full design is in [spec/spec.md](spec/spec.md) (Italian); the formulas are i
 | `sim/referee.py` | experiment: an AI referee instead of the market equations (not used in the main study) |
 | `research_notes/` | notes behind `reports/Contratto GoPro Starman.md`, the reading of the merger agreement |
 | `tests/` | `python3 -m unittest discover tests` |
-| `visuals/` | dashboard, animated explainer and game view, with their mock data in `visuals/mock_data/` |
+| `visuals/` | dashboard, animated explainer and game view, built before the results on invented mock data (`visuals/mock_data/`), and still showing it |
 | `reports/` | the current results (main study, fairness check, merger agreement); `reports/archive/` holds runs made on earlier engines. **In git.** |
 | `results/` | raw runs: every decision, every batch answer, every year. **Not in git** (large, rebuildable), except the main study's; older runs in `results/archive/`. |
 
@@ -76,11 +77,11 @@ All on "Status quo" and "Data first", in the best and worst worlds: add `--strat
 | Market growth 0% / 20% | `--set GROWTH=0.0` / `--set GROWTH=0.20` |
 | Segments 50 / 35 / 15 | `--set 'SEGMENT_SHARE={"EV": 0.50, "AE": 0.35, "PC": 0.15}'` |
 | Government tender always won / lost | `--versions "With Starman" --set GOV_P_MIN=1.0 --set GOV_P_MAX=1.0` / `... GOV_P_MIN=0.0 --set GOV_P_MAX=0.0` |
-| Starman credit line $0 / $150M | `--versions "With Starman" --set STARMAN_CREDIT_LINE=0` / `=150` |
+| Cap on the losses Starman covers: $0 / $150M (default: no cap) | `--versions "With Starman" --set STARMAN_CREDIT_LINE=0` / `=150` |
 | GoPro may refinance at 15% | `--versions Alone --refinance` (all 4 strategies) |
 | GoPro copies rivals' strengths | `--strategies "Status quo" --force scale=0.15` / `--force rd_software=1.0` / `--force scale=0.0 --force rd_software=0.0` |
 | Second model | `--model <model id>` (rerun the recognition test with it first) |
 
 ## What to show (the visuals)
 
-After a run, `python3 -m sim.report` copies `games.csv` and `paths.csv` into `reports/<run>/`. They have the same columns as `visuals/mock_data/`, so the dashboard, explainer and game view can show real results by swapping in those two files.
+After a run, `python3 -m sim.report` copies `games.csv` and `paths.csv` into `reports/<run>/`. They have the same columns as `visuals/mock_data/`, so the dashboard, explainer and game view can show real results by swapping in those two files. Not done yet: the pages still show mock data (with a banner saying so) and the older wording "recapitalised" for what is now "With Starman".
