@@ -1,5 +1,5 @@
 # DJI = "Company B" in the simulation. Real names in this file never reach the agents.
-# DRAFT for review, 20 Nov 2026. Sources: data/sources.md.
+# Written 20 Nov 2026. Sources: data/sources.md.
 # DJI is private: almost everything here is derived from its market share or estimated. Published estimates of
 # its total revenue range from $4.6B to $56B, so none is used.
 # Tags: data · derived · estimate. Money in real $M at the end of 2025.
@@ -29,7 +29,7 @@ units_last_year = 6.67        # derived: 66% of 10.1M
 [position]
 quality = 161                 # derived: model steady state for $330M R&D at 1.4× efficiency (shared technology)
 software = 108                # derived: same rule, 30% software
-rd_efficiency = 1.4           # spec: shares technology with its other product lines
+rd_efficiency = 1.4           # spec: shares technology with its other product lines (used only in the 2023-25 replay; the game gives every firm one efficiency)
 brand = { zone1 = 44, zone2 = 56 }   # estimate: about a quarter of sales in Zone 1
 tariff_zone1 = 0.075          # data, approx.: IEEPA tariffs struck down Feb 2026; Section 301 duty on Chinese cameras remains
 

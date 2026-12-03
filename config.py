@@ -41,8 +41,10 @@ TARGET_ZONE1_SHARES_2025 = {"A": 0.476}   # DATA: US share of GoPro revenue (10-
 
 # ---- 2. Customer choice ----------------------------------------------------
 REF_PRICE = {"EV": 234, "AE": 449, "PC": 649}           # DATA: launch price bands
-BASE = {"alpha": 2.0, "q": 0.0745, "n": 0.0414, "b": 0.0466, "avail": 1.0}   # C: q, n, b fitted 25 Nov 2026 (sim/calibrate.py);
-                                                                       # alpha fixed at 2.0 (history cannot identify it); avail not fitted
+BASE = {"alpha": 2.0, "q": 0.0745, "n": 0.0414, "b": 0.0466, "avail": 1.0}   # q and b are replaced by the fitted values in
+                                                                       # data/calibrated.json (below), n by the launch rule
+                                                                       # (below); alpha fixed at 2.0 (history cannot identify
+                                                                       # it); avail not fitted
 MULT = {                                                 # SPEC multipliers of BASE
     "EV": {"alpha": 1.5, "q": 0.5, "n": 1.0, "b": 1.5, "avail": 1.5},
     "AE": {"alpha": 1.0, "q": 1.0, "n": 1.5, "b": 1.0, "avail": 1.0},
@@ -57,14 +59,10 @@ Q_DECAY, Q_GAIN, Q_SCALE = 0.10, 11.9, 100.0   # PH: quality gain = Q_GAIN·(1 �
                                                # 27 Nov 2026): at most +11.9 points a year however big the budget, so the
                                                # richest firm can't buy its way ahead for ever. Gain unchanged at GoPro's 2025
                                                # R&D ($89M hardware); DJI's $231M buys 1.53× GoPro's (was 1.64× with ln(1 + R&D/40))
-MOMENTUM = 0.0                                 # FIT 26 Nov 2026, refit 27 Nov (0.5), then 0.0 on 27 Nov evening: with one quality
-                                               # efficiency for every firm (engine.steady_efficiencies) no catch-up is needed;
-                                               # 2026 test: hardware -39.7% vs -41.4%, revenue -36.8% vs -33.3% (0.1 gives -43/-40).
-                                               # Before: how much of the 2023-25 catch-up keeps going.
-                                               # 0: each firm's 2025 spending just holds its quality, software and brand; 1: the
-                                               # files' efficiencies (DJI and Insta360 keep climbing fast). 0.5 reproduces GoPro's
-                                               # 2026 nine months (hardware -43% vs -41%, revenue -40% vs -33%) now that launches
-                                               # are paid out of R&D (was 0.6), so 2026 is no longer an out-of-sample test
+MOMENTUM = 0.0                                 # how much of the 2023-25 catch-up keeps going after 2025: 0 = each firm's
+                                               # 2025 spending just holds its software and brand; 1 = the company files'
+                                               # efficiencies. 0 since every firm has one quality efficiency (27 Nov 2026);
+                                               # 2026 test: hardware -39.7% vs -41.4%, revenue -36.8% vs -33.3%
 MOMENTUM_FADE = 0.5                            # SPEC 26 Nov 2026: momentum halves each year after 2026 (0.6, 0.3, 0.15...), so
                                                # the 2023-25 catch-up fades instead of deciding 2030 before anyone moves
 RD_SOFTWARE_2025 = 0.30                        # PH: share of 2025 R&D on software, all firms (as in the calibration replay)
@@ -148,7 +146,7 @@ CALIBRATED = __import__("json").loads(_cal.read_text()) if _cal.exists() else {}
 BASE.update(CALIBRATED.get("weights", {}))
 COMPANIES = {c["code"]: c for c in (gopro, dji, insta360)}
 NAMES = {"A": "gopro", "B": "dji", "C": "insta360"}         # code -> section in data/real_moves.toml
-MOVES = tomllib.load(open(Path(__file__).parent / "data" / "real_moves.toml", "rb"))   # every firm's real 2023-26 moves   # "A", "B", "C": the only names the engine uses
+MOVES = tomllib.load(open(Path(__file__).parent / "data" / "real_moves.toml", "rb"))   # every firm's real 2023-26 moves
 SEGMENT_KEYS = {"EV": "everyday", "AE": "action", "PC": "pro"}   # engine code -> key in the files
 ZONE_KEYS = {"US": "zone1", "ROW": "zone2"}
 

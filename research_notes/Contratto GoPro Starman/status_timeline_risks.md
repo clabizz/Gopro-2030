@@ -210,7 +210,7 @@ GPRO traded at about $0.54–0.55 on 25–27 Nov 2026, less than half the $1.14 
 - Recent press repeats company statements and flags the default and waiver risk. It gives no independent estimate of closing probability. — [Digital Camera World, 17 Nov 2026](https://www.digitalcameraworld.com/au/cameras/action-cameras/gopros-merger-with-starman-could-be-at-risk-gopro-pushes-back-the-merger-deadline-and-warns-of-late-financial-results)
 
 ### Inferences
-These are my own calculations, not from sources.
+These are our  calculations, not from sources.
 - At $0.55 (25 Nov close), the $1.14 cash alone gives a gross spread of about $0.59 per share (about +107%). Using the proxy's $1.29 figure, the spread is about +135%.
 - A crude break-even probability: assume a break price around the low end of Houlihan's wind-down range ($0.06–$0.30) and ignore the time value of money. That gives an implied closing probability of roughly 30–45%. The estimate is very sensitive to the assumed break price.
 - The cash amount could be cut by the Net Working Capital adjustment, and a reverse split before closing would equitably adjust the per-share terms. Both make the true per-share payout less certain than $1.14.

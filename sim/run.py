@@ -293,7 +293,7 @@ def main():
     write_csv(out / "paths.csv", [r for g in games for r in g.paths])
     write_csv(out / "decisions.csv", decisions)
     write_csv(out / "years.csv", [{**_ids(g), **r} for g in games for r in g.log])
-    meta |= {"seconds": round(time.time() - t0, 1), "api_requests": len(decisions) if ai else 0,
+    meta |= {"seconds": round(time.time() - t0, 1), "api_requests": sum(d["year"] >= C.FIRST_DECISION_YEAR for d in decisions) if ai else 0,
              "tokens": dict(ai.tokens) if ai else {}, "cost_usd": round(ai.spent, 4) if ai else 0.0,
              "batches": ai.batch_ids if ai else [], "reasoned_games": len(ai.reasoned) if ai else 0}
     (out / "metadata.json").write_text(json.dumps(meta, indent=1))

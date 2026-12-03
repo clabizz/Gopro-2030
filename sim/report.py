@@ -62,7 +62,9 @@ def md_table(rows):
 def main(run_dir, reports=Path("reports")):
     run = Path(run_dir)
     meta = json.loads((run / "metadata.json").read_text())
-    games, decisions = read(run / "games.csv"), read(run / "decisions.csv")
+    games = read(run / "games.csv")
+    # only the agents' decisions: 2026 rows are the companies' real moves, logged for every game
+    decisions = [d for d in read(run / "decisions.csv") if int(d["year"]) >= C.FIRST_DECISION_YEAR]
     out = Path(reports) / run.name
     out.mkdir(parents=True, exist_ok=True)
     versions = list(dict.fromkeys(g["version"] for g in games))

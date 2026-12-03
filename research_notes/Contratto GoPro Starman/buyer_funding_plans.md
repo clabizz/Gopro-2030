@@ -25,7 +25,7 @@ The legal buyer is Action Acquisition LLC ("Parent"), a Delaware LLC with no ope
 - SNP announced "Liberty Series" 800G/1.6T AI optical transceivers at OFC in March 2026. This comes from a search snippet only, because the OFC page failed to load. — [OFC exhibitor news](https://www.ofcconference.org/news-media/exhibitor-news/starman-new-photonics-debuts-liberty-series”-ai-transceivers-and-expands-u-s-optical-manufacturing/)
 - RedShark News (2 Sep 2026) reports two things: Starman Optical, Inc. was incorporated on 31 Aug 2026, one day before the announcement, and SNP is "reportedly still building its first US factory, in New Jersey". It describes the public track record as "thin". — [RedShark News](https://www.redsharknews.com/gopro-starman-optical-takeover)
 - TechCrunch says Starman Optical lacks a significant track record by which to judge its performance. — [TechCrunch](https://techcrunch.com/2026/09/01/gopro-to-be-acquired-for-285m-will-remain-a-public-company/)
-- No source I found discloses revenue, customers, shipments or capacity for Starman Holding, Starman Optical or SNP. A secondary source says the merger announcement did not disclose them either. — [CineD](https://www.cined.com/gopro-has-found-its-buyer-starman-optical-285-million-and-a-pivot-into-ai-data-center-optics/)
+- No source we  discloses revenue, customers, shipments or capacity for Starman Holding, Starman Optical or SNP. A secondary source says the merger announcement did not disclose them either. — [CineD](https://www.cined.com/gopro-has-found-its-buyer-starman-optical-285-million-and-a-pivot-into-ai-data-center-optics/)
 
 **Listing and "Class A shares"**
 - Starman is private and has no listed shares. The "Class A common stock" in the deal is GoPro's own. GoPro survives as the issuer and stays on Nasdaq. Each GoPro share becomes 0.1 share of surviving-corporation Class A plus $1.14 in cash. Each Merger Sub share becomes 18.57 surviving-corporation Class A shares, which leaves Parent with about 90% and existing holders with about 10%. — [Proxy](https://www.sec.gov/Archives/edgar/data/1500435/000162828026075498/a2026preliminaryproxystate.htm)
@@ -52,9 +52,9 @@ The legal buyer is Action Acquisition LLC ("Parent"), a Delaware LLC with no ope
 
 ### Gaps
 - The ownership of Action Acquisition LLC (its members, and whether Midtown takes equity in Parent in return for the $395M) is not disclosed. The Commitment Letter itself is not public.
-- I found no revenue, balance sheet, headcount or customer list for Starman Holding, SNP or Digital Gadgets.
-- I found no filing or credible news that confirms the identity or principals of Midtown Equities LLC.
-- A GadgetReview claim, citing The Verge, about Digital Gadgets COVID-19 test contracts and a donation controversy could not be verified. My search turned up nothing, so I left it out.
+- We found no revenue, balance sheet, headcount or customer list for Starman Holding, SNP or Digital Gadgets.
+- We found no filing or credible news that confirms the identity or principals of Midtown Equities LLC.
+- A GadgetReview claim, citing The Verge, about Digital Gadgets COVID-19 test contracts and a donation controversy could not be verified. Our search turned up nothing, so we  it out.
 
 ## 2. How the deal is funded, and whether any of it is earmarked for GoPro after closing
 
@@ -76,13 +76,13 @@ The only disclosed funding is the Midtown Equities equity Commitment Letter of u
 - Termination fee: $10.0M, payable by GoPro to Parent in specified cases, about 3.5% of equity value. No reverse termination fee payable by Parent is described. GoPro's remedies are specific performance and, "in certain circumstances, monetary damages". — [Proxy](https://www.sec.gov/Archives/edgar/data/1500435/000162828026075498/a2026preliminaryproxystate.htm)
 
 ### Inferences
-- Rough sources and uses, my own arithmetic from the filed figures. Cash to holders is about $1.14 × 219.44M ≈ $250M. Warrant cash-outs are about $33.6M, which brings the total to about $285M, the headline "equity value". Debt payoff is about $92M. Together that is about $377M before fees and severance, against a $395M commitment. That leaves roughly $15–20M of headroom at most. Nothing in the documents earmarks even that for operations.
+- Rough sources and uses, our  arithmetic from the filed figures. Cash to holders is about $1.14 × 219.44M ≈ $250M. Warrant cash-outs are about $33.6M, which brings the total to about $285M, the headline "equity value". Debt payoff is about $92M. Together that is about $377M before fees and severance, against a $395M commitment. That leaves roughly $15–20M of headroom at most. Nothing in the documents earmarks even that for operations.
 - For the simulation, assume GoPro's post-closing funding is GoPro's own operating cash flow plus whatever SNP-related revenue appears, plus any future equity raise by the surviving listed company. Treat any injection from Parent or Midtown beyond closing as uncommitted.
 - Retiring about $92M of secured debt removes interest and covenant pressure. The Yorkville debentures and trade payables, including large past-due AP, remain unless Parent assumes or addresses them.
 
 ### Gaps
-- Whether the Commitment Letter was actually extended to 31 Mar 2027 by the 25 Nov 2026 covenant deadline. I found no 8-K disclosing it as of 27 Nov 2026.
-- Midtown's own source of funds, its consideration (equity in Parent?), and any guarantee or limited guarantee or damages cap. The "Damages Commitment" section header appears in the Proxy, but the excerpts I read do not give a dollar cap.
+- Whether the Commitment Letter was actually extended to 31 Mar 2027 by the 25 Nov 2026 covenant deadline. We found no 8-K disclosing it as of 27 Nov 2026.
+- Midtown's own source of funds, its consideration (equity in Parent?), and any guarantee or limited guarantee or damages cap. The "Damages Commitment" section header appears in the Proxy, but the excerpts we  do not give a dollar cap.
 - No post-closing credit facility, working-capital line or capex plan is disclosed.
 
 ## 3. The buyer's stated plans for GoPro after closing

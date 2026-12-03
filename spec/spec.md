@@ -1,7 +1,7 @@
 # GoPro 2030
 Specifica della simulazione con agenti AI
 
-Versione del 18 novembre 2026 (aggiorna quella del 16 novembre). Metodo: Tranchero et al. (2026), "Simulating strategic interactions with AI agents", Strategic Management Journal.
+Versione del 18 novembre 2026, aggiornata al 28 novembre con le scelte fatte durante la costruzione (registro in fondo). I risultati sono in [reports/ai-20261127-210401-main/report.md](../reports/ai-20261127-210401-main/report.md). Metodo: Tranchero et al. (2026), "Simulating strategic interactions with AI agents", Strategic Management Journal.
 
 Tre agenti AI, che rappresentano GoPro, DJI e Insta360 senza nome, giocano il mercato delle action camera dentro un programma che calcola le regole del mercato. Confrontiamo 4 strategie di GoPro, ciascuna da sola e con Starman, in 8 scenari, con 30 ripetizioni ciascuna: 1.920 partite fino al 2030.
 
@@ -29,7 +29,7 @@ Tre agenti AI senza nome. Lo smartphone non è un agente: è un'alternativa semp
 | Azienda B | DJI | Molto grande e liquida, condivide la tecnologia con altre linee di prodotto, prezzi aggressivi | Profitto e quota |
 | Azienda C | Insta360 | Specialista di una nicchia tecnica, in crescita e in utile | Profitto e quota |
 
-**Stesso menu per tutti, vantaggi nei numeri.** Tutti e tre gli agenti hanno le stesse leve. Il vantaggio di ciascuno sta nella situazione di partenza, non in una leva riservata: A ha un grande archivio e molti abbonati, B un costo per camera più basso e una R&S più efficiente, C un indice software più alto. Una leva riservata ad A direbbe all'agente che è "speciale" e lo renderebbe riconoscibile. Ogni vantaggio è uno stock costruibile da una leva, quindi chiunque può provare a raggiungere un rivale: si vede se conviene.
+**Stesso menu per tutti, vantaggi nei numeri.** Tutti e tre gli agenti hanno le stesse leve. Il vantaggio di ciascuno sta nella situazione di partenza, non in una leva riservata: A ha un grande archivio e molti abbonati, B un costo per camera più basso e il budget di un gruppo molto più grande, C un indice software più alto. Ogni dollaro di R&S compra la stessa qualità per tutti (deciso il 27 novembre). Una leva riservata ad A direbbe all'agente che è "speciale" e lo renderebbe riconoscibile. Ogni vantaggio è uno stock costruibile da una leva, quindi chiunque può provare a raggiungere un rivale: si vede se conviene.
 
 **Le descrizioni contengono lo stato, non il comportamento.** Niente frasi come "lancia ogni anno": dicono all'agente cosa fare e rendono la validazione scontata.
 
@@ -52,7 +52,7 @@ Tre agenti AI senza nome. Lo smartphone non è un agente: è un'alternativa semp
 - nulla di ciò che lo scenario farà accadere negli anni successivi;
 - la narrativa Starman: nella versione con Starman A riceve solo i fatti (debito zero, cassa, linea di credito della capogruppo, accesso al segmento governativo).
 
-**Importi mascherati.** Ogni importo nel prompt è moltiplicato per una costante nascosta k = 0,62 e indicato in "crediti". Stessa costante per tutti e per tutto, così i rapporti restano veri; il programma lavora in dollari veri. Il test di riconoscimento sceglie tra k = 0,62 e k = 1,37.
+**Importi mascherati.** Ogni importo nel prompt è moltiplicato per una costante nascosta k = 1,37 e indicato in "crediti". Stessa costante per tutti e per tutto, così i rapporti restano veri; il programma lavora in dollari veri. Il valore 1,37 è stato scelto dal test di riconoscimento, contro 0,62.
 
 **Un solo modello di prompt** per i tre agenti, stessa struttura, con numeri e obiettivo diversi. Prima la parte fissa (regole, leve, formato, descrizione dell'agente, mandato: circa 1.000–1.500 token), poi la parte variabile (lo stato dell'anno). In tutto sotto i 4.000 token (§13).
 
@@ -106,7 +106,7 @@ Analisi di sensibilità della ripartizione: 50 / 35 / 15.
 
 **Lo smartphone cresce lentamente:** circa +1 punto di quota all'anno nell'uso quotidiano, +0,5 negli appassionati, zero tra i professionisti. Nel 2025 il mercato delle action camera è cresciuto del 61%: la sostituzione è lenta.
 
-**Abbonamenti e archivio, per tutti.** Ogni azienda può avere abbonati (circa 45 $ l'anno, rinnovo 67%, da verificare); A parte con molti, B quasi zero, C pochi. Gli abbonati riempiono l'archivio, che il programma dati vende alle aziende AI (il 50% del prezzo all'azienda).
+**Abbonamenti e archivio, per tutti.** Ogni azienda può avere abbonati (45 $ l'anno, rinnovo 68%, dal 10-K); A parte con molti, B nessuno (DJI non ha un servizio in abbonamento), C pochi. Gli abbonati riempiono l'archivio, che il programma dati vende alle aziende AI (il 50% del prezzo all'azienda).
 
 **Segmento governativo (solo versione con Starman): una gara sola.** All'inizio del 2027 GoPro partecipa a una gara. La probabilità di vincere parte dal 50% e sale o scende con la qualità tecnologica. Se vince, incassa un ricavo fisso ogni anno fino al 2030; se perde, niente.
 
@@ -116,7 +116,7 @@ Analisi di sensibilità della ripartizione: 50 / 35 / 15.
 2. **un debito in scadenza che non riesce a pagare**: fondi esauriti subito, senza rifinanziamento;
 3. **cassa e credito finiti** (cassa sotto zero anche dopo aver usato tutta la linea di credito): fondi esauriti subito, perché non può pagare i conti (deciso il 26 novembre; prima poteva restare in gioco con centinaia di milioni di cassa negativa).
 
-Nella versione con Starman la linea di credito della capogruppo copre le perdite fino al tetto: la cassa disponibile è cassa più credito non usato. L'accordo si chiude a fine 2026 prima che scadano i debiti di quell'anno: li rimborsa l'acquirente, quindi con Starman GoPro non può esaurire i fondi nel 2026 (corretto il 26 novembre: prima 8 partite su 30 del pilota finivano per una rata di 9,55 M$). DJI e Insta360 non possono esaurire i fondi.
+Nella versione con Starman la capogruppo copre ogni perdita (§9), quindi GoPro non esaurisce mai i fondi e lo studio misura quanto denaro serve. L'accordo si chiude a fine 2026 prima che scadano i debiti di quell'anno: li rimborsa l'acquirente, quindi con Starman GoPro non può esaurire i fondi nel 2026 (corretto il 26 novembre: prima 8 partite su 30 del pilota finivano per una rata di 9,55 M$). DJI e Insta360 non possono esaurire i fondi.
 
 "Esaurisce i fondi" non è una previsione di bancarotta: vuol dire che GoPro ha bisogno di più soldi di quelli che ha o che la capogruppo si è impegnata a dare. Cosa succederebbe dopo (altri soldi da Starman, tagli, chiusura o vendita della divisione) il modello non lo sa e non lo simula.
 
@@ -154,7 +154,7 @@ Shock: crescita del mercato (±5 punti), esito dei lanci (circa 1 su 5 fallisce)
 | Prezzo della memoria | Torna normale dal 2027 | Resta alto fino al 2030 |
 | Domanda di video per l'AI | Cresce fino a 3 $ al minuto | Crolla fino a 0,20 $ al minuto |
 
-Il 2026 è uguale in tutti gli scenari; i mondi si separano dal 2027. **Ramo di prova del 27 novembre:** il 2026 si gioca con le mosse reali di tutte e tre le aziende (`data/real_moves.toml`) e gli agenti decidono dal 2027; prima gli agenti ridecidevano il 2026, dove con Starman la cassa torna a zero alla chiusura qualunque cosa spendano. Il prezzo dei video AI nel 2026 è ancora da decidere (proposta: 1,50 $).
+Il 2026 è uguale in tutti gli scenari; i mondi si separano dal 2027. Il 2026 si gioca con le mosse reali di tutte e tre le aziende (`data/real_moves.toml`), perché i primi nove mesi sono già pubblicati; gli agenti decidono dal 2027. Prezzo dei video AI nel 2026: 1,50 $ al minuto.
 
 ## 9. Le strategie di GoPro
 
@@ -168,7 +168,7 @@ Tra una strategia e l'altra cambia solo l'obiettivo dato ad A.
 Ognuna si gioca in due versioni, identiche nel 2026 e separate dal 2027 (la fusione chiude a fine 2026):
 
 - **Da sola** (il controfattuale): cassa e debito reali. Fine 2025: 49,7 M$ di cassa, 92,2 M$ di debito tutto a breve; a settembre 2026 la cassa è 33,5 M$ e la società dichiara un dubbio sostanziale sulla continuità aziendale. GoPro parte quasi senza cassa. Nel 2026 entrano anche i prestiti reali con cui GoPro è arrivata alla fusione: 20 M$ di note del fondatore (luglio, scadenza 2028) e 20 M$ di obbligazioni convertibili (settembre, scadenza 2027); senza, il motore le fa esaurire i fondi già nel 2026 in ogni partita, prima che l'accordo possa chiudersi.
-- **Con Starman** (lo scenario di riferimento se la fusione si chiude): debito zero, perché Starman lo rimborsa alla chiusura; **cassa vicina a zero**, perché i 395 M$ dell'acquirente pagano azionisti e creditori e "non sono disponibili per finanziare l'operatività" (10-Q, Q3 2026); accesso al segmento governativo; una **linea di credito della capogruppo** che copre le perdite fino a un tetto. Il tetto è l'ipotesi chiave: 50 M$ di base (provvisorio), 0 e 150 M$ nell'analisi di sensibilità.
+- **Con Starman** (lo scenario di riferimento se la fusione si chiude): debito zero, perché Starman lo rimborsa alla chiusura; **cassa vicina a zero**, perché i 395 M$ dell'acquirente pagano azionisti e creditori e "non sono disponibili per finanziare l'operatività" (10-Q, Q3 2026); accesso al segmento governativo; una **capogruppo che copre ogni perdita**. Il contratto non impegna alcun finanziamento dopo la chiusura ([il contratto](../reports/Contratto%20GoPro%20Starman.md)), quindi invece di inventare un tetto lo studio misura quanto la capogruppo deve mettere (`parent_funding`). Un tetto resta possibile come sensibilità (`--set STARMAN_CREDIT_LINE=...`).
 
 Starman non è una quinta strategia: cambia la cassa e il mercato accessibile, non solo l'obiettivo. Fonti: [data-check.md](data-check.md).
 
@@ -190,11 +190,9 @@ Starman non è una quinta strategia: cambia la cassa e il mercato accessibile, n
 Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il programma o il prompt, si ripete e si annota ogni tentativo.
 
 **Test del programma:** con i pesi fissati e le mosse vere del 2026, il programma deve riprodurre i primi nove mesi del 2026 già pubblicati da GoPro (ricavi −33%, hardware −41%), un periodo mai usato per tarare. Le quote di fine 2025 (18% GoPro, 66% DJI, 13% Insta360) entrano nella taratura come punto d'arrivo.
-**Esito della taratura (25 novembre 2026, `python3 -m sim.calibrate`).** Il primo tentativo non riproduceva la storia per tre motivi di struttura, corretti: (1) DJI e Insta360 finanziano R&S e marketing con un budget aziendale (`spending_budget`), non con i soli ricavi delle camere (l'effetto si calcola sul budget del gruppo; al conto delle camere si addebita solo la quota scelta × i ricavi delle camere, come dicono le regole agli agenti; il resto lo paga il gruppo. Corretto il 26 novembre: prima si addebitava tutto alle camere e Insta360 perdeva il 58% dei ricavi. La taratura non cambia); (2) nel 2022 l'unico modello di punta di GoPro e DJI conta in tutti e tre i segmenti; (3) nella taratura la dimensione del mercato viene dai dati. Pesi stimati: qualità 0,0745, novità 0,0414, marchio 0,0466; sensibilità al prezzo fissata a 2,0 (tre anni di storia non bastano a stimarla: il fit la portava a zero). Il replay 2023–2025 dà quote 2025 di 21/62/14 contro 18/66/13 e la crescita di Insta360 di ×1,47 e ×1,54 contro ×1,53 e ×1,75. Test 2026 con la crescita del mercato del +10% della specifica, fissata prima di guardare: ricavi GoPro −24% contro −33% (superato), hardware −22% contro −41% (non superato). Il risultato dipende molto dalla crescita 2026, che nessuno pubblica per questo perimetro (+57% IDC: ricavi +5%; 0%: −31%). Il motore è più benevolo con l'hardware di GoPro della realtà: è un limite (§15).
+**Esito della taratura (`python3 -m sim.calibrate`, ultimo giro 27 novembre).** Si rigioca il 2023–2025 dalla fine del 2022 con le mosse reali e si cercano i pesi di qualità e marchio (più la forza di partenza di DJI e Insta360) che riproducono unità e ricavi di GoPro, la crescita di Insta360 e le quote 2025. Pesi: qualità 0,1066, marchio 0,0166. La sensibilità al prezzo resta fissata a 2,0 e l'effetto di un lancio è fissato da fuori (un lancio medio raddoppia le probabilità tra gli appassionati): tre anni di storia non bastano a stimarli. Il replay dà quote 2025 di 16,5/67,9/12,6 contro 18/66/13, unità GoPro 2023–2025 di 3,54/3,12/1,68 M contro 2,98/2,43/1,83, crescita di Insta360 ×1,31 e ×1,95 contro ×1,53 e ×1,75. Il gioco parte dallo stato in cui finisce il replay (`data/calibrated.json`); le quote per segmento del 2025 le fissano le costanti per azienda. Test 2026 (pesi congelati, mosse reali, crescita +10% fissata prima di guardare): ricavi hardware di GoPro −39,7% contro −41,4%, ricavi −36,8% contro −33,3%: superato. Vale per la domanda; per i costi no, perché il sovrapprezzo della memoria è tarato proprio sul margine 2026.
 
-**Aggiornamento 26 novembre (taratura da rifare).** Con le quote per segmento la taratura di sopra non vale più. Decisioni: il gioco parte dallo stato in cui finisce il replay 2022–2025 (qualità, software, marchio, novità; `data/calibrated.json`), così replay e gioco sono lo stesso mondo; il replay non riproduce la tabella per segmento, che alla partenza fissano le costanti per segmento. Problemi aperti: (1) un lancio stimato dalla storia vale troppo (probabilità ×6–×36 nel segmento action); con un effetto fissato da fuori (×2) la storia torna, ma nel 2026 l'hardware di GoPro cala del 69% contro il 41% reale; (2) il test 2026 va misurato contro il 2025 del motore, non contro il 10-K; (3) nel motore GoPro incassa per camera il 16% in meno del reale (accessori e pacchetti non sono nei listini). Nessuna variante è convalidata: niente partite finché non se ne sceglie una.
-
-**Test degli agenti:** liberi da fine 2022, 30 volte: GoPro perde la leadership entro il 2025 in più di metà delle partite, e DJI e Insta360 lanciano almeno un modello l'anno a prezzi più bassi di GoPro.
+**Test degli agenti (previsto, non ancora fatto):** liberi da fine 2022, 30 volte: GoPro perde la leadership entro il 2025 in più di metà delle partite, e DJI e Insta360 lanciano almeno un modello l'anno a prezzi più bassi di GoPro.
 
 ## 11. Ripetizioni, sensibilità e stabilità
 
@@ -208,7 +206,7 @@ Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il pro
 - ripartizione dei segmenti 50/35/15;
 - sensibilità al prezzo dei professionisti;
 - gara governativa sempre vinta / sempre persa;
-- linea di credito di Starman 0 e 150 M$ (base 50 M$);
+- un tetto alla copertura di Starman (0, 50 e 150 M$);
 - **GoPro da sola con rifinanziamento permesso**: un debito che non riesce a pagare viene rinnovato per un anno al 15% di interesse invece di farle esaurire i fondi. Tutte e 4 le strategie, scenario migliore e peggiore, 30 partite: 240 partite, circa 3.600 chiamate (meno di 1 $). Se GoPro da sola esaurisce i fondi lo stesso nella maggior parte delle partite, il risultato non dipende dalla regola "niente rifinanziamento";
 - leve forzate per A: programma di scala al massimo, quota software al massimo, entrambe a zero. Misura se conviene a GoPro entrare nei punti di forza dei rivali; i rivali restano liberi di reagire.
 
@@ -216,7 +214,7 @@ Ogni fase si chiude prima della successiva. Se un test fallisce si rivede il pro
 
 ## 12. Costi
 
-Circa 51.000 chiamate in tutto (28.800 esperimenti, circa 18.000 sensibilità, il resto test), tutte con Haiku 5.5 (0,10 $ / 0,50 $ per milione di token in entrata / uscita, listino del 3 novembre 2026; dimezzato in batch). Con prompt sotto i 4.000 token (circa 2.500 in media), risposte di circa 130 token in media e la parte fissa in cache, l'intero studio costa circa **5–8 $**. Il limite predefinito di 10 $ (§13) basta, ma la stima va rifatta con i numeri misurati da `run.py test` e dalla casella pilota. Si paga con l'API, non con l'abbonamento.
+Il main study (1.920 partite, 11.520 decisioni degli agenti, 4 batch) è costato **1,14 $**: 12,7 M token in entrata, 1,5 M in uscita, 22,9 M letti dalla cache. Le partite "da sola" finiscono nel 2026, prima di qualsiasi decisione, e non chiamano il modello. Una sensibilità su due strategie e due mondi costa circa 0,10 $. Prezzi di Haiku 5.5: 0,10 $ / 0,50 $ per milione di token in entrata / uscita (listino del 3 novembre 2026), dimezzati in batch. Si paga con l'API, non con l'abbonamento.
 
 ## 13. Regole per le chiamate API (obiettivo: spendere il meno possibile)
 
@@ -270,7 +268,7 @@ I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resu
 
 ## 15. Cosa registrare e come presentarlo
 
-**Registrare:** ogni decisione (partita, anno, agente, leve, motivazione, nota libera, correzioni); ogni anno di ogni partita (stato, quote per segmento e zona, unità, ricavi, costi, profitto, cassa); ogni partita (strategia, versione, scenario, esito, anno in cui esaurisce i fondi, esito della gara); l'intero studio (modello, impostazioni, prompt completi, risposte al test di riconoscimento). I CSV finali hanno le stesse colonne di `mock/mock_games.csv` e `mock/mock_paths.csv`, così i grafici funzionano senza modifiche.
+**Registrare:** ogni decisione (partita, anno, agente, leve, motivazione, nota libera, correzioni); ogni anno di ogni partita (stato, quote per segmento e zona, unità, ricavi, costi, profitto, cassa); ogni partita (strategia, versione, scenario, esito, anno in cui esaurisce i fondi, esito della gara); l'intero studio (modello, impostazioni, prompt completi, risposte al test di riconoscimento). I CSV finali hanno le stesse colonne di `visuals/mock_data/mock_games.csv` e `visuals/mock_data/mock_paths.csv`, così i grafici funzionano senza modifiche.
 
 **Grafici** (prototipi su dati finti, privati):
 - Dashboard dei risultati: https://claude.ai/artifact/98RKyD7UQ5sEkaj53srFGG
@@ -289,24 +287,26 @@ I risultati di ogni batch si salvano su disco appena arrivano: un crash, `--resu
 9. dove il modello è troppo stretto, dalle note libere;
 10. se l'agente A batte la GoPro vera.
 
-**Limiti da dichiarare:** ipotesi, non prove; il motore, tarato sul 2023–2025, sottostima il crollo dell'hardware GoPro nel 2026 (−22% contro −41%), quindi tende a sovrastimare la sopravvivenza di GoPro; l'agente di C può sospettare, con fiducia bassa, che A sia GoPro (test di riconoscimento, §3), quindi C potrebbe giocare contro A sapendo qualcosa della sua storia reale; le motivazioni non spiegano davvero le decisioni; gli agenti sono più razionali dei manager reali; il programma semplifica (tre aziende, due zone, tre segmenti); i consumatori non sono agenti.
+**Limiti da dichiarare:** ipotesi, non prove; il test 2026 vale per la domanda (hardware −39,7% contro −41,4%) ma non per i costi, perché il sovrapprezzo della memoria è tarato sul margine 2026 e applicato a tutte le aziende; la curva della qualità ha due parametri segnaposto; DJI è privata e quasi tutti i suoi numeri sono stime; l'agente di C può sospettare, con fiducia bassa, che A sia GoPro (test di riconoscimento, §3), quindi C potrebbe giocare contro A sapendo qualcosa della sua storia reale; le motivazioni non spiegano davvero le decisioni; gli agenti sono più razionali dei manager reali; il programma semplifica (tre aziende, due zone, tre segmenti); i consumatori non sono agenti.
 
-## 16. Decisioni ancora aperte
+## 16. Decisioni prese e lavoro aperto
 
-**Decise il 19 novembre:** fondi esauriti dopo due anni di fila sotto la soglia; debito non pagato alla scadenza = fondi esauriti (§5). Il 26 novembre: si chiama "esaurisce i fondi", non "fallisce".
+**Decise:**
+- fondi esauriti: debito non pagato alla scadenza, cassa e credito finiti, o due anni di fila sotto 25 M$ (19 e 26 novembre; sensibilità 12,5 e 37,5 M$); si dice "esaurisce i fondi", non "fallisce";
+- prezzo dei video AI nel 2026: 1,50 $ al minuto;
+- dazi per azienda, secondo dove produce: GoPro 0% (Thailandia), DJI e Insta360 7,5% (Section 301);
+- un solo margine dei rivenditori per tutti (30%): l'esposizione di A viene dalla sua alta quota di vendite nei negozi;
+- licenze dei video esclusive: ogni ora si vende una volta;
+- B e C possono andare in cassa negativa e non esauriscono mai i fondi;
+- con Starman la capogruppo copre ogni perdita e lo studio misura quanto mette (§9);
+- stessa efficienza della R&S per tutte le aziende, `MOMENTUM` = 0 (27 novembre).
 
-Soglia di cassa: 25 M$ (decisa il 19 novembre; sensibilità 12,5 e 37,5 M$).
-
-**Le altre:**
-
-3. Prezzo dei video AI nel 2026 (proposta 1,50 $).
-4. Dazi: un'aliquota sola o una per azienda.
-5. Margine dei rivenditori: uno solo o più alto per A.
-6. Licenze dei video: esclusive (vendute una volta) o rivendibili.
-7. B e C possono andare in cassa negativa (proposta: sì).
-8. Secondo modello per la stabilità (il principale è Haiku 5.5).
-9. Tetto della linea di credito di Starman (base provvisoria 50 M$).
-10. Dati da leggere negli originali: unità vendute e ricavi 2023 di GoPro (10-K), ricavi 2023–2024 di Insta360, quota del 50% sulle licenze dei video.
+**Aperte:**
+1. Le sensibilità del §11, che non sono ancora state girate sul motore finale (i comandi sono nel README).
+2. Il secondo modello per la stabilità (`--model`).
+3. Il test degli agenti sul 2023–2025 (§10).
+4. Una sensibilità sulla curva della qualità (`Q_GAIN`, `Q_SCALE`) e sul parametro del nido λ, da cui dipende il meccanismo principale.
+5. La quota del 50% sulle licenze dei video, da leggere negli originali.
 
 ## Fonti
 
@@ -314,6 +314,14 @@ Soglia di cassa: 25 M$ (decisa il 19 novembre; sensibilità 12,5 e 37,5 M$).
 - 36Kr sul report Jiqian Consulting: eu.36kr.com/en/p/3636212201899268
 - ChannelLife, dati IDC 2025: channellife.com.au/story/global-handheld-smart-camera-shipments-jump-83-in-2025
 - DroneXL, accordo GoPro–Starman Optical: dronexl.co/2026/09/02/gopro-starman-optical-merger-defense-pivot
+
+## Registro delle modifiche
+
+Come il progetto è arrivato alla versione attuale, in ordine di data. Ogni voce descrive lo stato di quel giorno: i valori in vigore sono in `config.py` e nei file delle aziende. Le corse fatte con i motori precedenti sono in [reports/archive](../reports/archive/README.md).
+
+**Esito della taratura (25 novembre 2026, `python3 -m sim.calibrate`).** Il primo tentativo non riproduceva la storia per tre motivi di struttura, corretti: (1) DJI e Insta360 finanziano R&S e marketing con un budget aziendale (`spending_budget`), non con i soli ricavi delle camere (l'effetto si calcola sul budget del gruppo; al conto delle camere si addebita solo la quota scelta × i ricavi delle camere, come dicono le regole agli agenti; il resto lo paga il gruppo. Corretto il 26 novembre: prima si addebitava tutto alle camere e Insta360 perdeva il 58% dei ricavi. La taratura non cambia); (2) nel 2022 l'unico modello di punta di GoPro e DJI conta in tutti e tre i segmenti; (3) nella taratura la dimensione del mercato viene dai dati. Pesi stimati: qualità 0,0745, novità 0,0414, marchio 0,0466; sensibilità al prezzo fissata a 2,0 (tre anni di storia non bastano a stimarla: il fit la portava a zero). Il replay 2023–2025 dà quote 2025 di 21/62/14 contro 18/66/13 e la crescita di Insta360 di ×1,47 e ×1,54 contro ×1,53 e ×1,75. Test 2026 con la crescita del mercato del +10% della specifica, fissata prima di guardare: ricavi GoPro −24% contro −33% (superato), hardware −22% contro −41% (non superato). Il risultato dipende molto dalla crescita 2026, che nessuno pubblica per questo perimetro (+57% IDC: ricavi +5%; 0%: −31%). Il motore è più benevolo con l'hardware di GoPro della realtà: è un limite (§15).
+
+**Aggiornamento 26 novembre (taratura da rifare).** Con le quote per segmento la taratura di sopra non vale più. Decisioni: il gioco parte dallo stato in cui finisce il replay 2022–2025 (qualità, software, marchio, novità; `data/calibrated.json`), così replay e gioco sono lo stesso mondo; il replay non riproduce la tabella per segmento, che alla partenza fissano le costanti per segmento. Problemi aperti: (1) un lancio stimato dalla storia vale troppo (probabilità ×6–×36 nel segmento action); con un effetto fissato da fuori (×2) la storia torna, ma nel 2026 l'hardware di GoPro cala del 69% contro il 41% reale; (2) il test 2026 va misurato contro il 2025 del motore, non contro il 10-K; (3) nel motore GoPro incassa per camera il 16% in meno del reale (accessori e pacchetti non sono nei listini). Nessuna variante è convalidata: niente partite finché non se ne sceglie una.
 
 **Costi rivisti (27 novembre 2026, ramo `fix/pilot5-analysis`).** Confronto riga per riga del 2026 del motore con i nove mesi reali (10-Q Q3 2026). La perdita del motore era giusta per caso: margine sulle camere troppo alto (29% contro −2,7% reale) e circa 60 M$ l'anno di costi segnaposto (lanci e segmenti) aggiunti sopra R&S e spese generali, che nei conti veri li contengono già. Correzioni: i lanci si pagano con la R&S hardware; i segmenti del 2025 sono già nelle spese generali; il premio della memoria "alto" è tarato sul margine reale 2026 (+410%; la memoria è salita di oltre il 600% dal Q4 2025); costo unitario di GoPro rifatto sul margine camere 2025 (26,3%). Con i lanci pagati dalla R&S il test 2026 peggiorava (ricavi −46%): MOMENTUM ritarato da 0,6 a 0,5 (hardware −43% contro −41%, ricavi −40% contro −33%). Perdita 2026 del motore con le mosse reali: −237 M$ sull'anno, contro −144 operativi in nove mesi: ora il motore è un po' più severo del reale. Il reale è arrivato a fine settembre col capitale circolante (+85 M$) e nuovi prestiti, con dubbio sulla continuità aziendale: la versione "da sola" che fallisce nel 2026 non è irrealistica.
 

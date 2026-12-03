@@ -1,5 +1,5 @@
 # Insta360 = "Company C" in the simulation. Real names in this file never reach the agents.
-# DRAFT for review, 20 Nov 2026. Sources: data/sources.md.
+# Written 20 Nov 2026. Sources: data/sources.md.
 # Its reported revenue (¥9.74B ≈ $1.35B) covers more products than this market, so the model's revenue is derived
 # from its 13% share; its own ratios (margin, R&D, sales) are applied to that.
 # Tags: data · derived · estimate. Money in real $M at the end of 2025.
@@ -29,7 +29,7 @@ units_last_year = 1.31        # derived: 13% of 10.1M
 [position]
 quality = 82                  # derived: model steady state for its 2024-25 R&D × 88% consumer share (≈ $141M) at 1.1×
 software = 71                 # derived: same rule, 30% software
-rd_efficiency = 1.1           # spec
+rd_efficiency = 1.1           # spec (used only in the 2023-25 replay; the game gives every firm one efficiency)
 brand = { zone1 = 44, zone2 = 56 }   # estimate: ~70% of sales abroad, about a quarter in Zone 1
 tariff_zone1 = 0.075          # data, approx.: as Company B (made in China)
 

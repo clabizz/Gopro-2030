@@ -1,6 +1,6 @@
 # GoPro / Starman Optical merger: contract terms, debt treatment and money at closing (status as of 27 Nov 2026)
 
-Method note: all findings below come from primary SEC filings fetched directly from EDGAR on 27 Nov 2026 (filing index for CIK 1500435 showed nothing newer than the 23 Nov 2026 PRER14A). "Verbatim" = quoted text from the filing. "Inference" = my reading. The Midtown Commitment Letter itself and the Company Disclosure Schedules (which hold the NWC threshold, Schedule 5.6(b) payoff list, Schedule 5.1 exceptions, Section 5.21 "Transaction Structure") are NOT publicly filed; only the proxy's summary of the Commitment Letter is available.
+Method note: all findings below come from primary SEC filings fetched directly from EDGAR on 27 Nov 2026 (filing index for CIK 1500435 showed nothing newer than the 23 Nov 2026 PRER14A). "Verbatim" = quoted text from the filing. "Inference" = our . The Midtown Commitment Letter itself and the Company Disclosure Schedules (which hold the NWC threshold, Schedule 5.6(b) payoff list, Schedule 5.1 exceptions, Section 5.21 "Transaction Structure") are NOT publicly filed; only the proxy's summary of the Commitment Letter is available.
 
 Key sources:
 - [8-K, 2 Sep 2026 (Item 1.01 summary)](https://www.sec.gov/Archives/edgar/data/1500435/000162828026060181/gpro-20260901.htm)
@@ -71,9 +71,9 @@ Parent must provide, at or before closing, all funds needed to pay off in full t
 - Yorkville debenture of 8 Sep 2026: $20M, 3% original issue discount (OID), 0% interest (5% or 18% in specified events), matures 26 Aug 2027. Converts at the lower of $1.35 and 98% of the lowest 5-day VWAP, with a floor of $0.1736. — [8-K 8 Sep 2026](https://www.sec.gov/Archives/edgar/data/1500435/000150043526000040/gpro-20260908.htm)
 
 ### Inferences
-- About $45M of debentures was issued in total: $25M in February plus $20M on 8 Sep. This is consistent with $36.0M converted plus $9.0M outstanding at 30 Sep. After the November conversions, roughly $7.5M principal likely remained. I computed this; no filing states it.
+- About $45M of debentures was issued in total: $25M in February plus $20M on 8 Sep. This is consistent with $36.0M converted plus $9.0M outstanding at 30 Sep. After the November conversions, roughly $7.5M principal likely remained. We computed this; no filing states it.
 - The debentures are not in the "Company Credit Agreements" definition and not in the proxy's list of Commitment uses. So the filings do not say clearly whether they are paid off with Midtown money, converted before closing, or stay at GoPro after closing.
-- Rough sum of closing cash needs, at Sep-30 balances (my arithmetic, excluding fees and any prepayment premiums):
+- Rough sum of closing cash needs, at Sep-30 balances (our , excluding fees and any prepayment premiums):
 
   | Item | Amount |
   |---|---|
@@ -95,7 +95,7 @@ Parent must provide, at or before closing, all funds needed to pay off in full t
 ## 3. The Midtown Equities commitment: what it funds, and whether any money goes to GoPro's operations after closing
 
 ### Takeaway
-Midtown has committed "up to $395,000,000 in cash" to Parent. It is used, together with GoPro's own cash on hand, only for payments due at closing: merger consideration and vested-award payouts, payoff of the credit agreements and 2026 Notes, and closing fees and expenses. GoPro's 10-Q says plainly that it is not available for operations or for obligations before closing. I found no post-closing equity injection, credit line, working-capital facility or minimum-cash requirement in the filings.
+Midtown has committed "up to $395,000,000 in cash" to Parent. It is used, together with GoPro's own cash on hand, only for payments due at closing: merger consideration and vested-award payouts, payoff of the credit agreements and 2026 Notes, and closing fees and expenses. GoPro's 10-Q says plainly that it is not available for operations or for obligations before closing. We found no post-closing equity injection, credit line, working-capital facility or minimum-cash requirement in the filings.
 
 ### Cited Findings
 - Proxy, verbatim: "Midtown Equities will provide Parent with a commitment of up to $395,000,000 in cash (the 'Commitment'). The Commitment will be available to Parent, together with available cash on hand of GoPro, to fund the payment of (a) the aggregate Merger Consideration and the Vested RSU Consideration, (b) all amounts required to be paid in connection with the Transactions pursuant to [the 2025 Farallon Credit Agreement (incl. Waiver & Amendment No. 4 of November 15, 2026), the 2021 Wells Fargo Credit Agreement, the Terrapin Senior Secured Note and the Woodman Senior Secured Note] and (c) fees and expenses, in the case of each of clauses (a) through (c), to the extent required to be paid by Parent in cash at the Closing Date in connection with the Closing." — [PRER14A](https://www.sec.gov/Archives/edgar/data/1500435/000162828026075498/a2026preliminaryproxystate.htm)
@@ -117,7 +117,7 @@ Midtown has committed "up to $395,000,000 in cash" to Parent. It is used, togeth
 ### Gaps
 - The Commitment Letter text is not public: exact conditions, fees, and whether Midtown funds as equity or as a loan to Parent.
 - Whether the commitment was extended by the 25 Nov 2026 deadline: no 8-K or other filing after 23 Nov 2026 was found on 27 Nov 2026.
-- Whether any capital beyond closing payments is planned. Not found; the "Financing of the Merger; Damages Commitment" section contains no separate damages-commitment figure that I could find.
+- Whether any capital beyond closing payments is planned. Not found; the "Financing of the Merger; Damages Commitment" section contains no separate damages-commitment figure that we  find.
 - Midtown Equities' ownership or identity beyond "independent third party" is not disclosed.
 
 ## 4. Closing conditions, End Date, termination rights, fees, interim covenants

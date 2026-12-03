@@ -51,22 +51,24 @@ _Runs out of funds_ means GoPro needs more money than it has or than its parent 
 
 | GoPro strategy | rival | avg price change | launches per year | R&D | marketing |
 |---|---|---|---|---|---|
-| Status quo | Company B | +1.5% | 1.76 | 22% | 11% |
-| Status quo | Company C | +2.9% | 1.85 | 24% | 13% |
-| Price war | Company B | +1.3% | 1.73 | 22% | 11% |
-| Price war | Company C | +2.9% | 1.82 | 24% | 13% |
-| Move upmarket | Company B | +1.6% | 1.74 | 23% | 11% |
-| Move upmarket | Company C | +3.0% | 1.85 | 24% | 13% |
-| Data first | Company B | +1.5% | 1.73 | 23% | 11% |
-| Data first | Company C | +2.9% | 1.83 | 24% | 13% |
+| Status quo | Company B | +0.7% | 2.13 | 26% | 11% |
+| Status quo | Company C | +1.1% | 2.28 | 28% | 11% |
+| Price war | Company B | +0.5% | 2.09 | 26% | 11% |
+| Price war | Company C | +1.0% | 2.23 | 27% | 11% |
+| Move upmarket | Company B | +0.9% | 2.11 | 26% | 11% |
+| Move upmarket | Company C | +1.2% | 2.27 | 28% | 11% |
+| Data first | Company B | +0.8% | 2.10 | 26% | 11% |
+| Data first | Company C | +1.1% | 2.24 | 27% | 11% |
 
 ## Answer quality
 
 | firm | decisions | clamped | fallback |
 |---|---|---|---|
-| Company A | 5760 | 0.0% | 0.0% |
-| Company B | 5760 | 0.0% | 0.0% |
-| Company C | 5760 | 0.0% | 0.0% |
+| Company A | 3840 | 0.0% | 0.0% |
+| Company B | 3840 | 0.0% | 0.0% |
+| Company C | 3840 | 0.0% | 0.0% |
+
+11,520 AI decisions (960 With Starman games × 3 firms × 2027-2030); the Alone games end in 2026, before any decision.
 
 ## What the agents said (a sample: illustrations, not causes; spec §15)
 
@@ -89,9 +91,9 @@ _Runs out of funds_ means GoPro needs more money than it has or than its parent 
 
 ## Reading (27 Nov 2026)
 
-**Code:** commit `6665724` **plus uncommitted changes**: one quality efficiency for every firm and MOMENTUM 0
-(`sim/engine.py`, `config.py`; the 2026 test passes: hardware −39.7% vs −41.4% real), `--force` leaves the real 2026
-alone, and the API client has a timeout. The fairness check that led here is `reports/bestshot/report.md`.
+**Code:** the header says `6665724` because the run started before the last changes were committed; the exact code
+is commit `8a1be90`: one quality efficiency for every firm and MOMENTUM 0 (`sim/engine.py`, `config.py`; the 2026 test
+passes: hardware −39.7% vs −41.4% real), `--force` leaves the real 2026 alone, and the API client has a timeout. The fairness check that led here is `reports/bestshot/report.md`.
 
 **Does the camera business pay its own way in 2030?** That is the study's bar: profit ≥ 0 and share ≥ 10%. With Starman,
 across all 8 worlds:

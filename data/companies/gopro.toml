@@ -1,5 +1,5 @@
 # GoPro = "Company A" in the simulation. Real names in this file never reach the agents.
-# DRAFT for review, 20 Nov 2026. Sources: data/sources.md.
+# Written 20 Nov 2026. Sources: data/sources.md.
 # Each value is tagged:  data = from a filing · derived = computed from data with the rule given · estimate = no source
 # Money in real $M at the end of 2025 (the engine disguises it as credits before any agent sees it).
 
@@ -37,7 +37,7 @@ units_last_year = 1.826       # data: cameras shipped 2025 (10-K)
 [position]
 quality = 80                  # derived: model steady state for average R&D 2023-25 ($159M, 70% hardware)
 software = 76                 # derived: same rule, 30% software
-rd_efficiency = 1.0           # spec: reference firm
+rd_efficiency = 1.0           # spec: reference firm (used only in the 2023-25 replay; the game gives every firm one efficiency)
 brand = { zone1 = 59, zone2 = 41 }   # derived: 47.6% of revenue in Zone 1 vs a third of the market (level set by calibration)
 tariff_zone1 = 0.0            # data: Zone 1 cameras made outside China (CFO; Thailand)
 

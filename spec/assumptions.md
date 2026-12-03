@@ -1,6 +1,6 @@
 # GoPro 2030 — model functions and assumptions
 
-Draft of 17 Nov 2026, kept for the formulas. **The numbers now live elsewhere** and win over this file:
+Written 17 Nov 2026 and kept up to date for the formulas (last 28 Nov 2026). **The numbers now live elsewhere** and win over this file:
 company numbers in `data/companies/*.toml`, everything else in `config.py` (calibrated weights since 25 Nov 2026).
 
 **Status codes**
@@ -72,7 +72,7 @@ RD_hw = R&D · (1 − software share)
 | Parameter | Value | Status |
 |---|---|---|
 | δQ, decay (the frontier moves) | 10%/yr | A |
-| η_j, R&D efficiency | A 1.0, B 1.4, C 1.1 | A (B's shared tech) |
+| η, R&D efficiency | one value for every firm (0.672): the market's 2025 quality held on the market's 2025 R&D (27 Nov 2026). Per firm it gave each GoPro dollar 1.24 points against DJI's 0.67. The company files' 1.4 / 1.1 are used only in the 2023–2025 replay | A |
 | kQ, cQ, return curve | 11.9 pts/yr at most, $100M: saturating, so no budget buys a lead for ever (27 Nov 2026); GoPro's 2025 gain as before | A |
 | ε_RD, R&D shock | Normal(0, 12.5%), halved 27 Nov 2026: it drove most of the luck | A |
 | Q at start | from qualitative benchmark | A |
@@ -213,7 +213,7 @@ Lost: nothing
 | Q_ref, reference quality | A's 2026 starting quality, so doing nothing = 50% | A |
 | slope, win chance per quality point | +2 pts | A |
 | Starting cash with Starman | ≈ 0 (buyer's money pays shareholders and lenders, not operations) | D — 10-Q Q3 2026 |
-| Starman credit line, cap on losses it covers | $50M base (provisional) | S ($0 / $150M) |
+| Starman credit line, cap on losses it covers | none: the parent covers every loss and the study measures how much (27 Nov 2026; the contract commits no money after closing) | S ($0 / $50M / $150M) |
 
 Agent A is told: the segment exists, its size, the tender is in 2027, better technology raises the odds. Not the formula.
 Reporting: split games into won / lost after the run; forced runs (always wins / always loses) give the bounds.
@@ -228,7 +228,7 @@ Costs   = Σ units·c + R&D + Mkt + Scale$ + Data$ + max(0, launches·launch cos
 Cash[t+1] = Cash[t] + Revenue − Costs − debt due[t]
 A fails if Cash < C_min at the end of two consecutive years (one year below is a warning the agent sees),
 or immediately if a debt payment falls due and Cash < the amount due (no refinancing).
-With Starman: available cash = Cash + unused parent credit line, up to its cap.
+With Starman: the parent covers every loss (parent_funding), so A cannot run out of funds.
 ```
 
 | Parameter | Value | Status |
@@ -278,7 +278,7 @@ its decisions, overheads) and A sees the loss it can absorb this year before run
 and segment costs and that licensed footage leaves the archive. The briefing's margin is on cameras only, and A's cash is the
 cash after the Starman close. Agents decide from 2027: 2026 is played with every firm's real moves.
 
-**Money is disguised.** Every amount in a prompt is multiplied by one hidden constant **k = 0.62** and shown in "credits (Cr)". Same k for every firm and every amount, so all ratios stay true. Percent levers need no conversion back; the engine keeps real dollars. Examples: a $399 camera shows as 247 Cr, $800M revenue as 496M Cr. Before choosing, the recognition test runs with k = 0.62 and k = 1.37; keep the one that is recognised less (if both pass, 0.62). Unit volumes and shares are not scaled.
+**Money is disguised.** Every amount in a prompt is multiplied by one hidden constant **k = 1.37** and shown in "credits (Cr)". Same k for every firm and every amount, so all ratios stay true. Percent levers need no conversion back; the engine keeps real dollars. Examples: a $399 camera shows as 547 Cr, $800M revenue as 1,096M Cr. The recognition test compared k = 0.62 and k = 1.37 and 1.37 was recognised less (24 Nov 2026). Unit volumes and shares are not scaled.
 
 ## 17. Build note: switching AI model
 
@@ -286,13 +286,13 @@ Default model `claude-haiku-5-5` for every call; another only with `--model` (AP
 
 ---
 
-## Decisions needed before building
+## Decisions taken while building
 
-1. **AI price in 2026.** The spec gives favourable $2→3 and unfavourable $1→0.20, but 2026 must be the same in all scenarios. Proposal: $1.50 in 2026, then each path diverges from 2027.
-2. **Tariffs per firm or one rate?** It depends on where each one manufactures for the US.
-3. **Retailer margin: one rate, or higher for A?** One rate is simpler; A's exposure then comes from its high retail share.
-4. **Data licensing exclusive (sold once) or non-exclusive (resold)?** Non-exclusive grows revenue much faster.
-5. **Failure rule: DECIDED 19 Nov.** Two consecutive years below C_min. C_min = $25M (decided 19 Nov).
-6. **Can B and C run negative cash?** Proposal: yes; they can't fail.
-7. **Debt at maturity: DECIDED 19 Nov.** If A can't pay a debt when due, it fails at once; no refinancing.
-8. **Which multipliers go into the sensitivity analysis.** Proposal: α (price sensitivity) for PC and the PC segment size, plus the four from the spec.
+1. **AI price in 2026:** $1.50 a minute in every world; the paths diverge from 2027.
+2. **Tariffs:** per firm, by where it manufactures for Zone 1 (A 0%, B and C 7.5%).
+3. **Retailer margin:** one rate (30%); A's exposure comes from its high retail share.
+4. **Data licensing:** exclusive, each hour sold once.
+5. **Failure rule:** two consecutive years below C_min = $25M, an unpaid debt, or cash and credit used up.
+6. **B and C:** may run negative cash and cannot fail.
+7. **Debt at maturity:** if A can't pay a debt when due it runs out of funds at once; refinancing only in a sensitivity run.
+8. **Sensitivity runs:** the list in spec §11 and the README; not yet run on the final engine.
