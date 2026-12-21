@@ -2,11 +2,14 @@
 
 Three AI agents, standing in for GoPro, DJI and Insta360 without their names, play the action-camera market from 2026 to 2030 inside a simulation that applies the market's rules. Four GoPro strategies × alone / with the Starman deal × 8 worlds × 30 games = 1,920 games. Method: Tranchero et al. (2026), *Strategic Management Journal*.
 
+> **📄 Results: [RESULTS.md](RESULTS.md)**, the full report with tables and charts, readable here on GitHub.  
+> Word version: [GoPro2030_Results.docx](GoPro2030_Results.docx).
+
 ## The finding (27 Nov 2026)
 
 A GoPro that stays only in cameras can't pay its own way by 2030. Alone it runs out of funds in 2026 in all 960 games (the debt due and the real 2026 loss come before any decision). With Starman, where the parent covers every loss, none of the 960 games ends 2030 with profit ≥ 0 and a camera share of at least 10%; the parent puts in a median $128–371M by strategy. The reason is R&D scale: matching DJI's quality takes about $200M of hardware R&D a year, against GoPro's revenue of about $300M. A search for GoPro's best plan in every world, with extra help on top, confirms it (only the best world, with the tender always won and overheads that shrink with revenue, just breaks even).
 
-**Read first:** [reports/ai-20261127-210401-main/report.md](reports/ai-20261127-210401-main/report.md) (main study, notes at the end) and [reports/bestshot/report.md](reports/bestshot/report.md) (fairness check). Earlier pilots, made on earlier engines, are in [reports/archive/](reports/archive/README.md) with one line each on what changed.
+**Read first:** [RESULTS.md](RESULTS.md) (the full results report), then [reports/ai-20261127-210401-main/report.md](reports/ai-20261127-210401-main/report.md) (main study, notes at the end) and [reports/bestshot/report.md](reports/bestshot/report.md) (fairness check). Earlier pilots, made on earlier engines, are in [reports/archive/](reports/archive/README.md) with one line each on what changed.
 
 The full design is in [spec/spec.md](spec/spec.md) (Italian); the formulas are in [spec/assumptions.md](spec/assumptions.md).
 
@@ -14,6 +17,7 @@ The full design is in [spec/spec.md](spec/spec.md) (Italian); the formulas are i
 
 | Folder / file | What it holds |
 |---|---|
+| `RESULTS.md` | **the results report** (also as `GoPro2030_Results.docx`); its charts are in `reports/figures/` |
 | `spec/` | the spec, the formulas, the data check |
 | `data/companies/` | **one file per company** (`gopro.toml`, `dji.toml`, `insta360.toml`): every starting number, tagged data / derived / estimate, and the confidential briefing notes. Edit these to change a company. |
 | `data/real_moves.toml` | what the companies actually did in 2023–2026, used for calibration and the 2026 test |
